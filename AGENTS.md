@@ -6,6 +6,8 @@ A browser-based 3D open-world web-swinging game set in **Kyiv**, built with **Vi
 
 **Reference codebase:** `earthtojake/swingverse` (MIT). Port only the core gameplay feel and painterly rendering; do not replicate its procedural NYC world or backend infrastructure.
 
+> **Porting details & file navigation:** See [PORTING.md](./PORTING.md) for the completed `swingverse` → `kyiv_verse` file-by-file porting map, full `src/` navigation guide, frame data flow, GLSL/Three.js `0.188` compatibility notes, and Blender material slot mapping.
+
 * **Port & adapt:**
   * `src/render/wash.frag` and `src/render/finish.frag` (Spider-Verse painterly surface wash, ink outlines, depth/chromatic post-processing).
   * Swinging & movement physics (pendulum rope tension, upswing release boost, dive-to-speed conversion, wall-running, dynamic FOV).
