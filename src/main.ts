@@ -1,225 +1,414 @@
 import './style.css';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import RAPIER from '@dimforge/rapier3d-compat';
+import { SpringCamera } from './camera/SpringCamera';
+import { EventBus, GameLoop, ThreeAudioManager } from './core';
+import { InputRig } from './input/InputRig';
+import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
+import { SwingController } from './player/SwingController';
+import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
+import { bindGlbMaterials } from './render/materialBinder';
+import { PainterlyPipeline } from './render/PainterlyPipeline';
+import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
+import { WebLineView } from './render/WebLineView';
+import { ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 
-interface DynamicEntity {
-  mesh: THREE.Mesh;
-  body: RAPIER.RigidBody;
+interface MutableRenderFrameSnapshot {
+  time: number;
+  dt: number;
+  readonly playerPosition: MutableVec3;
+  readonly playerVelocity: MutableVec3;
+  playerYaw: number;
+  playerPitch: number;
+  mode: PlayerMovementMode;
+  diving: boolean;
+  landingImpact: number;
+  webActive: boolean;
+  webAnchor: Vec3 | null;
+  webTension: number;
+  webSlack: number;
+  webHand: -1 | 1;
+  readonly cameraPosition: MutableVec3;
+  readonly cameraLookAt: MutableVec3;
+  cameraFov: number;
+  cameraRoll: number;
+  focusDistance: number;
 }
 
-async function init(): Promise<void> {
-  await RAPIER.init();
+const DEFAULT_SPAWN: Vec3 = { x: 0, y: 26, z: 0 };
 
-  // Renderer
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  document.body.appendChild(renderer.domElement);
+function toRenderMode(mode: PlayerMode): PlayerMovementMode {
+  return mode === 'wallrun' ? 'wall' : mode;
+}
 
-  // Scene
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#0f172a');
-  scene.fog = new THREE.Fog('#0f172a', 18, 48);
+/**
+ * Builds a minimal Kyiv-avenue dev blockout when `.glb` district chunks are not
+ * yet present on disk. Uses the exact same `bindGlbMaterials` + `extractMergedTrimesh`
+ * + `IPhysicsWorld.registerColliderChunk` pipeline as production chunks.
+ */
+function buildDevBlockout(
+  scene: THREE.Scene,
+  physics: RapierWorld,
+  pipeline: PainterlyPipeline,
+): void {
+  const groundGroup = new THREE.Group();
+  groundGroup.name = 'dev_blockout_ground';
 
-  // Camera
-  const camera = new THREE.PerspectiveCamera(
-    50,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100,
-  );
-  camera.position.set(7, 6, 10);
+  const roadMat = new THREE.MeshStandardMaterial({ name: 'road', color: 0x3b3f4a });
+  const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(600, 2, 600), roadMat);
+  groundMesh.position.set(0, -1, 0);
+  groundMesh.name = 'road';
+  groundGroup.add(groundMesh);
 
-  // Controls
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
-  controls.target.set(0, 1.5, 0);
-  controls.maxPolarAngle = Math.PI / 2 - 0.02;
+  const groundTrimesh = extractMergedTrimesh(groundGroup);
+  physics.registerColliderChunk('dev_ground', groundTrimesh.vertices, groundTrimesh.indices, {
+    surfaceTag: 'terrain',
+  });
+  bindGlbMaterials(groundGroup, pipeline.sharedUniforms);
+  scene.add(groundGroup);
 
-  // Lights
-  const hemiLight = new THREE.HemisphereLight('#bae6fd', '#1e293b', 0.9);
-  scene.add(hemiLight);
+  const buildingsGroup = new THREE.Group();
+  buildingsGroup.name = 'dev_blockout_buildings';
 
-  const dirLight = new THREE.DirectionalLight('#ffffff', 2.2);
-  dirLight.position.set(8, 14, 6);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(2048, 2048);
-  dirLight.shadow.camera.near = 1;
-  dirLight.shadow.camera.far = 40;
-  const shadowBounds = 12;
-  dirLight.shadow.camera.left = -shadowBounds;
-  dirLight.shadow.camera.right = shadowBounds;
-  dirLight.shadow.camera.top = shadowBounds;
-  dirLight.shadow.camera.bottom = -shadowBounds;
-  dirLight.shadow.bias = -0.0005;
-  scene.add(dirLight);
+  const wallPalette = [0xc97b5d, 0xd4a373, 0xb88b6e, 0x8f9aa8, 0xc2956e];
+  const roofMat = new THREE.MeshStandardMaterial({ name: 'roof', color: 0x4a5568 });
+  const glassMat = new THREE.MeshStandardMaterial({ name: 'glass', color: 0x6ea4bf });
 
-  // Physics world
-  const gravity = { x: 0.0, y: -9.81, z: 0.0 };
-  const world = new RAPIER.World(gravity);
+  // Spawn rooftop platform at (0, 24, 0) so the player starts above the avenue.
+  const spawnWallMat = new THREE.MeshStandardMaterial({ name: 'wall', color: 0xc97b5d });
+  const spawnTower = new THREE.Mesh(new THREE.BoxGeometry(16, 24, 16), spawnWallMat);
+  spawnTower.position.set(0, 12, 0);
+  spawnTower.name = 'wall';
+  buildingsGroup.add(spawnTower);
 
-  // Ground
-  const groundSize = 30;
-  const groundThickness = 0.2;
-  const groundMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(groundSize, groundThickness, groundSize),
-    new THREE.MeshStandardMaterial({
-      color: '#1e293b',
-      roughness: 0.85,
-      metalness: 0.1,
-    }),
-  );
-  groundMesh.position.y = -groundThickness / 2;
-  groundMesh.receiveShadow = true;
-  scene.add(groundMesh);
+  const spawnRoof = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.8, 16.4), roofMat);
+  spawnRoof.position.set(0, 24.4, 0);
+  spawnRoof.name = 'roof';
+  buildingsGroup.add(spawnRoof);
 
-  const gridHelper = new THREE.GridHelper(groundSize, 30, '#334155', '#253147');
-  gridHelper.position.y = 0.005;
-  scene.add(gridHelper);
+  // Two parallel rows of buildings forming a swingable boulevard along -Z and +Z.
+  for (let row = -5; row <= 5; row += 1) {
+    const z = row * 38;
+    for (const side of [-1, 1] as const) {
+      if (row === 0 && side === 1) {
+        continue;
+      }
+      const x = side * (26 + ((Math.abs(row * 7 + side * 3) % 3) * 4));
+      const width = 16 + ((Math.abs(row * 5) % 4) * 3);
+      const depth = 18 + ((Math.abs(row * 3 + side) % 3) * 4);
+      const height = 28 + ((Math.abs(row * 11 + side * 5) % 6) * 9);
 
-  const groundBody = world.createRigidBody(
-    RAPIER.RigidBodyDesc.fixed().setTranslation(0, -groundThickness / 2, 0),
-  );
-  world.createCollider(
-    RAPIER.ColliderDesc.cuboid(groundSize / 2, groundThickness / 2, groundSize / 2).setFriction(
-      0.8,
-    ),
-    groundBody,
-  );
+      const paletteIdx = Math.abs(row + (side > 0 ? 2 : 0)) % wallPalette.length;
+      const colorHex = wallPalette[paletteIdx] ?? 0xc97b5d;
+      const wallMat = new THREE.MeshStandardMaterial({ name: 'wall', color: colorHex });
 
-  // Dynamic entities
-  const entities: DynamicEntity[] = [];
-  const palette = ['#38bdf8', '#facc15', '#34d399', '#f472b6', '#fb923c', '#a78bfa'];
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const sphereGeo = new THREE.SphereGeometry(0.55, 32, 32);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), wallMat);
+      body.position.set(x, height * 0.5, z);
+      body.name = 'wall';
+      buildingsGroup.add(body);
 
-  function spawnBox(x: number, y: number, z: number, color: string): void {
-    const mat = new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.35,
-      metalness: 0.15,
-    });
-    const mesh = new THREE.Mesh(boxGeo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.8, depth + 0.5), roofMat);
+      roof.position.set(x, height + 0.4, z);
+      roof.name = 'roof';
+      buildingsGroup.add(roof);
 
-    const body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z),
-    );
-    world.createCollider(
-      RAPIER.ColliderDesc.cuboid(0.5, 0.5, 0.5).setRestitution(0.25).setFriction(0.6),
-      body,
-    );
-
-    entities.push({ mesh, body });
-  }
-
-  function spawnSphere(x: number, y: number, z: number, color: string): void {
-    const mat = new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.2,
-      metalness: 0.35,
-    });
-    const mesh = new THREE.Mesh(sphereGeo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-
-    const body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z),
-    );
-    world.createCollider(
-      RAPIER.ColliderDesc.ball(0.55).setRestitution(0.65).setFriction(0.4),
-      body,
-    );
-
-    entities.push({ mesh, body });
-  }
-
-  function resetScene(): void {
-    for (const entity of entities) {
-      scene.remove(entity.mesh);
-      (entity.mesh.material as THREE.Material).dispose();
-      world.removeRigidBody(entity.body);
-    }
-    entities.length = 0;
-
-    // Create a small tower of boxes
-    for (let y = 0; y < 4; y++) {
-      for (let x = -1; x <= 1; x++) {
-        const color = palette[(x + 1 + y) % palette.length];
-        spawnBox(x * 1.05, 0.5 + y * 1.02, 0, color);
+      // Upper glass crown on taller towers for visual contrast.
+      if (height >= 46) {
+        const crown = new THREE.Mesh(
+          new THREE.BoxGeometry(width * 0.72, 8, depth * 0.72),
+          glassMat,
+        );
+        crown.position.set(x, height + 4.4, z);
+        crown.name = 'glass';
+        buildingsGroup.add(crown);
       }
     }
-
-    // Drop a sphere above the stack
-    spawnSphere(0.15, 7.5, 0.1, '#facc15');
   }
 
-  resetScene();
+  const buildingTrimesh = extractMergedTrimesh(buildingsGroup);
+  physics.registerColliderChunk(
+    'dev_buildings',
+    buildingTrimesh.vertices,
+    buildingTrimesh.indices,
+    { surfaceTag: 'building' },
+  );
+  bindGlbMaterials(buildingsGroup, pipeline.sharedUniforms);
+  scene.add(buildingsGroup);
+}
 
-  // Keyboard shortcuts
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'Space') {
-      event.preventDefault();
-      const x = (Math.random() - 0.5) * 4;
-      const z = (Math.random() - 0.5) * 4;
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      if (Math.random() > 0.5) {
-        spawnBox(x, 8, z, color);
-      } else {
-        spawnSphere(x, 8, z, color);
+async function bootstrap(): Promise<void> {
+  const canvas = document.createElement('canvas');
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  document.body.appendChild(canvas);
+
+  const physics = new RapierWorld();
+  await physics.init();
+
+  const events = new EventBus();
+  const pipeline = new PainterlyPipeline({
+    canvas,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+  });
+
+  const audioManager = new ThreeAudioManager();
+  pipeline.camera.add(audioManager.listener);
+
+  const unlockAudioOnce = (): void => {
+    void audioManager.unlock();
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+    window.removeEventListener('keydown', unlockAudioOnce);
+  };
+  window.addEventListener('pointerdown', unlockAudioOnce);
+  window.addEventListener('keydown', unlockAudioOnce);
+
+  const webLineView = new WebLineView(pipeline.sharedUniforms);
+  pipeline.scene.add(webLineView.group);
+
+  // Attempt to load production Kyiv district chunks; fall back to dev blockout if absent.
+  let spawnPoint: Vec3 = DEFAULT_SPAWN;
+  let chunkLoader: ChunkLoader | null = null;
+  let loadedAnyChunk = false;
+
+  try {
+    const manifest = await fetchWorldManifest('/world/manifest.json');
+    spawnPoint = manifest.spawnPoint;
+    chunkLoader = new ChunkLoader({ dracoDecoderPath: manifest.dracoDecoderPath });
+
+    const results = await Promise.allSettled(
+      manifest.chunks.map((descriptor) =>
+        chunkLoader!.loadChunk(descriptor, physics, (visualRoot) => {
+          bindGlbMaterials(visualRoot, pipeline.sharedUniforms);
+        }),
+      ),
+    );
+
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        pipeline.scene.add(result.value.visualRoot);
+        events.emit('world:chunkLoaded', { chunkId: result.value.id });
+        loadedAnyChunk = true;
       }
-    } else if (event.code === 'KeyR') {
-      resetScene();
+    }
+  } catch {
+    // Manifest missing or unreachable — handled by dev blockout fallback below.
+  }
+
+  if (!loadedAnyChunk) {
+    spawnPoint = DEFAULT_SPAWN;
+    buildDevBlockout(pipeline.scene, physics, pipeline);
+  }
+
+  const player = new SwingController(physics, spawnPoint, Math.PI);
+  const springCamera = new SpringCamera(pipeline.camera, physics);
+  springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
+
+  let prevMode: PlayerMode = player.getSnapshot().mode;
+  let prevWebActive = false;
+
+  const resetSession = (): void => {
+    player.reset(spawnPoint, Math.PI);
+    springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
+    prevMode = player.getSnapshot().mode;
+    prevWebActive = false;
+  };
+
+  const inputRig = new InputRig(canvas, { onReset: resetSession });
+
+  // Update HUD hint text to match swinging controls.
+  const hudSpan = document.querySelector('#hud span');
+  if (hudSpan) {
+    hudSpan.innerHTML =
+      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>R</kbd> reset';
+  }
+
+  // Pre-allocated mutable backing structs for zero-allocation hot loops.
+  const renderAnchor: MutableVec3 = { x: 0, y: 0, z: 0 };
+  const renderSnapshot: MutableRenderFrameSnapshot = {
+    time: 0,
+    dt: 1 / 60,
+    playerPosition: { x: spawnPoint.x, y: spawnPoint.y, z: spawnPoint.z },
+    playerVelocity: { x: 0, y: 0, z: 0 },
+    playerYaw: Math.PI,
+    playerPitch: 0,
+    mode: 'air',
+    diving: false,
+    landingImpact: 0,
+    webActive: false,
+    webAnchor: null,
+    webTension: 0,
+    webSlack: 0,
+    webHand: 1,
+    cameraPosition: { x: spawnPoint.x, y: spawnPoint.y + 3, z: spawnPoint.z + 6 },
+    cameraLookAt: { x: spawnPoint.x, y: spawnPoint.y + 1.4, z: spawnPoint.z },
+    cameraFov: pipeline.camera.fov,
+    cameraRoll: 0,
+    focusDistance: springCamera.focus,
+  };
+  const scratchForward = new THREE.Vector3();
+
+  let elapsedSeconds = 0;
+  let nightMode = false;
+  let lastInput = inputRig.sample();
+
+  window.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.repeat) {
+      return;
+    }
+    if (event.code === 'KeyR') {
+      resetSession();
+    } else if (event.code === 'KeyN') {
+      nightMode = !nightMode;
+      pipeline.setNight(nightMode ? 1 : 0);
     }
   });
 
-  // Resize handler
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    pipeline.resize(
+      window.innerWidth,
+      window.innerHeight,
+      Math.min(window.devicePixelRatio || 1, 2),
+    );
   });
 
-  // Fixed-timestep animation loop
-  const fixedDt = 1 / 60;
-  let accumulator = 0;
-  let lastTime = performance.now();
+  const syncRenderSnapshot = (
+    snap: PlayerFrameSnapshot,
+    alpha: number,
+    frameDt: number,
+  ): RenderFrameSnapshot => {
+    renderSnapshot.time = elapsedSeconds;
+    renderSnapshot.dt = frameDt;
 
-  function animate(now: number): void {
-    requestAnimationFrame(animate);
+    renderSnapshot.playerPosition.x =
+      snap.previousPosition.x + (snap.position.x - snap.previousPosition.x) * alpha;
+    renderSnapshot.playerPosition.y =
+      snap.previousPosition.y + (snap.position.y - snap.previousPosition.y) * alpha;
+    renderSnapshot.playerPosition.z =
+      snap.previousPosition.z + (snap.position.z - snap.previousPosition.z) * alpha;
 
-    const delta = Math.min((now - lastTime) / 1000, 0.1);
-    lastTime = now;
-    accumulator += delta;
+    renderSnapshot.playerVelocity.x = snap.velocity.x;
+    renderSnapshot.playerVelocity.y = snap.velocity.y;
+    renderSnapshot.playerVelocity.z = snap.velocity.z;
 
-    while (accumulator >= fixedDt) {
-      world.timestep = fixedDt;
-      world.step();
-      accumulator -= fixedDt;
+    renderSnapshot.playerYaw = snap.yaw;
+    const planarSpeed = Math.hypot(snap.velocity.x, snap.velocity.z);
+    renderSnapshot.playerPitch =
+      planarSpeed > 0.5 ? Math.atan2(snap.velocity.y, planarSpeed) * 0.4 : 0;
+
+    renderSnapshot.mode = toRenderMode(snap.mode);
+    renderSnapshot.diving = snap.dive;
+    renderSnapshot.landingImpact = snap.impact;
+
+    if (snap.anchor !== null) {
+      renderAnchor.x = snap.anchor.x;
+      renderAnchor.y = snap.anchor.y;
+      renderAnchor.z = snap.anchor.z;
+      renderSnapshot.webActive = true;
+      renderSnapshot.webAnchor = renderAnchor;
+    } else {
+      renderSnapshot.webActive = false;
+      renderSnapshot.webAnchor = null;
     }
+    renderSnapshot.webTension = snap.tension;
+    renderSnapshot.webSlack = snap.slack;
+    renderSnapshot.webHand = snap.hand === -1 ? -1 : 1;
 
-    for (const { mesh, body } of entities) {
-      const t = body.translation();
-      const r = body.rotation();
-      mesh.position.set(t.x, t.y, t.z);
-      mesh.quaternion.set(r.x, r.y, r.z, r.w);
-    }
+    const camPos = pipeline.camera.position;
+    renderSnapshot.cameraPosition.x = camPos.x;
+    renderSnapshot.cameraPosition.y = camPos.y;
+    renderSnapshot.cameraPosition.z = camPos.z;
 
-    controls.update();
-    renderer.render(scene, camera);
-  }
+    pipeline.camera.getWorldDirection(scratchForward);
+    const focus = springCamera.focus;
+    renderSnapshot.cameraLookAt.x = camPos.x + scratchForward.x * focus;
+    renderSnapshot.cameraLookAt.y = camPos.y + scratchForward.y * focus;
+    renderSnapshot.cameraLookAt.z = camPos.z + scratchForward.z * focus;
 
-  requestAnimationFrame(animate);
+    renderSnapshot.cameraFov = pipeline.camera.fov;
+    renderSnapshot.cameraRoll = pipeline.camera.rotation.z;
+    renderSnapshot.focusDistance = focus;
+
+    return renderSnapshot;
+  };
+
+  const loop = new GameLoop({
+    onFixedUpdate: (fixedDt: number) => {
+      lastInput = inputRig.sample();
+      player.step(fixedDt, lastInput, springCamera.yaw, springCamera.pitch);
+      physics.step(fixedDt);
+
+      const snap = player.getSnapshot();
+      const webActive = snap.anchor !== null;
+
+      if (webActive && !prevWebActive && snap.anchor !== null) {
+        events.emit('swing:attach', { anchor: snap.anchor, ropeLength: snap.ropeLength });
+        audioManager.playOneShot('web_shoot');
+      } else if (!webActive && prevWebActive) {
+        const upswingBoost = snap.releaseQuality > 0.35;
+        events.emit('swing:release', { speed: snap.speed, upswingBoost });
+        audioManager.playOneShot('web_release');
+        if (upswingBoost) {
+          pipeline.triggerFlourish(
+            'burst',
+            snap.position.x,
+            snap.position.y + 1.2,
+            snap.position.z,
+            Math.min(1, snap.releaseQuality),
+          );
+        }
+      }
+
+      if (snap.mode === 'land' && prevMode !== 'land') {
+        events.emit('player:land', { impactSpeed: snap.impact });
+        if (snap.impact > 12) {
+          audioManager.playOneShot('land_heavy');
+          pipeline.triggerFlourish(
+            'impact',
+            snap.position.x,
+            snap.position.y,
+            snap.position.z,
+            Math.min(1, snap.impact / 28),
+          );
+        }
+      }
+
+      if (snap.mode === 'wallrun' && prevMode !== 'wallrun' && snap.wallNormal !== null) {
+        events.emit('player:wallrunStart', { normal: snap.wallNormal });
+      } else if (snap.mode !== 'wallrun' && prevMode === 'wallrun') {
+        events.emit('player:wallrunEnd', {});
+      }
+
+      prevMode = snap.mode;
+      prevWebActive = webActive;
+    },
+    onRender: (alpha: number, frameDt: number) => {
+      elapsedSeconds += frameDt;
+
+      const lookDelta = inputRig.consumeLook(frameDt);
+      springCamera.applyLook(lookDelta);
+
+      const playerSnap = player.getSnapshot();
+      springCamera.update(frameDt, alpha, playerSnap, lastInput);
+
+      const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
+      webLineView.update(frameSnapshot);
+      pipeline.render(frameSnapshot);
+    },
+  });
+
+  loop.start();
+
+  window.addEventListener('beforeunload', () => {
+    loop.stop();
+    inputRig.dispose();
+    webLineView.dispose();
+    pipeline.dispose();
+    audioManager.dispose();
+    chunkLoader?.dispose();
+    physics.dispose();
+    events.clear();
+  });
 }
 
-void init();
+void bootstrap();

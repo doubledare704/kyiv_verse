@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "dracoDecoderPath": "/draco/",
+  "spawnPoint": {
+    "x": 0,
+    "y": 42,
+    "z": 0
+  },
+  "chunks": [
+    {
+      "id": "maidan",
+      "name": "Maidan Nezalezhnosti",
+      "visualUrl": "/world/kyiv_maidan_visual.glb",
+      "colliderUrl": "/world/kyiv_maidan_collider.glb",
+      "bounds": {
+        "min": { "x": -250, "y": -20, "z": -250 },
+        "max": { "x": 250, "y": 140, "z": 250 }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "podil",
+      "name": "Podil",
+      "visualUrl": "/world/kyiv_podil_visual.glb",
+      "colliderUrl": "/world/kyiv_podil_collider.glb",
+      "bounds": {
+        "min": { "x": -250, "y": -20, "z": -750 },
+        "max": { "x": 250, "y": 110, "z": -250 }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "pechersk",
+      "name": "Pechersk",
+      "visualUrl": "/world/kyiv_pechersk_visual.glb",
+      "colliderUrl": "/world/kyiv_pechersk_collider.glb",
+      "bounds": {
+        "min": { "x": 250, "y": -20, "z": -250 },
+        "max": { "x": 750, "y": 180, "z": 250 }
+      },
+      "surfaceTag": "building"
+    }
+  ]
+}

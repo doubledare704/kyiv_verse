@@ -1,0 +1,429 @@
+uniform float time, wind, paint, night, coverage, cutoff;
+uniform vec3 sun;
+uniform vec4 tone, grade;
+uniform vec2 mist;
+uniform sampler2D strokeSheet;
+
+#ifdef CARD
+uniform sampler2D card;
+#endif
+
+#ifdef SURFACES
+uniform highp sampler2DArray weave;
+#endif
+
+uniform vec4 lantern[6], flare[6];
+uniform int lightCount;
+
+varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
+varying vec2 vCard;
+
+// 16 painterly surface presets (matching materialBinder.ts weave layers):
+// 0:plain, 1:brick, 2:stone, 3:paint, 4:iron, 5:zinc, 6:wood, 7:tar,
+// 8:glass/water, 9:cloth, 10:leaf, 11:paper, 12:asphalt, 13:sand, 14:ceramic, 15:light
+const float tileSize[16] = float[16](
+  2.0, 2.4, 2.0, 1.6, 1.5, 1.5, 1.5, 2.0,
+  3.0, 0.6, 1.0, 1.0, 3.0, 2.0, 1.0, 1.0
+);
+const float finish[16] = float[16](
+  0.11, 0.04, 0.098, 0.24, 0.36, 0.65, 0.135, 0.16,
+  0.69, 0.055, 0.152, 0.069, 0.105, 0.048, 0.43, 0.0
+);
+
+float gray(vec3 c) {
+  return dot(c, vec3(0.265, 0.61, 0.125));
+}
+
+// Analytical soft terminator shadow approximation (replaces custom shadow-map pass).
+float sunlit(vec3 p, vec3 N) {
+  float facing = smoothstep(-0.08, 0.22, dot(N, sun));
+  float heightLift = smoothstep(-15.0, 35.0, p.y);
+  return mix(0.42 + 0.58 * heightLift, 1.0, facing);
+}
+
+// Aerial perspective and stylized distant flat-shading.
+vec3 air(vec3 rgb, vec3 worldPoint) {
+  vec3 rayB = worldPoint - cameraPosition;
+  float reachB = length(rayB);
+  rayB *= 1.0 / max(0.025, reachB);
+  vec2 azB = rayB.xz * inversesqrt(dot(rayB.xz, rayB.xz) + 0.00001);
+  float westB = dot(azB, normalize(sun.xz)) * smoothstep(0.025, 0.682, length(rayB.xz));
+  float forwardB = clamp(westB * 0.5 + 0.5, 0.0, 1.0);
+  float sunsetB = pow(forwardB, 4.0);
+  float haloB = pow(max(0.0, dot(rayB, normalize(vec3(sun.x, 0.115, sun.z)))), 9.0);
+  float roofB = smoothstep(-21.0, 34.0, min(worldPoint.y, (worldPoint.y + cameraPosition.y) * 0.5));
+  float lowerB = 1.0 - smoothstep(-25.0, 5.0, worldPoint.y);
+  float deckB = smoothstep(24.0, 287.0, cameraPosition.y);
+
+  float shelfB = 0.0;
+  if (mist.x > 0.001) {
+    float planB = length(worldPoint.xz - cameraPosition.xz);
+    float rowB = log2(max(planB, 1.0) / mix(100.0, 190.0, deckB)) * 1.5;
+    float backB = floor(rowB);
+    shelfB = clamp((backB + smoothstep(0.78, 1.0, rowB - backB)) * 0.2, 0.0, 1.0);
+  }
+  if (shelfB > 0.001) {
+    float topB = max(rgb.r, max(rgb.g, rgb.b));
+    float lateB = mix(night, mist.y, shelfB);
+    vec3 shadeFlatB = mix(vec3(0.47, 0.37, 0.72), vec3(0.07, 0.09, 0.235), lateB);
+    vec3 litFlatB = vec3(1.02, 0.70, 0.52);
+    vec3 faceB = cross(dFdx(worldPoint), dFdy(worldPoint));
+    faceB *= inversesqrt(dot(faceB, faceB) + 1e-12);
+    float levelB = smoothstep(0.5, 0.8, abs(faceB.y));
+    float sunnyB = smoothstep(0.0, 0.28, dot(faceB, normalize(sun))) * (1.0 - lateB);
+    vec3 roofFlatB = mix(
+      shadeFlatB * 0.8,
+      shadeFlatB * 1.22 + vec3(0.1, 0.03, 0.0) * (1.0 - lateB),
+      smoothstep(0.2, 0.55, topB)
+    );
+    vec3 flatB = mix(mix(shadeFlatB, litFlatB, sunnyB), roofFlatB, levelB);
+    vec3 cellB = floor(worldPoint * vec3(0.17, 0.31, 0.17));
+    float pickB = fract(sin(dot(cellB, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float sparkB = smoothstep(0.95, 1.4, topB) * step(pickB, mix(0.34, 1.0, lateB));
+    rgb = mix(rgb, flatB, mix(0.9, 0.6, lateB) * mist.x * pow(shelfB, 0.7) * (1.0 - sparkB));
+  }
+
+  float towerB = deckB * (1.0 - smoothstep(1080.0, 2850.0, reachB));
+  float diveB = smoothstep(0.13, 0.92, -rayB.y);
+  float columnB = max(0.0, reachB - 4.5) * (1.0 - 0.475 * smoothstep(0.41, 1.0, -rayB.y));
+  float distanceB = columnB * (1.0 - towerB * (0.41 + 0.24 * diveB));
+  float horizonB = smoothstep(42.0, 510.0, reachB);
+  float depthB = distanceB * (0.00357 + lowerB * 0.00228 + sunsetB * 0.00104) / (1.0 + distanceB * 0.00129);
+  float hazeB = 1.0 - exp(-depthB * (1.0 - 0.235 * towerB));
+  hazeB = 1.0 - (1.0 - hazeB) * (1.0 - 0.55 * mist.x * shelfB * sqrt(shelfB));
+
+  float acrossB = smoothstep(-0.46, 0.64, rayB.x);
+  vec3 eastB = mix(vec3(0.286, 0.483, 0.628), vec3(0.383, 0.36, 0.639), acrossB);
+  vec3 glowB = mix(eastB, vec3(0.72, 0.42, 0.496), sunsetB);
+  glowB = mix(glowB, vec3(0.877, 0.48, 0.546), sunsetB * roofB);
+  glowB = mix(glowB, vec3(0.54, 0.629, 0.825) + vec3(0.42, 0.045, -0.16) * sunsetB, horizonB * (0.55 + 0.42 * roofB));
+  glowB = mix(glowB, mix(vec3(0.256, 0.4, 0.547), vec3(0.407, 0.307, 0.524), acrossB), lowerB * 0.57);
+  glowB += vec3(0.202, 0.174, 0.133) * haloB * (0.25 + roofB * 0.75);
+
+  vec3 darkB = mix(vec3(0.095, 0.102, 0.249), vec3(0.235, 0.208, 0.45), roofB);
+  darkB += vec3(0.28, 0.105, 0.024) * haloB;
+  vec3 fogB = mix(glowB, darkB, night);
+
+  float layerB = smoothstep(-36.0, 345.0, worldPoint.y + 0.155 * reachB);
+  float rakeB = smoothstep(0.27, 0.99, westB);
+  vec3 inkB = mix(vec3(0.072, 0.139, 0.335), vec3(0.172, 0.107, 0.295), acrossB);
+  vec3 highB = mix(vec3(0.274, 0.486, 0.742), vec3(0.501, 0.347, 0.632), acrossB);
+  vec3 shadeB = mix(inkB, highB, 0.12 + 0.85 * layerB);
+  vec3 rimB = mix(vec3(0.203, 0.132, 0.315), vec3(0.814, 0.325, 0.418), layerB);
+  vec3 sunsetAirB = mix(shadeB, rimB, rakeB);
+  sunsetAirB += vec3(0.366, 0.196, 0.067) * haloB * (0.14 + 0.86 * layerB);
+  vec3 indigoB = mix(vec3(0.044, 0.061, 0.194), vec3(0.12, 0.158, 0.375), layerB);
+  indigoB += vec3(0.223, 0.071, 0.041) * haloB;
+  fogB = mix(fogB, mix(sunsetAirB, indigoB, night), deckB * (1.0 - smoothstep(1170.0, 2670.0, reachB)));
+
+  float glimmerB = smoothstep(0.45, 1.31, max(rgb.r, max(rgb.g, rgb.b)));
+  float preserveB = 0.17 * clamp(max(rgb.r, max(rgb.g, rgb.b)) - 1.0, 0.0, 1.0);
+  preserveB += glimmerB * towerB * (0.295 + 0.35 * night);
+  vec3 washedB = mix(rgb, fogB, hazeB * (1.0 - preserveB));
+
+  if (mist.x > 0.0) {
+    float dropB = max(0.0, cameraPosition.y - worldPoint.y);
+    float sunkB = mist.x * 0.7 * (1.0 - exp(-dropB * 0.011)) * exp(-max(0.0, worldPoint.y + 21.0) * 0.029);
+    vec3 mistB = mix(mix(vec3(0.37, 0.41, 0.80), vec3(0.72, 0.42, 0.64), forwardB), vec3(0.065, 0.10, 0.30), night);
+    washedB = mix(washedB, mistB, sunkB * (1.0 - min(1.0, preserveB + 0.5 * glimmerB)));
+  }
+
+  vec3 burntB = washedB;
+  if (mist.x > 0.0) {
+    float burnB = mist.x * sunsetB * (1.0 - night) * (1.0 - exp(-max(0.0, reachB - 30.0) * 0.0026));
+    float shadedB = 1.0 - smoothstep(0.3, 0.62, max(washedB.r, max(washedB.g, washedB.b)));
+    vec3 emberB = mix(vec3(0.80, 0.47, 0.60), vec3(1.06, 0.68, 0.55), haloB);
+    burntB = mix(washedB, emberB, 0.66 * burnB * shadedB * (1.0 - min(1.0, preserveB)));
+  }
+  return burntB;
+}
+
+vec3 lamplight(vec3 p, vec3 n, vec3 eye, vec3 base, float rough) {
+  vec3 lit = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    if (i >= lightCount) break;
+    vec3 d = lantern[i].xyz - p;
+    float rad2 = dot(d, d);
+    float fang = max(0.0, 1.0 - rad2 * lantern[i].w);
+    vec3 l = d * inversesqrt(0.001 + rad2);
+    float hot = max(dot(n, normalize(eye + l)), 0.0);
+    hot *= hot;
+    hot *= hot;
+    hot *= hot;
+    vec3 pool = flare[i].rgb * fang * fang * flare[i].w;
+    lit += pool * ((0.18 + 0.82 * max(0.0, dot(n, l))) * (0.10 + 0.67 * base) + rough * hot * hot * 0.75);
+  }
+  return lit;
+}
+
+// Surface-locked halftone dot and hatching screen with octave spacing transitions.
+vec3 halftone(vec2 q, vec2 w, float dist) {
+  float octave = log2(max(dist, 1.5) * tone.z);
+  float fine = floor(octave);
+  float between = octave - fine;
+  float cell = exp2(fine);
+  float grow = exp2(between);
+  vec2 g = mat2(0.7071, 0.7071, -0.7071, 0.7071) * q / cell;
+  vec2 id = floor(g + 0.5);
+  vec2 odd = step(0.25, fract(id * 0.5));
+  float spot = length(g - id) / (grow * (1.0 - between * max(odd.x, odd.y)) + 0.0001);
+  float line = abs(g.x - id.x) / (grow * (1.0 - between * odd.x) + 0.0001);
+  return vec3(spot, line, 0.6 * (w.x + w.y) / (cell * grow));
+}
+
+void main() {
+  vec3 p = vPoint;
+  vec3 N = normalize(vForm);
+  if (!gl_FrontFacing) N = -N;
+
+  int k = clamp(int(vSurface.x + 0.5), 0, 15);
+  vec3 base = vTint;
+  float alpha = coverage;
+
+  #ifdef CARD
+    vec4 mark = texture2D(card, vCard);
+    if (mark.a < cutoff) discard;
+    #ifdef CARD_TRANSPARENT
+      alpha *= mark.a;
+    #endif
+    base *= mark.rgb;
+  #endif
+
+  // Triplanar projection along the dominant surface normal axis.
+  vec3 an = abs(N);
+  vec2 page = (an.y > max(an.x, an.z))
+    ? vBoard.xz
+    : (an.z > an.x ? vBoard.xy : vBoard.zy);
+
+  vec3 toCamera = cameraPosition - p;
+  float dist = length(toCamera);
+  vec3 eye = toCamera / max(0.0001, dist);
+
+  vec4 w = vec4(0.5);
+  #ifdef SURFACES
+    vec2 weaveUv = page / tileSize[k];
+    // Horizontal reflective surfaces (k == 8, e.g. Dnipro water) drift gently with time.
+    if (k == 8 && an.y > 0.7) {
+      weaveUv += vec2(time * 0.04, -time * 0.025);
+    }
+    w = texture(weave, vec3(weaveUv, float(k)));
+  #endif
+
+  vec4 b = texture2D(strokeSheet, page * vec2(0.203, 0.174));
+  vec4 s = texture2D(strokeSheet, page * vec2(0.051, 0.067) + 0.52);
+  float wash = (b.r - 0.49) * 0.39 + (s.g - 0.49) * 0.35 + (b.g - 0.49) * 0.135;
+  float chisel = b.b - 0.5;
+
+  vec3 dx = dFdx(p);
+  vec3 dy = dFdy(p);
+  float height = (w.b - 0.5) * 0.006 + (b.g - 0.5) * 0.005;
+  vec3 u1 = cross(dy, N);
+  vec3 u2 = cross(N, dx);
+  float det = dot(dx, u1);
+  vec3 scratch = (dFdx(height) * u1 + dFdy(height) * u2) * sign(det) / max(0.000001, abs(det));
+  float relief = (k == 8 || k == 9 || k == 11) ? 0.04 : (k == 5 ? 0.39 : 1.0);
+  vec3 n = normalize(N - scratch * relief * (1.0 - smoothstep(8.0, 36.0, dist)));
+
+  float grip = vSurface.z;
+  float glow = vSurface.y;
+  if (k == 15 && glow == 0.0) glow = 1.0;
+  if (glow < 0.0) glow = -glow * mix(0.35, 1.0, night);
+
+  float spec = finish[k] * (w.a * 1.58 + 0.21);
+  float glass = k == 8 ? 1.0 : 0.0;
+
+  #ifdef CARD
+    if (k == 8 && glow > 0.3 && tone.w > 0.001) {
+      float room = fract(dot(floor(vTint * 255.0 + 0.5), vec3(0.1031, 0.11369, 0.13787)) + glow * 7.31);
+      float second = fract(room * 17.37 + 0.31);
+      vec3 lamp = room < 0.6
+        ? mix(vec3(1.12, 0.74, 0.42), vec3(1.1, 0.9, 0.6), second)
+        : room < 0.73 ? vec3(0.9, 0.97, 1.1)
+        : room < 0.83 ? vec3(0.5, 0.95, 1.06)
+        : room < 0.91 ? vec3(1.14, 0.56, 0.84)
+        : room < 0.95 ? vec3(0.78, 1.06, 0.56)
+        : vec3(1.2, 0.52, 0.3);
+      float watching = (room >= 0.73 && room < 0.83)
+        ? 0.78 + 0.22 * step(0.42, fract(time * (0.7 + 2.6 * second) + room * 9.0))
+        : 1.0;
+      base = mix(base, gray(base) * lamp * 1.18, tone.w * 0.66);
+      glow *= mix(1.0, (0.52 + 0.95 * second) * watching, tone.w);
+    }
+  #endif
+
+  float strength = mix(1.0, 0.45, glass);
+  float silk = k == 10 ? 0.52 : 0.0;
+  base *= 1.0 + strength * ((w.r - 0.5) * 0.88 + wash * paint);
+  base += strength * (w.g - 0.5) * vec3(0.135, 0.016, -0.10) * (0.38 + 0.62 * base);
+
+  float subtle = 1.0 - smoothstep(0.35, 1.0, glow);
+  float sunDot = dot(n, sun);
+  float face = dot(N, sun);
+  float openSky = clamp(n.y * 0.51 + 0.49, 0.0, 1.0);
+  float above = smoothstep(-19.0, 7.0, p.y);
+  float pen = (b.a - 0.5) * 0.11 * paint;
+  float solid = smoothstep(-0.03, 0.12, face + pen);
+  float peak = max(0.0, dot(eye, sun));
+  float shadow = 1.0;
+  if (subtle > 0.001 && night < 0.999) shadow = sunlit(p, N);
+  float bright = (1.0 - night) * shadow;
+  float edge = 1.0 - clamp(dot(eye, n), 0.0, 1.0);
+  float rim = edge * edge;
+  float facing = max(0.0, sunDot);
+  float exposure = mix(facing, solid * (0.42 + 0.65 * facing), paint);
+  exposure += silk * 0.78 * smoothstep(0.05, 0.5, -sunDot);
+  float brightness = bright * exposure;
+
+  // Blue skylight, warm masonry bounce, cool street fill.
+  vec3 irradiance = mix(vec3(0.478, 0.343, 0.452), vec3(0.54, 0.713, 0.876), openSky);
+  irradiance = mix(irradiance, vec3(0.212, 0.246, 0.505) + vec3(0.086, 0.106, 0.19) * openSky, night);
+  irradiance *= mix(vec3(0.768, 0.779, 0.897), vec3(1.0), above);
+
+  float bounced = clamp(-sunDot * 0.35 + 0.38, 0.0, 1.0);
+  vec3 bounce = mix(vec3(0.046, 0.019, 0.042), vec3(0.013, 0.098, 0.158), smoothstep(-6.0, 7.0, p.y) * bounced);
+  vec3 ambient = base * irradiance + bounce * (0.48 + base * 0.7);
+  ambient += vec3(0.064, 0.009, 0.026) * max(0.0, n.x) * (0.52 + 0.48 * above) * (1.0 - night);
+
+  vec3 sunColor = mix(vec3(0.902, 0.617, 0.39), vec3(0.917, 0.52, 0.221), paint);
+  vec3 direct = brightness * (base + 0.067) * sunColor;
+
+  float geometric = max(0.0, dot(N, normalize(eye + sun)));
+  float radial = dot(n, normalize(eye + sun));
+  float specular = pow(max(0.0, radial), mix(23.0, 90.0, glass));
+  float ribbon = smoothstep(0.14, 0.37, specular + chisel * 0.29 + b.b * 0.04);
+  float kiss = smoothstep(0.935, 0.995, geometric + chisel * 0.035);
+  float tap = spec * mix(specular, mix(ribbon * 0.72, specular, 0.52) + kiss * 0.18, paint);
+
+  vec3 skyglaze = vec3(0.163, 0.277, 0.431) * spec * (0.125 + openSky + 0.24 * night) * (0.38 + rim);
+  float rose = pow(peak, 6.0);
+  vec3 solar = vec3(1.56, 0.767, 0.34) * bright * max(solid, silk * 0.82);
+  vec3 glints = solar * (1.545 * tap + rim * rim * (0.062 + spec * 0.45 + rose * 0.29));
+
+  #if defined(CARD) && !defined(CARD_TRANSPARENT)
+    if (k == 8) glints *= smoothstep(0.62, 1.0, mark.a);
+  #endif
+
+  vec3 fresnel = skyglaze * (0.64 + paint * (b.r - 0.5) * 0.98);
+  vec3 lit = ambient + direct + glints + fresnel;
+
+  float sunny = solid * bright;
+  vec3 mesh = vec3(1.0, 1.0, 0.01);
+  bool screens = tone.x + tone.y > 0.0;
+  float printed = 0.0;
+  float graze = 0.0;
+  float hatching = 0.0;
+  vec2 pageStep = vec2(0.0);
+
+  if (screens) {
+    printed = (tone.x + tone.y) * (1.0 - smoothstep(260.0, 520.0, dist)) * smoothstep(0.07, 0.3, abs(dot(N, eye)));
+    pageStep = fwidth(page);
+    vec3 turnOfForm = fwidth(N);
+    float curved = smoothstep(0.0008, 0.006, turnOfForm.x + turnOfForm.y + turnOfForm.z);
+    graze = curved * shadow * smoothstep(-0.12, 0.02, sunDot) * (1.0 - smoothstep(0.0, 0.6, sunDot));
+    graze *= (1.0 - night) * (1.0 - 0.8 * glass) * subtle;
+    float fallen = solid * (1.0 - shadow) * (1.0 - night);
+    hatching = fallen * subtle * (1.0 - 0.7 * glass) * (1.0 - smoothstep(70.0, 190.0, dist));
+  }
+
+  vec3 lampPool = vec3(0.0);
+  float poolRim = 0.0;
+  if (lightCount > 0 && dist < 50.0) {
+    lampPool = lamplight(p, n, eye, base, spec) * (0.49 + 0.69 * night) * (1.0 - smoothstep(30.0, 50.0, dist));
+    if (screens) {
+      float pool = gray(lampPool);
+      poolRim = smoothstep(0.003, 0.02, pool) * (1.0 - smoothstep(0.04, 0.26, pool));
+    }
+  }
+
+  if (printed * (tone.x * (graze + poolRim) + tone.y * hatching) > 0.004) {
+    mesh = halftone(page, pageStep, dist);
+  }
+
+  if (grade.x > 0.001) {
+    float shade = (1.0 - clamp(brightness * 1.7, 0.0, 1.0)) * (1.0 - night) * grade.x * strength;
+    vec3 cool = mix(vec3(0.50, 0.30, 0.80), vec3(0.34, 0.34, 0.88), openSky * openSky);
+    cool = mix(cool, vec3(0.72, 0.24, 0.62), 0.4 * bounced * (1.0 - above));
+    float body = gray(lit);
+    lit = mix(lit, cool * body * 2.05 + lit * 0.22, 0.50 * shade) + cool * 0.045 * shade * (1.0 - 0.6 * glass);
+    float canyonShade = clamp((night - mist.y) * 5.0, 0.0, 1.0) * shade;
+    lit += mix(vec3(0.05, 0.035, 0.09), vec3(0.18, 0.15, 0.29), openSky * openSky) * canyonShade * (1.0 - 0.7 * glass);
+    vec3 peach = vec3(1.22, 0.80, 0.56) * gray(lit);
+    lit = mix(lit, peach, 0.24 * clamp(brightness, 0.0, 1.0) * grade.x * strength * (1.0 - 0.6 * glass));
+  }
+
+  if (grade.y > 0.001) {
+    float ember = sunny * 4.0 * shadow * (1.0 - shadow) * smoothstep(0.02, 0.2, face);
+    lit += grade.y * ember * (base * 0.55 + 0.2) * vec3(1.35, 0.22, 0.06);
+  }
+
+  if (glass > 0.5 && grade.z > 0.001 && glow < 0.3) {
+    vec3 ray = reflect(-eye, N);
+    ray.xy += (w.rg - 0.5) * 0.07;
+    if (an.y > 0.7) {
+      // Gentle animated ripples on horizontal water surfaces.
+      ray.xz += vec2(sin(p.x * 0.35 + time * 1.4), cos(p.z * 0.35 - time * 1.1)) * 0.035;
+    }
+    vec2 az = ray.xz * inversesqrt(dot(ray.xz, ray.xz) + 0.0001);
+    float west = dot(az, normalize(sun.xz)) * 0.5 + 0.5;
+    west *= west;
+    vec3 low = mix(
+      mix(vec3(0.46, 0.47, 0.90), vec3(1.42, 0.60, 0.34), west),
+      vec3(0.15, 0.19, 0.46) + vec3(0.34, 0.10, 0.05) * west,
+      night
+    );
+    vec3 high = mix(vec3(0.20, 0.24, 0.58), vec3(0.05, 0.07, 0.21), night);
+    float steps = floor(atan(ray.x, ray.z) * 7.0 + floor(p.y * 0.035) * 1.7);
+    float skyline = -0.1 + 0.2 * fract(sin(steps * 12.9898) * 43758.5453);
+    vec3 mirror = mix(low, high, smoothstep(0.02, 0.62, ray.y));
+    float blocks = 1.0 - smoothstep(skyline - 0.012, skyline + 0.012, ray.y);
+    mirror = mix(mirror, mix(vec3(0.14, 0.11, 0.34), vec3(0.035, 0.045, 0.12), night) + 0.3 * bounce, blocks * 0.8);
+    float bars = sin((page.x + 0.55 * page.y) * 0.21 + dot(eye.xz, vec2(N.z, -N.x)) * 5.0 + eye.y * 3.0);
+    mirror += (0.5 * low + 0.1) * (0.22 * smoothstep(0.72, 0.8, bars) + 0.12 * smoothstep(-0.96, -0.9, -bars) * step(bars, -0.9));
+    float glance = 1.0 - clamp(dot(eye, N), 0.0, 1.0);
+    float amount = grade.z * (0.5 + 0.4 * glance * glance) * mix(1.0, 0.55, smoothstep(160.0, 520.0, dist));
+    lit = mix(lit, mirror * (0.74 + 0.52 * w.a), amount) + glints * 0.35 * amount;
+  }
+
+  if (tone.x > 0.001 && mesh.z < 0.5) {
+    float r = 0.5 * sqrt(graze) * (1.0 - smoothstep(0.22, 0.5, mesh.z));
+    float ink = tone.x * printed * (1.0 - smoothstep(r - mesh.z, r + mesh.z, mesh.x)) * smoothstep(0.01, 0.08, graze);
+    lit *= mix(vec3(1.0), vec3(0.66, 0.46, 0.62), 0.6 * ink);
+  }
+
+  if (tone.y > 0.001 && mesh.z < 0.5) {
+    float weight = hatching;
+    float r = (0.04 + 0.1 * weight) * (1.0 - smoothstep(0.2, 0.5, mesh.z));
+    float ink = tone.y * printed * (1.0 - smoothstep(r - mesh.z, r + mesh.z, mesh.y)) * smoothstep(0.02, 0.2, weight);
+    lit *= mix(vec3(1.0), vec3(0.56, 0.5, 0.84), 0.3 * ink);
+  }
+
+  if (tone.x > 0.001 && mesh.z < 0.5 && poolRim > 0.01) {
+    float r = 0.52 * sqrt(poolRim) * (1.0 - smoothstep(0.22, 0.5, mesh.z));
+    lampPool *= 1.0 - 0.8 * tone.x * printed * (1.0 - smoothstep(r - mesh.z, r + mesh.z, mesh.x));
+  }
+
+  lit += lampPool;
+  vec3 raw = base * (vec3(0.52, 0.51, 0.53) * (0.6 + 0.64 * openSky) + bright * facing * vec3(0.85, 0.76, 0.65)) + 0.012 + glints * 0.57;
+  lit = mix(raw, lit, paint);
+  lit *= grip;
+  lit = mix(lit, base * max(1.0, glow), clamp(glow, 0.0, 1.0));
+
+  vec3 rooftops = air(max(lit, vec3(0.002)), p);
+  float neighborhood = paint * smoothstep(112.0, 313.0, cameraPosition.y) * smoothstep(286.0, 732.0, dist);
+  vec3 result = rooftops;
+  if (neighborhood > 0.0) {
+    float shadeLift = 1.0 - smoothstep(86.0, 206.0, p.y);
+    float blueShift = neighborhood * shadeLift * smoothstep(-292.0, -138.0, p.z);
+    float warmth = smoothstep(0.26, 0.79, 0.38 + (vTint.r - vTint.b) * 1.41 + dot(n, sun) * 0.28);
+    vec3 burnt = mix(vec3(0.062, 0.039, 0.082), vec3(0.321, 0.066, 0.024), warmth);
+    vec3 farTone = rooftops * mix(vec3(0.82, 0.645, 0.71), vec3(0.79, 0.574, 0.664), warmth);
+    farTone += burnt * (1.0 - night) * (0.06 + 0.29 * max(0.0, n.y) + 0.27 * warmth);
+    result = mix(rooftops, farTone, 0.15 * blueShift * (1.0 - night));
+    float story = smoothstep(54.0, 161.0, p.y);
+    float rake = smoothstep(0.216, 0.927, dot(n, sun));
+    result += neighborhood * (1.0 - night) * rake * story * vec3(0.125, 0.027, 0.014);
+    result += neighborhood * night * vec3(0.003, 0.004, 0.014);
+  }
+
+  gl_FragColor = vec4(result, alpha);
+}
