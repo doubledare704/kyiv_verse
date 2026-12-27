@@ -15,6 +15,9 @@ export interface QualityPresetConfig {
   readonly windDetail: number;
   readonly propDensity: number;
   readonly propDistScale: number;
+  readonly vehicleLod0Dist: number;
+  readonly vehicleMaxDist: number;
+  readonly vehicleDensity: number;
 }
 
 export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
@@ -31,6 +34,9 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 0.5,
     propDensity: 0.5,
     propDistScale: 0.65,
+    vehicleLod0Dist: 70,
+    vehicleMaxDist: 260,
+    vehicleDensity: 0.45,
   },
   medium: {
     id: 'medium',
@@ -45,6 +51,9 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 0.85,
     propDensity: 0.8,
     propDistScale: 0.85,
+    vehicleLod0Dist: 110,
+    vehicleMaxDist: 360,
+    vehicleDensity: 0.75,
   },
   high: {
     id: 'high',
@@ -59,6 +68,9 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 1.0,
     propDensity: 1.0,
     propDistScale: 1.0,
+    vehicleLod0Dist: 150,
+    vehicleMaxDist: 460,
+    vehicleDensity: 1.0,
   },
   ultra: {
     id: 'ultra',
@@ -73,6 +85,9 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 1.0,
     propDensity: 1.0,
     propDistScale: 1.25,
+    vehicleLod0Dist: 190,
+    vehicleMaxDist: 600,
+    vehicleDensity: 1.0,
   },
 };
 
@@ -192,6 +207,8 @@ export const KVEG_MAGIC = 0x4745564b; // "KVEG" little-endian
 export const KVEG_VERSION = 1;
 export const KPRP_MAGIC = 0x5052504b; // "KPRP" little-endian
 export const KPRP_VERSION = 1;
+export const KPRK_MAGIC = 0x4b52504b; // "KPRK" little-endian
+export const KPRK_VERSION = 1;
 export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 export const QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high', 'ultra'];
 
@@ -259,4 +276,79 @@ export interface ParsedPropTile {
   readonly propYaw: Float32Array;
   readonly propScale: Float32Array;
   readonly propColorVar: Uint8Array;
+}
+
+export interface VehicleLodEntry {
+  readonly url: string;
+  readonly triangles: number;
+}
+
+export interface VehicleCatalogEntry {
+  readonly index: number;
+  readonly id: string;
+  readonly category: 'passenger' | 'taxi' | 'commercial';
+  readonly length: number;
+  readonly width: number;
+  readonly height: number;
+  readonly weight: number;
+  readonly isTaxi: boolean;
+  readonly lod0: VehicleLodEntry;
+  readonly lod1: VehicleLodEntry;
+}
+
+export interface VehicleCatalog {
+  readonly version: number;
+  readonly vehicles: readonly VehicleCatalogEntry[];
+}
+
+export interface ParkedTileEntry {
+  readonly id: string;
+  readonly minX: number;
+  readonly minZ: number;
+  readonly maxX: number;
+  readonly maxZ: number;
+  readonly url: string;
+  readonly bytes: number;
+  readonly vehicleCount: number;
+  readonly lotCount: number;
+  readonly curbCount: number;
+}
+
+export interface ParkedManifest {
+  readonly version: number;
+  readonly tileSize: number;
+  readonly cellGrid: number;
+  readonly cellSize: number;
+  readonly totalVehicles: number;
+  readonly totalLotVehicles: number;
+  readonly totalCurbVehicles: number;
+  readonly totalBytes: number;
+  readonly kindCounts: Readonly<Record<string, number>>;
+  readonly tiles: readonly ParkedTileEntry[];
+}
+
+export interface ParkedCellSlice {
+  readonly cellIndex: number;
+  readonly centerX: number;
+  readonly centerZ: number;
+  readonly offset: number;
+  readonly count: number;
+}
+
+export interface ParsedParkedTile {
+  readonly id: string;
+  readonly originX: number;
+  readonly originZ: number;
+  readonly cellGrid: number;
+  readonly cells: readonly ParkedCellSlice[];
+  readonly vehicleCount: number;
+  readonly lotCount: number;
+  readonly curbCount: number;
+  readonly pos: Float32Array;      // length = vehicleCount * 3 (x, y, z)
+  readonly yaw: Float32Array;      // radians
+  readonly pitch: Float32Array;    // radians
+  readonly roll: Float32Array;     // radians
+  readonly kind: Uint8Array;       // 0..9
+  readonly colorIdx: Uint8Array;   // 0..15
+  readonly flags: Uint8Array;      // bit 0 = subtle night marker
 }

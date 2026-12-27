@@ -5,9 +5,11 @@ import type {
   Vec3,
 } from './contracts.ts';
 import type {
+  ParsedParkedTile,
   ParsedPropTile,
   ParsedVegetationTile,
   PropCatalog,
+  VehicleCatalog,
   VegetationCatalog,
 } from '../world/environment/EnvironmentTypes.ts';
 
@@ -17,6 +19,9 @@ const MAX_ACTIVE_TRUNKS = 180;
 const PROP_ACTIVATE_RADIUS = 55;
 const PROP_DEACTIVATE_RADIUS = 70;
 const MAX_ACTIVE_PROPS = 120;
+const VEHICLE_ACTIVATE_RADIUS = 45;
+const VEHICLE_DEACTIVATE_RADIUS = 60;
+const MAX_ACTIVE_VEHICLES = 60;
 
 interface ActiveTrunk {
   readonly key: string;
@@ -41,6 +46,9 @@ export class EnvironmentColliders {
   private readonly activeProps = new Map<string, ActiveTrunk>();
   private propRadii: readonly number[] = [];
   private propHeights: readonly number[] = [];
+  private readonly parkedTiles = new Map<string, ParsedParkedTile>();
+  private readonly activeVehicles = new Map<string, ActiveTrunk>();
+  private vehHalfExtents: readonly Vec3[] = [];
   private readonly scratchCenter: MutableVec3 = { x: 0, y: 0, z: 0 };
 
   private lastX = Infinity;
@@ -57,12 +65,24 @@ export class EnvironmentColliders {
     this.propHeights = catalog.props.map((p) => p.colliderHeight);
   }
 
+  public setVehicleCatalog(catalog: VehicleCatalog): void {
+    this.vehHalfExtents = catalog.vehicles.map((v) => ({
+      x: v.width * 0.48,
+      y: v.height * 0.48,
+      z: v.length * 0.48,
+    }));
+  }
+
   public get activeCount(): number {
     return this.active.size;
   }
 
   public get activePropCount(): number {
     return this.activeProps.size;
+  }
+
+  public get activeVehicleCount(): number {
+    return this.activeVehicles.size;
   }
 
   public addTile(tile: ParsedVegetationTile): void {
@@ -91,6 +111,21 @@ export class EnvironmentColliders {
       if (item.tileId === tileId) {
         item.handle.dispose();
         this.activeProps.delete(key);
+      }
+    }
+  }
+
+  public addParkedTile(tile: ParsedParkedTile): void {
+    this.parkedTiles.set(tile.id, tile);
+    this.lastX = Infinity;
+  }
+
+  public removeParkedTile(tileId: string): void {
+    this.parkedTiles.delete(tileId);
+    for (const [key, item] of this.activeVehicles) {
+      if (item.tileId === tileId) {
+        item.handle.dispose();
+        this.activeVehicles.delete(key);
       }
     }
   }
@@ -220,6 +255,58 @@ export class EnvironmentColliders {
         }
       }
     }
+
+    // Parked vehicles (oriented static cuboid colliders, 0–45 m, cap 60)
+    const vDeactSq = VEHICLE_DEACTIVATE_RADIUS * VEHICLE_DEACTIVATE_RADIUS;
+    for (const [key, item] of this.activeVehicles) {
+      const dx = item.x - position.x;
+      const dz = item.z - position.z;
+      if (dx * dx + dz * dz > vDeactSq) {
+        item.handle.dispose();
+        this.activeVehicles.delete(key);
+      }
+    }
+    if (this.activeVehicles.size < MAX_ACTIVE_VEHICLES && this.vehHalfExtents.length > 0) {
+      const vActSq = VEHICLE_ACTIVATE_RADIUS * VEHICLE_ACTIVATE_RADIUS;
+      for (const tile of this.parkedTiles.values()) {
+        for (const cell of tile.cells) {
+          if (cell.count === 0) continue;
+          if (
+            Math.abs(cell.centerX - position.x) > cellHalf + VEHICLE_ACTIVATE_RADIUS ||
+            Math.abs(cell.centerZ - position.z) > cellHalf + VEHICLE_ACTIVATE_RADIUS
+          ) {
+            continue;
+          }
+          const end = cell.offset + cell.count;
+          for (let i = cell.offset; i < end; i += 1) {
+            if (this.activeVehicles.size >= MAX_ACTIVE_VEHICLES) return;
+            const kind = tile.kind[i] ?? 0;
+            const he = this.vehHalfExtents[kind];
+            if (!he) continue;
+            const p3 = i * 3;
+            const x = tile.pos[p3] ?? 0;
+            const y = tile.pos[p3 + 1] ?? 0;
+            const z = tile.pos[p3 + 2] ?? 0;
+            const dx = x - position.x;
+            const dz = z - position.z;
+            if (dx * dx + dz * dz > vActSq) continue;
+            const key = `${tile.id}:${i}`;
+            if (this.activeVehicles.has(key)) continue;
+            this.scratchCenter.x = x;
+            this.scratchCenter.y = y + he.y;
+            this.scratchCenter.z = z;
+            const handle = this.physics.registerStaticCuboidCollider(
+              `env_veh:${key}`,
+              this.scratchCenter,
+              he,
+              tile.yaw[i] ?? 0,
+              { surfaceTag: 'prop' },
+            );
+            this.activeVehicles.set(key, { key, tileId: tile.id, x, z, handle });
+          }
+        }
+      }
+    }
   }
 
   public dispose(): void {
@@ -233,5 +320,10 @@ export class EnvironmentColliders {
     }
     this.activeProps.clear();
     this.propTiles.clear();
+    for (const item of this.activeVehicles.values()) {
+      item.handle.dispose();
+    }
+    this.activeVehicles.clear();
+    this.parkedTiles.clear();
   }
 }

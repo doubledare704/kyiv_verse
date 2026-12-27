@@ -3,6 +3,8 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import {
   ENVIRONMENT_QUALITY_PRESETS,
+  KPRK_MAGIC,
+  KPRK_VERSION,
   KPRP_MAGIC,
   KPRP_VERSION,
   KVEG_MAGIC,
@@ -12,8 +14,10 @@ import {
 } from '../../src/world/environment/EnvironmentTypes.ts';
 import { parseVegetationBinary } from '../../src/world/environment/VegetationLoader.ts';
 import { parsePropsBinary } from '../../src/world/environment/StreetPropLoader.ts';
+import { parseParkedBinary } from '../../src/world/environment/ParkedVehicleLoader.ts';
 import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStreamer.ts';
 import { PropStreamer } from '../../src/world/environment/PropStreamer.ts';
+import { ParkedVehicleStreamer } from '../../src/world/environment/ParkedVehicleStreamer.ts';
 import { EnvironmentColliders } from '../../src/physics/EnvironmentColliders.ts';
 
 function buildSampleKveg(originX = -1050, originZ = -1050) {
@@ -288,5 +292,106 @@ test('parses KPRP v1 binary, streams props, and only collides large props', asyn
   assert.equal(colliders.activePropCount, 1);
   colliders.removePropTile('center');
   assert.equal(colliders.activePropCount, 0);
+  colliders.dispose();
+});
+
+function buildSampleKprk(originX = -1050, originZ = -1050) {
+  const cellGrid = 10;
+  const headerBytes = 32;
+  const dirBytes = cellGrid * cellGrid * 8;
+  const count = 2;
+  const buf = new ArrayBuffer(headerBytes + dirBytes + count * 20);
+  const view = new DataView(buf);
+  view.setUint32(0, KPRK_MAGIC, true);
+  view.setUint16(4, KPRK_VERSION, true);
+  view.setUint16(6, cellGrid, true);
+  view.setInt32(8, originX, true);
+  view.setInt32(12, originZ, true);
+  view.setUint32(16, count, true);
+  view.setUint32(20, 1, true); // lotCount
+  view.setUint32(24, 1, true); // curbCount
+  view.setUint32(32, 0, true);
+  view.setUint32(36, count, true);
+  const off = headerBytes + dirBytes;
+  // Vehicle 0: sedan close to player
+  view.setFloat32(off, -950, true);
+  view.setFloat32(off + 4, 12.0, true);
+  view.setFloat32(off + 8, -920, true);
+  view.setUint16(off + 12, 16384, true);
+  view.setInt8(off + 14, 12);
+  view.setInt8(off + 15, -6);
+  view.setUint8(off + 16, 1);
+  view.setUint8(off + 17, 5);
+  view.setUint8(off + 18, 1);
+  // Vehicle 1: van far away (> 45m)
+  view.setFloat32(off + 20, -860, true);
+  view.setFloat32(off + 24, 12.0, true);
+  view.setFloat32(off + 28, -920, true);
+  view.setUint16(off + 32, 0, true);
+  view.setInt8(off + 34, 0);
+  view.setInt8(off + 35, 0);
+  view.setUint8(off + 36, 9);
+  view.setUint8(off + 37, 0);
+  view.setUint8(off + 38, 0);
+  return buf;
+}
+
+test('parses KPRK v1 binary, streams parked vehicles, and activates nearby cuboid colliders', async () => {
+  const tile = parseParkedBinary('center', buildSampleKprk());
+  assert.equal(tile.vehicleCount, 2);
+  assert.equal(tile.lotCount, 1);
+  assert.equal(tile.curbCount, 1);
+  assert.equal(tile.kind[0], 1);
+  assert.equal(tile.colorIdx[0], 5);
+  assert.equal(tile.flags[0], 1);
+  assert(Math.abs(tile.pitch[0]) > 0);
+
+  const loaded = new Set();
+  const streamer = new ParkedVehicleStreamer(
+    [{ id: 'center', minX: -1050, minZ: -1050, maxX: 1050, maxZ: 1050, url: '', bytes: 0, vehicleCount: 2, lotCount: 1, curbCount: 1 }],
+    {
+      fetchTile: async (e) => parseParkedBinary(e.id, buildSampleKprk(e.minX, e.minZ)),
+      onTileLoaded: (t) => loaded.add(t.id),
+      onTileUnloaded: (id) => loaded.delete(id),
+    },
+  );
+  streamer.update({ x: -950, y: 12, z: -920 });
+  await setImmediate();
+  await setImmediate();
+  assert(loaded.has('center'));
+  streamer.dispose();
+  assert.equal(loaded.size, 0);
+
+  const active = new Map();
+  const fakePhysics = {
+    registerStaticCylinderCollider(id) {
+      return { chunkId: id, dispose: () => {} };
+    },
+    registerStaticCuboidCollider(id, _center, halfExtents, _yaw, options) {
+      assert.equal(options?.surfaceTag, 'prop');
+      assert(halfExtents.x > 0 && halfExtents.y > 0 && halfExtents.z > 0);
+      active.set(id, true);
+      return { chunkId: id, dispose: () => active.delete(id) };
+    },
+  };
+  const colliders = new EnvironmentColliders(fakePhysics, { version: 1, species: [], ground: [] });
+  colliders.setVehicleCatalog({
+    version: 1,
+    vehicles: Array.from({ length: 10 }, (_, i) => ({
+      index: i, id: `v${i}`, category: 'passenger', length: 4.5, width: 1.8, height: 1.5, weight: 0.1, isTaxi: false,
+      lod0: { url: '', triangles: 10 }, lod1: { url: '', triangles: 10 },
+    })),
+  });
+  colliders.addParkedTile(tile);
+  colliders.update({ x: -948, y: 12, z: -918 });
+  assert.equal(colliders.activeVehicleCount, 1);
+  // Move beyond 60m hysteresis
+  colliders.update({ x: -1050, y: 12, z: -918 });
+  assert.equal(colliders.activeVehicleCount, 0);
+  // Reactivate then unload tile
+  colliders.update({ x: -948, y: 12, z: -918 });
+  assert.equal(colliders.activeVehicleCount, 1);
+  colliders.removeParkedTile('center');
+  assert.equal(colliders.activeVehicleCount, 0);
   colliders.dispose();
 });

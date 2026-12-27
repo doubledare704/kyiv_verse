@@ -1,6 +1,6 @@
 # Kyiv Environment Implementation Progress (Task 6)
 
-Last updated: 2026-12-27 (branch `feat/kyiv-street-furniture` from `origin/main` @ `2276022` — PR #1 merged)
+Last updated: 2026-12-27 (branch `feat/kyiv-parked-vehicles` from `origin/main` @ `724f4d7` — PR #2 merged)
 
 ## Completed Phases
 
@@ -100,31 +100,61 @@ Last updated: 2026-12-27 (branch `feat/kyiv-street-furniture` from `origin/main`
   - `routes.cjs capped docs/environment/phase3/routes_capped.json`: **60 FPS**, `59.5` 1% low, `16.7–16.8 ms` p95/p99, **0 > 33/50 ms**, flat `16.2–16.3 MB` JS / `136.1 MB` buffers / `337` geometries.
 - **Visual Verification:** Captured 9 screenshots in `docs/environment/phase3/` (`01`, `02`, `03`, `04`, `05`, `07`, `13`, `15`, `16`). Fixed `16_nighttime_street_lamps` camera in `tools/kyiv/environment/baseline_cameras.json` (previously spawned underground at `x=-40, z=-560`; aligned to Maidan viewpoint `x=-60, agl=9, z=-560`) and re-captured cleanly.
 
+### Phase 4 — Parked Vehicles ✅
+- **Editable Blender Library:** `~/Desktop/kyiv_map/kyiv_vehicles.blend` (`136 KB`, outside `public/`). Generated via `tools/kyiv/blender/generate_vehicles.py`. Contact sheet: `docs/environment/blender/vehicles_sheet.jpg`.
+- **Exported Draco GLB Library:** `public/environment/vehicles/` (**128 KB** total, `catalog.json` + 20 Draco GLBs across 10 European/Ukrainian vehicle types × 2 LODs with verified `COLOR_0` and `_VEH` attributes).
+- **Citywide Placement & Verification:** `tools/kyiv/environment/generate_parking.py` + `verify_parking.py` generated and verified **all 249 tiles** (**337,891** parked vehicles: **87,914** surface parking lot + **249,977** curbside parallel, **6.64 MB** `public/world/environment/parked_*.bin` + `parked_manifest.json`):
+
+| Vehicle type | Count | Vehicle type | Count |
+|---|---:|---|---:|
+| `sedan` | 71,358 | `suv` | 27,121 |
+| `hatchback` | 67,235 | `compact_old` | 20,271 |
+| `crossover` | 54,612 | `sedan_old` | 16,677 |
+| `wagon` | 33,675 | `taxi` | 13,358 |
+| `van_small` | 32,743 | `van_large` | 841 |
+
+- **Runtime Implementation:**
+  - `src/world/environment/EnvironmentTypes.ts` — added `KPRK_MAGIC`, `KPRK_VERSION`, vehicle quality preset fields (`vehicleLod0Dist`, `vehicleMaxDist`, `vehicleDensity`), and parked vehicle types.
+  - `src/world/environment/ParkedVehicleLoader.ts` — `parseParkedBinary`, `fetchParkedManifest`, `fetchParkedTile`, `VehicleLibraryLoader`.
+  - `src/world/environment/ParkedVehicleStreamer.ts` — velocity-prefetch distance streamer (`loadRadius = 1100`, `unloadRadius = 1600`, `maxPending = 2`).
+  - `src/shaders/vehicle.vert` & `src/shaders/vehicle.frag` — per-instance Kyiv paint palette (16 colors), stylized glass Fresnel, painterly weave/stroke breakup, top-6 `lantern`/`flare` night pool lighting, night parking marker/taillight/taxi-sign glow, aerial haze.
+  - `src/render/ParkedVehicleRenderer.ts` — 20 `InstancedMesh` pools (10 types × 2 LODs), cell frustum culling, distance LOD switching, quality density scaling, Euler `YXZ` terrain pitch/roll orientation, zero per-frame allocations.
+  - `src/physics/contracts.ts`, `src/physics/RapierWorld.ts`, `src/physics/EnvironmentColliders.ts` — added `registerStaticCuboidCollider` (oriented Y-axis cuboid, tagged `'prop'`) and parked-vehicle collider lifecycle (`0–45 m`, hysteresis `> 60 m`, cap `60`). Zero changes to `src/player/`.
+  - `src/main.ts` — wired vehicle library, renderer, streamer, collider hooks, `KeyG` quality toggle, and `beforeunload` disposal.
+  - `tools/kyiv/env_profile.cjs`, `tools/kyiv/env_screenshots.cjs`, `tools/kyiv/environment.test.mjs` — added `parkedStreamer`/`visVehicles` probes and `KPRK` binary + streamer + cuboid collider unit test.
+- **Automated Verification:**
+  - `npm run typecheck`: PASS
+  - `npm run build`: PASS (55 modules, 451 ms, zero `.blend` files in `public/` or `dist/`)
+  - `node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs`: **11/11 PASS**
+  - `routes.cjs capped docs/environment/phase4/routes_capped.json`: **60 FPS**, `59.5` 1% low, `16.7–16.8 ms` p95/p99, **0 > 33/50 ms**, flat `16.7 MB` JS / `139 MB` buffers / `357` geometries.
+  - `profile.cjs`: **10/10 crossings at 60 FPS**, `16.7–16.8 ms` p95, `16.8 ms` maxMs, **0 > 50 ms**.
+- **Visual Verification:** Inspected all 7 screenshots in `docs/environment/phase4/` (`01`, `03`, `05`, `10`, `11`, `12`, `15`). Cars align cleanly to curbs and parking lots with realistic Kyiv paint colors, terrain pitch/roll seating, zero clipping/floating, and `0` vehicles placed on Dnipro Bridge.
+
 ---
 
 ## Performance Comparison (Apple M4 Pro, Chrome, 1512×982 @ 2x, Capped 60 Hz)
 
-| Route | Baseline FPS / p95 ms | Phase 2 FPS / p95 ms | Phase 3 FPS / p95 ms | Draws (base → P2 → P3) | kTris (base → P2 → P3) | Visible Props | Trunk/Prop Cols |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| A_Khreshchatyk | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 115 → 188 → 203 | 315.6 → 711.0 → 750.9 | 268 | 0 |
-| B_Podil | 60 / 16.7 | 60 / 16.7 | **60 / 16.8** | 95 → 180 → 191 | 248.7 → 389.9 → 424.7 | 258 | 10 |
-| C_Obolon | 60 / 16.8 | 60 / 16.8 | **60 / 16.8** | 38 → 158 → 168 | 142.5 → 384.5 → 414.3 | 345 | 5 |
-| D_Holosiiv | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 43 → 144 → 149 | 184.8 → 666.8 → 668.0 | 49 | 14 |
-| E_LeftBank | 60 / 16.8 | 60 / 16.8 | **60 / 16.7** | 44 → 113 → 123 | 216.0 → 322.8 → 348.5 | 233 | 10 |
-| F_DniproBridge | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 44 → 117 → 120 | 187.7 → 323.4 → 326.9 | 118 | 7 |
-| G_Nighttime | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 115 → 188 → 204 | 315.6 → 711.0 → 751.1 | 268 | 0 |
+| Route | Baseline FPS / p95 ms | P2 FPS / p95 ms | P3 FPS / p95 ms | P4 FPS / p95 ms | Draws (base → P3 → P4) | kTris (base → P3 → P4) | Vis Props / Vehicles | Cols |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A_Khreshchatyk | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 115 → 203 → 220 | 315.6 → 750.9 → 788.6 | 268 / 114 | 0 |
+| B_Podil | 60 / 16.7 | 60 / 16.7 | 60 / 16.8 | **60 / 16.8** | 95 → 191 → 209 | 248.7 → 424.7 → 461.8 | 258 / 56 | 14 |
+| C_Obolon | 60 / 16.8 | 60 / 16.8 | 60 / 16.8 | **60 / 16.7** | 38 → 168 → 187 | 142.5 → 414.3 → 486.5 | 345 / 348 | 13 |
+| D_Holosiiv | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | **60 / 16.7** | 43 → 149 → 160 | 184.8 → 668.0 → 671.9 | 49 / 21 | 13 |
+| E_LeftBank | 60 / 16.8 | 60 / 16.8 | 60 / 16.7 | **60 / 16.7** | 44 → 123 → 141 | 216.0 → 348.5 → 465.7 | 235 / 630 | 54 |
+| F_DniproBridge | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | **60 / 16.7** | 44 → 120 → 120 | 187.7 → 326.9 → 326.9 | 118 / 0 | 8 |
+| G_Nighttime | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | **60 / 16.8** | 115 → 204 → 221 | 315.6 → 751.1 → 788.9 | 268 / 114 | 0 |
 
 All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min / 1% low on every route).
 
 ### Memory After 4× Multi-District Streaming Cycles (Post-GC)
-| Metric | Baseline | Phase 2 | Phase 3 |
-|---|---:|---:|---:|
-| JS heap (MB) | 13.1–13.3 | 15.5–15.6 | 16.3 (flat across all 4 cycles) |
-| Backing storage (MB) | 113.6 | 146.3 | 150.1 (flat across all 4 cycles) |
-| Geometries | 139 | 284–302 | 307–311 |
-| Textures | 10 | 10 | 10 |
-| Shader programs | 7 | 8 | 10 |
-| Geometry buffers (MB) | 85.7 | 94.7 | 95.5 |
+| Metric | Baseline | Phase 2 | Phase 3 | Phase 4 |
+|---|---:|---:|---:|---:|
+| JS heap (MB) | 13.1–13.3 | 15.5–15.6 | 16.3 | 16.7 (flat across all 4 cycles) |
+| Backing storage (MB) | 113.6 | 146.3 | 150.1 | 153.0 (flat across all 4 cycles) |
+| Geometries | 139 | 284–302 | 307–311 | 327–331 |
+| Textures | 10 | 10 | 10 | 10 |
+| Shader programs | 7 | 8 | 10 | 11 |
+| Geometry buffers (MB) | 85.7 | 94.7 | 95.5 | 96.4 |
 
 ---
 
@@ -147,24 +177,31 @@ All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min 
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_street_props.py
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_props.py
 
+# Blender vehicle library + contact sheet
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/generate_vehicles.py
+
+# Citywide parked vehicle generation + verification
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_parking.py
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_parking.py
+
 # Checks & tests
 npm run typecheck
 npm run build
 node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs
 
 # Browser profiling & screenshots (with Vite dev server running)
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase3/metrics.json
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase3
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase4/metrics.json
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase4
 ```
 
 ---
 
 ## Known Issues & Caveats
 - Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 8 verification.
-- Parked vehicles, moving traffic, and public transport are not yet implemented (Phases 4–6).
+- Moving traffic and public transport are not yet implemented (Phases 5–6).
 - Maidan Square lamps/fountains come from the existing hand-modeled `landmark_maidan_square` chunk and remain cleanly preserved.
 
-## Next Step (Phase 4 — Parked Vehicles)
-1. Generate a reusable parked-vehicle Draco GLB library in Blender (`tools/kyiv/blender/generate_vehicles.py` → `~/Desktop/kyiv_map/kyiv_vehicles.blend` and `public/environment/vehicles/`).
-2. Extract/generate parking lot and curbside parked-vehicle placements across all 249 tiles using the cached `8,835` parking polygons and road geometry in `~/Desktop/kyiv_map/osm_cache/kyiv_env.jsonl`.
-3. Stream and render parked vehicles with `InstancedMesh` pooling and light collision where appropriate, preserving 60 FPS across all 7 profiling routes.
+## Next Step (Phase 5 — Moving Traffic)
+1. Build an offline routable road graph generator (`tools/kyiv/environment/generate_road_graph.py`) producing directed lane centerlines, intersections, traffic signal groups, and tile-boundary connectors under `public/world/traffic/`.
+2. Implement `src/world/traffic/RoadGraph.ts`, `TrafficSignals.ts`, `TrafficSimulation.ts` (independent fixed-step car-following simulation), and `VehiclePool.ts`.
+3. Render moving vehicles with headlight/brake-light/indicator support and add kinematic nearby-vehicle colliders in `src/physics/VehicleColliders.ts` while holding 60 FPS across all profiling routes.

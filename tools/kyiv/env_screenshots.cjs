@@ -35,7 +35,7 @@ async function main() {
             setSeason: s => { if (vegetationRenderer) vegetationRenderer.setSeason(s); },
             waitEnvIdle: async () => {
               const deadline = performance.now() + 20000;
-              while ((!envStreamer || !envStreamer.isIdle() || (propStreamer && !propStreamer.isIdle())) && performance.now() < deadline) {
+              while ((!envStreamer || !envStreamer.isIdle() || (propStreamer && !propStreamer.isIdle()) || (parkedStreamer && !parkedStreamer.isIdle())) && performance.now() < deadline) {
                 await new Promise(r => setTimeout(r, 50));
               }
             },

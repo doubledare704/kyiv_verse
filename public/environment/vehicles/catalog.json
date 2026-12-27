@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "vehicles": [
+    {
+      "index": 0,
+      "id": "hatchback",
+      "category": "passenger",
+      "length": 4.15,
+      "width": 1.78,
+      "height": 1.48,
+      "weight": 0.2,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/hatchback_lod0.glb",
+        "triangles": 564
+      },
+      "lod1": {
+        "url": "/environment/vehicles/hatchback_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 1,
+      "id": "sedan",
+      "category": "passenger",
+      "length": 4.65,
+      "width": 1.82,
+      "height": 1.46,
+      "weight": 0.21,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/sedan_lod0.glb",
+        "triangles": 564
+      },
+      "lod1": {
+        "url": "/environment/vehicles/sedan_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 2,
+      "id": "wagon",
+      "category": "passenger",
+      "length": 4.72,
+      "width": 1.82,
+      "height": 1.5,
+      "weight": 0.1,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/wagon_lod0.glb",
+        "triangles": 588
+      },
+      "lod1": {
+        "url": "/environment/vehicles/wagon_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 3,
+      "id": "crossover",
+      "category": "passenger",
+      "length": 4.48,
+      "width": 1.85,
+      "height": 1.64,
+      "weight": 0.16,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/crossover_lod0.glb",
+        "triangles": 588
+      },
+      "lod1": {
+        "url": "/environment/vehicles/crossover_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 4,
+      "id": "suv",
+      "category": "passenger",
+      "length": 4.88,
+      "width": 1.96,
+      "height": 1.84,
+      "weight": 0.08,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/suv_lod0.glb",
+        "triangles": 588
+      },
+      "lod1": {
+        "url": "/environment/vehicles/suv_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 5,
+      "id": "compact_old",
+      "category": "passenger",
+      "length": 4.1,
+      "width": 1.68,
+      "height": 1.44,
+      "weight": 0.06,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/compact_old_lod0.glb",
+        "triangles": 564
+      },
+      "lod1": {
+        "url": "/environment/vehicles/compact_old_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 6,
+      "id": "sedan_old",
+      "category": "passenger",
+      "length": 4.45,
+      "width": 1.72,
+      "height": 1.45,
+      "weight": 0.05,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/sedan_old_lod0.glb",
+        "triangles": 564
+      },
+      "lod1": {
+        "url": "/environment/vehicles/sedan_old_lod1.glb",
+        "triangles": 180
+      }
+    },
+    {
+      "index": 7,
+      "id": "taxi",
+      "category": "taxi",
+      "length": 4.55,
+      "width": 1.8,
+      "height": 1.55,
+      "weight": 0.04,
+      "isTaxi": true,
+      "lod0": {
+        "url": "/environment/vehicles/taxi_lod0.glb",
+        "triangles": 576
+      },
+      "lod1": {
+        "url": "/environment/vehicles/taxi_lod1.glb",
+        "triangles": 192
+      }
+    },
+    {
+      "index": 8,
+      "id": "van_small",
+      "category": "commercial",
+      "length": 4.4,
+      "width": 1.84,
+      "height": 1.85,
+      "weight": 0.06,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/van_small_lod0.glb",
+        "triangles": 552
+      },
+      "lod1": {
+        "url": "/environment/vehicles/van_small_lod1.glb",
+        "triangles": 204
+      }
+    },
+    {
+      "index": 9,
+      "id": "van_large",
+      "category": "commercial",
+      "length": 5.75,
+      "width": 2.02,
+      "height": 2.52,
+      "weight": 0.04,
+      "isTaxi": false,
+      "lod0": {
+        "url": "/environment/vehicles/van_large_lod0.glb",
+        "triangles": 552
+      },
+      "lod1": {
+        "url": "/environment/vehicles/van_large_lod1.glb",
+        "triangles": 204
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
 import { bindGlbMaterials } from './render/materialBinder';
 import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
+import { ParkedVehicleRenderer } from './render/ParkedVehicleRenderer';
 import { StreetPropRenderer } from './render/StreetPropRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
@@ -22,6 +23,12 @@ import {
   type Season,
 } from './world/environment/EnvironmentTypes';
 import { EnvironmentStreamer } from './world/environment/EnvironmentStreamer';
+import {
+  VehicleLibraryLoader,
+  fetchParkedManifest,
+  fetchParkedTile,
+} from './world/environment/ParkedVehicleLoader';
+import { ParkedVehicleStreamer } from './world/environment/ParkedVehicleStreamer';
 import { PropStreamer } from './world/environment/PropStreamer';
 import {
   PropLibraryLoader,
@@ -199,6 +206,9 @@ async function bootstrap(): Promise<void> {
   let propLibLoader: PropLibraryLoader | null = null;
   let propStreamer: PropStreamer | null = null;
   let streetPropRenderer: StreetPropRenderer | null = null;
+  let vehLibLoader: VehicleLibraryLoader | null = null;
+  let parkedStreamer: ParkedVehicleStreamer | null = null;
+  let parkedVehicleRenderer: ParkedVehicleRenderer | null = null;
   let envLighting: EnvironmentLighting | null = null;
   let seasonIdx = SEASON_ORDER.indexOf('summer');
   let qualityIdx = QUALITY_ORDER.indexOf('high');
@@ -324,6 +334,42 @@ async function bootstrap(): Promise<void> {
         propLibLoader?.dispose();
         propLibLoader = null;
       }
+
+      // Initialize citywide parked vehicles asynchronously
+      try {
+        const vLoader = new VehicleLibraryLoader('/draco/');
+        vehLibLoader = vLoader;
+        const [parkedManifest, vehLib] = await Promise.all([
+          fetchParkedManifest('/world/environment/parked_manifest.json'),
+          vLoader.loadLibrary('/environment/vehicles/catalog.json'),
+        ]);
+        const vRenderer = new ParkedVehicleRenderer(
+          vehLib,
+          pipeline.sharedUniforms,
+          QUALITY_ORDER[qualityIdx] ?? 'high',
+        );
+        colliders.setVehicleCatalog(vehLib.catalog);
+        parkedVehicleRenderer = vRenderer;
+        pipeline.scene.add(vRenderer.group);
+
+        const vStreamer = new ParkedVehicleStreamer(parkedManifest.tiles, {
+          fetchTile: (entry) => fetchParkedTile(entry.id, entry.url),
+          onTileLoaded: (tile) => {
+            vRenderer.addTile(tile);
+            colliders.addParkedTile(tile);
+          },
+          onTileUnloaded: (id) => {
+            vRenderer.removeTile(id);
+            colliders.removeParkedTile(id);
+          },
+        });
+        parkedStreamer = vStreamer;
+        vStreamer.update(player.getSnapshot().position);
+      } catch (vehError) {
+        console.warn('Parked vehicles environment unavailable:', vehError);
+        vehLibLoader?.dispose();
+        vehLibLoader = null;
+      }
     } catch (error) {
       console.warn('Vegetation environment unavailable:', error);
       vegLibLoader?.dispose();
@@ -385,6 +431,7 @@ async function bootstrap(): Promise<void> {
       const nextQuality: EnvironmentQuality = QUALITY_ORDER[qualityIdx] ?? 'high';
       vegetationRenderer?.setQuality(nextQuality);
       streetPropRenderer?.setQuality(nextQuality);
+      parkedVehicleRenderer?.setQuality(nextQuality);
     }
   });
 
@@ -517,10 +564,12 @@ async function bootstrap(): Promise<void> {
       chunkLoader?.updateDetails(playerSnap.position);
       envStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       propStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
+      parkedStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       envColliders?.update(playerSnap.position);
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
       vegetationRenderer?.update(pipeline.camera);
       streetPropRenderer?.update(pipeline.camera);
+      parkedVehicleRenderer?.update(pipeline.camera);
       envLighting?.update(playerSnap.position.x, playerSnap.position.z);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
@@ -537,12 +586,15 @@ async function bootstrap(): Promise<void> {
     webLineView.dispose();
     envStreamer?.dispose();
     propStreamer?.dispose();
+    parkedStreamer?.dispose();
     envColliders?.dispose();
     vegetationRenderer?.dispose();
     streetPropRenderer?.dispose();
+    parkedVehicleRenderer?.dispose();
     envLighting?.dispose();
     vegLibLoader?.dispose();
     propLibLoader?.dispose();
+    vehLibLoader?.dispose();
     stream?.dispose();
     pipeline.dispose();
     audioManager.dispose();

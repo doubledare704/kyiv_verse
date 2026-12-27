@@ -72,6 +72,15 @@ export interface IPhysicsWorld {
     options?: ColliderChunkOptions,
   ): ColliderChunkHandle;
 
+  /** Register a lightweight static oriented cuboid collider (e.g., nearby parked vehicles). */
+  registerStaticCuboidCollider(
+    id: string,
+    center: Vec3,
+    halfExtents: Vec3,
+    yaw: number,
+    options?: ColliderChunkOptions,
+  ): ColliderChunkHandle;
+
   /** General-purpose raycast for ground, wall-run, and camera occlusion */
   raycast(origin: Vec3, direction: Vec3, maxDistance: number): RaycastHit | null;
 

@@ -234,6 +234,60 @@ export class RapierWorld implements IPhysicsWorld {
     };
   }
 
+  public registerStaticCuboidCollider(
+    id: string,
+    center: Vec3,
+    halfExtents: Vec3,
+    yaw: number,
+    options?: ColliderChunkOptions,
+  ): ColliderChunkHandle {
+    const world = this.requireWorld();
+    const existing = this.chunkColliders.get(id);
+    if (existing) {
+      this.colliderSurfaceTags.delete(existing.handle);
+      world.removeCollider(existing, false);
+      this.chunkColliders.delete(id);
+    }
+
+    const halfYaw = yaw * 0.5;
+    const desc = RAPIER.ColliderDesc.cuboid(
+      Math.max(0.2, halfExtents.x),
+      Math.max(0.2, halfExtents.y),
+      Math.max(0.2, halfExtents.z),
+    )
+      .setTranslation(center.x, center.y, center.z)
+      .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) });
+    if (options?.friction !== undefined) {
+      desc.setFriction(options.friction);
+    }
+    if (options?.restitution !== undefined) {
+      desc.setRestitution(options.restitution);
+    }
+
+    const collider = world.createCollider(desc);
+    const surfaceTag: SurfaceTag = options?.surfaceTag ?? 'prop';
+    this.chunkColliders.set(id, collider);
+    this.colliderSurfaceTags.set(collider.handle, surfaceTag);
+
+    let disposed = false;
+    return {
+      chunkId: id,
+      dispose: () => {
+        if (disposed) {
+          return;
+        }
+        disposed = true;
+        if (this.chunkColliders.get(id) === collider) {
+          this.chunkColliders.delete(id);
+        }
+        this.colliderSurfaceTags.delete(collider.handle);
+        if (this.world !== null) {
+          this.world.removeCollider(collider, false);
+        }
+      },
+    };
+  }
+
   public raycastInto(
     origin: Vec3,
     direction: Vec3,
