@@ -435,6 +435,7 @@ export function createWashShaderMaterial(
   options?: {
     readonly coverage?: number;
     readonly cutoff?: number;
+    readonly facade?: boolean;
     readonly card?: THREE.Texture | null;
     readonly transparentCard?: boolean;
     readonly inMotion?: boolean;
@@ -445,6 +446,7 @@ export function createWashShaderMaterial(
   const defines: Record<string, number> = {
     SURFACES: 1,
   };
+  if (options?.facade) defines.FACADE = 1;
   if (options?.inMotion) {
     defines.IN_MOTION = 1;
   }
@@ -563,6 +565,7 @@ export function bindGlbMaterials(
 
     const washMat = createWashShaderMaterial(sharedUniforms, {
       coverage,
+      facade: obj.geometry.hasAttribute('_facade'),
       card: cardTexture,
       transparentCard,
       inMotion,

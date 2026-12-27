@@ -38,6 +38,27 @@ estimate. The neighbor metric combines distance in metres with 300 times the
 log footprint area ratio. An explicit tag is not necessarily a survey measurement.
 Slopes can require a taller shell on the downhill side.
 
+## Building appearance
+
+Keep the original Blender export outside public. The center conversion reads
+Blosm material names and matches building shells to nearby OSM footprints.
+For the grid, the generator uses mapped wall and roof colors when available.
+Most buildings lack those tags. Construction material, age, use, height and
+district guide the choice among twelve styles. A seed from projected coordinates
+keeps the variation stable across reloads. The style and district counts in
+coverage.json cover the grid only, including the outer fringe.
+
+Wall and roof meshes carry linear color in COLOR_0. Walls also carry a uint16
+_FACADE vector with horizontal bay position and vertical floor position in
+128ths (vertical offset 8192), floor count and style × 256 + variation.
+The wash shader draws openings, trim, balconies and night lighting using these
+coordinates. Fine details fade with distance. They have no collision geometry.
+These are interpretations of local architecture. Exact facade layouts require
+additional references.
+
+See [Podil](../../docs/kv-podil.png), [Pechersk](../../docs/kv-pechersk.png),
+[Darnytsia](../../docs/kv-darnytsia.png) and [Obolon at night](../../docs/kv-obolon-night.png).
+
 ## Offline reproduction
 
 Use Python 3.12 and the packages in requirements.txt. Run from the repository root
@@ -51,6 +72,7 @@ python tools/kyiv/extract.py ukraine.osm.pbf osm.jsonl
 python tools/kyiv/supplement.py osm.jsonl boundary.osm extra.jsonl kyiv-ms-*.gz
 cat osm.jsonl extra.jsonl > all.jsonl
 python tools/kyiv/build.py all.jsonl boundary.osm N50E030.hgt.gz staging
+python tools/kyiv/center.py ~/Desktop/kyiv_map/kyiv_center_visual.glb all.jsonl staging/kyiv_center_visual.glb
 python tools/kyiv/verify.py staging boundary.osm
 cp staging/*.glb staging/coverage.json staging/manifest.json public/world/
 node --test tools/kyiv/stream.test.mjs
@@ -58,7 +80,8 @@ npm run typecheck
 npm run build
 ```
 
-Verification decodes each grid mesh, tests terrain triangle orientation and area,
+Verification checks decoded colors and per-triangle facade metadata in the
+center and grid. It also tests grid terrain triangle orientation and area,
 compares shared boundary elevations and checks the square union against the city
 polygon. The original center uses the known Blosm 95 × 67 sample footprint.
 

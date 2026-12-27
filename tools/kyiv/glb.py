@@ -1,4 +1,4 @@
-"""Local GLB writer for indexed, position-only Draco primitives."""
+"""Local GLB writer for indexed, Draco primitives."""
 
 import json
 import struct
@@ -16,7 +16,7 @@ COLORS = {
 DRACO = "KHR_draco_mesh_compression"
 
 
-def write(path, layers, visual):
+def write(path, layers, visual, attributes=None, background=None):
     binary = bytearray()
     g = dict(
         asset={
@@ -50,6 +50,14 @@ def write(path, layers, visual):
         origin = np.floor(vertices.min(0)).astype(float)
         span = (2**21 - 1) / 512
         assert np.max(vertices - origin) <= span, (path, name)
+        extra = {}
+        if attributes and name in attributes:
+            colors, facade = attributes[name]
+            extra["colors"] = np.ascontiguousarray(colors, dtype=np.uint8)
+            if facade is not None:
+                extra["generic_attributes"] = {
+                    1: np.ascontiguousarray(facade, dtype=np.uint16)
+                }
         blob = DracoPy.encode(
             vertices,
             faces,
@@ -57,6 +65,7 @@ def write(path, layers, visual):
             compression_level=5,
             quantization_origin=origin,
             quantization_range=span,
+            **extra,
         )
         decoded = DracoPy.decode(blob)
         # Draco can collapse near-coincident edges during quantization.
@@ -75,6 +84,7 @@ def write(path, layers, visual):
         )
         binary.extend(blob)
         binary.extend(bytes(-len(binary) % 4))
+        offset = len(g["accessors"])
         g["accessors"].extend(
             [
                 dict(
@@ -88,21 +98,40 @@ def write(path, layers, visual):
             ]
         )
         prim = dict(
-            attributes={"POSITION": 2 * i},
-            indices=2 * i + 1,
-            extensions={DRACO: dict(bufferView=i, attributes={"POSITION": 0})},
+            attributes={"POSITION": offset},
+            indices=offset + 1,
+            extensions={DRACO: dict(bufferView=i, attributes={})},
         )
+        for attr in decoded.attributes:
+            semantic = {0: "POSITION", 2: "COLOR_0", 4: "_FACADE"}[
+                attr["attribute_type"]
+            ]
+            prim["extensions"][DRACO]["attributes"][semantic] = attr["unique_id"]
+            if semantic == "POSITION":
+                continue
+            prim["attributes"][semantic] = len(g["accessors"])
+            g["accessors"].append(
+                dict(
+                    type="VEC3" if semantic == "COLOR_0" else "VEC4",
+                    componentType=5121 if semantic == "COLOR_0" else 5123,
+                    normalized=semantic == "COLOR_0",
+                    count=len(decoded.points),
+                )
+            )
         if visual:
             prim["material"] = i
             g["materials"].append(
                 dict(
                     name=name,
                     pbrMetallicRoughness=dict(
-                        baseColorFactor=[*COLORS[name], 1], metallicFactor=0
+                        baseColorFactor=[1, 1, 1, 1] if extra else [*COLORS[name], 1],
+                        metallicFactor=0,
                     ),
                 )
             )
         g["meshes"].append(dict(primitives=[prim]))
+    if background:
+        append_background(g, binary, *background)
     g["buffers"] = [dict(byteLength=len(binary))]
     data = json.dumps(g, separators=(",", ":")).encode()
     data += b" " * (-len(data) % 4)
@@ -114,3 +143,32 @@ def write(path, layers, visual):
         + struct.pack("<I4s", len(binary), b"BIN\0")
         + binary
     )
+
+
+def append_background(g, binary, source, payload):
+    """Keep Blender terrain, roads and parks as their original compressed streams."""
+    for node in source["nodes"]:
+        if node["name"] == "Kyiv_buildings":
+            continue
+        mesh = source["meshes"][node["mesh"]]
+        node["mesh"] = len(g["meshes"])
+        g["scenes"][0]["nodes"].append(len(g["nodes"]))
+        g["nodes"].append(node)
+        g["meshes"].append(mesh)
+        for prim in mesh["primitives"]:
+            ext = prim["extensions"][DRACO]
+            view = source["bufferViews"][ext["bufferView"]]
+            start = view.get("byteOffset", 0)
+            ext["bufferView"] = len(g["bufferViews"])
+            g["bufferViews"].append(dict(view, byteOffset=len(binary)))
+            binary.extend(payload[start : start + view["byteLength"]])
+            binary.extend(bytes(-len(binary) % 4))
+            for key, index in prim["attributes"].items():
+                prim["attributes"][key] = len(g["accessors"])
+                g["accessors"].append(source["accessors"][index])
+            g["accessors"].append(source["accessors"][prim["indices"]])
+            prim["indices"] = len(g["accessors"]) - 1
+            material = source["materials"][prim["material"]]
+            if material not in g["materials"]:
+                g["materials"].append(material)
+            prim["material"] = g["materials"].index(material)

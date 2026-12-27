@@ -37,7 +37,15 @@ def boundary(path):
 
 
 def extract(source, output):
-    areas = ("building", "building:part", "natural", "waterway", "landuse", "leisure")
+    areas = (
+        "building",
+        "building:part",
+        "natural",
+        "waterway",
+        "landuse",
+        "leisure",
+        "boundary",
+    )
     fp = (
         osm.FileProcessor(source)
         .with_locations("sparse_mem_array")
@@ -68,6 +76,11 @@ def extract(source, output):
                     ):
                         continue
                     kind = "building"
+                elif (
+                    tags.get("boundary") == "administrative"
+                    and tags.get("admin_level") == "10"
+                ):
+                    kind = "district"
                 elif (
                     tags.get("natural") == "water"
                     or tags.get("waterway") == "riverbank"
@@ -107,6 +120,24 @@ def extract(source, output):
                 "lanes",
                 "width",
             )
+            if kind == "building":
+                keep += (
+                    "building:colour",
+                    "building:color",
+                    "building:material",
+                    "roof:colour",
+                    "roof:color",
+                    "roof:material",
+                    "roof:shape",
+                    "start_date",
+                    "building:year",
+                    "building:architecture",
+                    "addr:street",
+                    "office",
+                    "shop",
+                )
+            elif kind == "district":
+                keep = ("name", "name:en", "admin_level")
             row = [kind, {k: tags[k] for k in keep if k in tags}, geom.wkb_hex]
             print(json.dumps(row, separators=(",", ":")), file=out)
 

@@ -6,6 +6,10 @@ uniform float time, wind, paint, night;
 //   surface.y = emissive glow (0..n, negative = night-modulated)
 //   surface.z = shade/grip multiplier (default 1.0)
 attribute vec3 surface;
+#ifdef FACADE
+attribute vec4 _facade;
+varying vec4 vFacade;
+#endif
 
 varying vec3 vPoint, vForm, vTint, vSurface, vBoard;
 varying vec2 vCard;
@@ -44,6 +48,11 @@ void main() {
   #endif
   vCard = uv;
   vForm = norm;
+  #ifdef FACADE
+    // Bay and floor coordinates in 1/128 units, floor count, family/seed.
+    vFacade = vec4((_facade.xy - vec2(0.0, 8192.0)) / 128.0, _facade.zw);
+    pigment = pow(pigment, vec3(0.75));
+  #endif
   vTint = pigment;
   vSurface = surface;
 

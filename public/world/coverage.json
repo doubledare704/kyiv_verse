@@ -16,5 +16,36 @@
     "default": 39468
   },
   "microsoftFootprints": 38886,
-  "centerBlosmBuildings": 1684
+  "centerBlosmBuildings": 1684,
+  "styles": {
+    "utility": 7000,
+    "Left Bank balconies": 2056,
+    "panel": 6295,
+    "house": 130387,
+    "brick": 22624,
+    "limestone": 1187,
+    "Obolon bands": 811,
+    "Podil stucco": 3188,
+    "industrial": 3104,
+    "Pechersk stone": 3105,
+    "curtain glass": 264,
+    "Darnytsia towers": 1749
+  },
+  "districts": {
+    "Голосіївський": 19079,
+    "Дніпровський": 14516,
+    "Солом’янський": 15745,
+    "Печерський": 4292,
+    "Оболонський": 12038,
+    "Шевченківський": 10439,
+    "Подільський": 12294,
+    "Дарницький": 29577,
+    "outskirts": 39339,
+    "Деснянський": 9530,
+    "Святошинський": 14921
+  },
+  "mappedColors": {
+    "wall": 1887,
+    "roof": 1576
+  }
 }

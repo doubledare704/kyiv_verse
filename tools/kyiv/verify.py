@@ -10,6 +10,7 @@ import DracoPy
 import numpy as np
 import shapely as sh
 
+from architecture import STYLES
 from build import boundary, SIZE, HALF, CENTER, JOIN_EDGE
 
 
@@ -32,6 +33,19 @@ def decode(path):
             assert np.isfinite(mesh.points).all() and mesh.faces.max() < len(
                 mesh.points
             )
+            if node["name"] in ("wall", "roof"):
+                attrs = ext["attributes"]
+                colors = mesh.get_attribute_by_unique_id(attrs["COLOR_0"])["data"]
+                assert colors.shape == (len(mesh.points), 3) and colors.max() <= 255, (
+                    path
+                )
+                assert doc["accessors"][prim["attributes"]["COLOR_0"]]["normalized"]
+                if node["name"] == "wall":
+                    data = mesh.get_attribute_by_unique_id(attrs["_FACADE"])["data"]
+                    assert data.shape == (len(mesh.points), 4), path
+                    assert 1 <= data[:, 2].min() <= data[:, 2].max() <= 120, path
+                    assert data[:, 3].max() < 256 * len(STYLES), path
+                    assert not np.ptp(data[mesh.faces, 2:], axis=1).any(), path
             yield node["name"], mesh.points.astype(float), mesh.faces
 
 
@@ -43,6 +57,10 @@ def verify(folder, relation):
     edges = {}
     for chunk in manifest["chunks"]:
         if chunk["id"] == "center":
+            names = {
+                name for name, _, _ in decode(folder / Path(chunk["visualUrl"]).name)
+            }
+            assert {"wall", "roof"} <= names
             continue
         _, i, j = chunk["id"].split("_")
         x, z = int(i) * SIZE, int(j) * SIZE

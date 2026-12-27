@@ -171,12 +171,176 @@ vec3 halftone(vec2 q, vec2 w, float dist) {
   return vec3(spot, line, 0.6 * (w.x + w.y) / (cell * grow));
 }
 
+#ifdef FACADE
+varying vec4 vFacade;
+
+float roomNoise(vec2 cell, float seed) {
+  vec3 q = fract(vec3(cell, seed) * vec3(0.1031, 0.11369, 0.13787));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+float insetBox(vec2 p, vec2 halfSize, vec2 aa) {
+  vec2 m = 1.0 - smoothstep(halfSize - aa, halfSize + aa, abs(p));
+  return m.x * m.y;
+}
+
+float stripe(float coord, float center, float radius, float aa) {
+  return 1.0 - smoothstep(radius-aa, radius+aa, abs(coord-center));
+}
+
+// Local coordinates follow each street-facing wall, including oblique and courtyard bays.
+void facade(inout vec3 base, out vec3 lamp, inout float glass, float dist, float grain, int style) {
+  lamp = vec3(0.0);
+  vec2 uv = vFacade.xy;
+  vec2 aa = max(fwidth(uv) * 0.58, vec2(0.001));
+  float fade = (1.0-smoothstep(300.0, 980.0, dist)) *
+               (1.0-smoothstep(0.12, 0.48, max(aa.x, aa.y)));
+  if (fade <= 0.0 || style == 0) return;
+  if (uv.y < 0.0) {
+    base *= mix(1.0, 0.71, fade);
+    return;
+  }
+  float seed = mod(floor(vFacade.w + 0.5), 256.0);
+  float story = floor(uv.y);
+  vec2 bay = floor(uv);
+  vec2 f = fract(uv);
+  vec2 q = f - 0.5;
+  float room = roomNoise(bay, seed);
+  float column = roomNoise(vec2(bay.x, 0.0), seed);
+  float fine = (1.0-smoothstep(50.0, 105.0, dist)) * (1.0-smoothstep(0.01,0.065,aa.x));
+  float mid = 1.0-smoothstep(170.0, 330.0, dist);
+  bool cornice = style == 1 || style == 2 || style == 10;
+  bool slab = style == 4 || style == 5 || style == 6 || style == 11;
+  bool curtain = style == 7;
+  bool shop = story == 0.0 && (cornice || (style == 6 && seed > 145.0));
+  bool loggia = story >= 1.0 && slab && mod(bay.x+seed, style == 11 ? 3.0 : 4.0) < 1.0;
+  bool balcony = story >= 1.0 && (style == 10 || style == 1 || style == 3) && column > 0.71;
+  bool bayGlass = style == 10 && mod(bay.x+seed,5.0)<2.0 && story>=1.0;
+  bool arch = style == 1 || (style == 2 && (shop || story == 1.0));
+  bool door = shop && mod(bay.x+seed,5.0)<1.0;
+  vec3 plaster = base * (0.96 + 0.08 * column);
+  if (bayGlass) plaster *= vec3(0.30,0.39,0.48);
+  if (style == 2 && mod(bay.x+seed,5.0)<1.0)
+    plaster *= vec3(0.78,0.74,0.67);
+  if (style == 3) plaster *= 1.0-.29*stripe(f.y,.08,.044,aa.y);
+
+  float joint = max(stripe(abs(q.x),0.5,0.009,aa.x), stripe(abs(q.y),0.5,0.009,aa.y));
+  float crown = stripe(uv.y,vFacade.z-0.085,0.075,aa.y);
+  if (slab) {
+    vec3 accent = seed < 86.0 ? vec3(0.18,0.41,0.48) :
+                  seed < 175.0 ? vec3(0.75,0.28,0.13) : vec3(0.84,0.58,0.19);
+    if (style == 5) plaster = mix(plaster,vec3(0.035,0.24,0.33),0.89*stripe(f.y,0.145,0.115,aa.y));
+    if (style == 6 && mod(bay.x+seed,6.0)<2.0) plaster=mix(plaster,accent,0.76);
+    if (style == 11 && loggia) plaster *= vec3(0.60,0.72,0.8);
+    plaster *= 1.0 - mid*joint*0.41 + (room-0.5)*0.11;
+  } else if (cornice) {
+    float band = stripe(f.y,0.09,0.035,aa.y);
+    float pier = stripe(abs(q.x),0.46,0.043,aa.x);
+    plaster *= 1.0 + 0.25*band + 0.15*pier - 0.27*stripe(f.y,0.036,0.023,aa.y);
+    plaster *= 1.0+0.28*crown-0.32*stripe(uv.y,vFacade.z-0.18,0.03,aa.y);
+    if (style==2 && story<2.0) plaster *= 1.0-0.26*mid*stripe(fract(f.y*5.0),0.5,0.065,aa.y*5.0);
+  } else if (style == 8) {
+    plaster *= 1.0 - mid*0.21*stripe(fract(uv.x*6.0),0.5,0.11,aa.x*6.0);
+  }
+  plaster *= 1.0 - 0.29*(1.0-smoothstep(0.0,0.28,uv.y)) - 0.12*crown;
+  float visible = step(0.0,uv.y)*(1.0-step(vFacade.z,uv.y));
+  vec2 size = curtain ? vec2(.478,.439) : shop ? vec2(.402,.323) :
+              loggia ? vec2(.41,.332) : style == 8 ? vec2(.401,.158) :
+              slab ? vec2(.29,.25) : style == 9 ? vec2(.2,.23) : vec2(.222,.307);
+  vec2 win = q - vec2(0.0, style == 8 ? .17 : shop ? -.04 : .035);
+  if (balcony) size.y += .07;
+  if (style == 2 && !shop) size.x = .257;
+  if (style == 1 && !shop) size = vec2(.242,.294);
+  if (bayGlass) size = vec2(.435,.43);
+  if (door) { win.y=q.y+.106; size=vec2(.264,.393); }
+  if (arch) {
+    float r = min(1.0, abs(win.x)/size.x);
+    win.y += smoothstep(.01,.14,win.y) * .16*(1.0-sqrt(max(0.0,1.0-r*r)));
+  }
+  float reveal = insetBox(win,size+.038,aa);
+  float pane = insetBox(win,size,aa);
+  vec3 surround = cornice ? plaster*1.18+0.07 : plaster*.68;
+  vec3 wall = mix(plaster,surround,reveal*visible);
+  if (style == 1) {
+    float molding = stripe(win.y,.365,.026,aa.y)*step(abs(win.x),.30);
+    wall=mix(wall,vec3(.86,.77,.61),molding*mid);
+    wall *= 1.0-.24*stripe(uv.y,vFacade.z-.24,.045,aa.y);
+  }
+  if (style == 2 && !shop) {
+    float pilaster = stripe(abs(q.x),.45,.045,aa.x);
+    float cap = insetBox(win-vec2(0.0,.346),vec2(.345,.024),aa);
+    wall *= 1.0 + .5*cap + .32*pilaster - .32*stripe(abs(q.x),.39,.018,aa.x);
+  }
+  if (style == 10 && !bayGlass) wall *= 1.0-.44*stripe(abs(q.x),.47,.033,aa.x);
+  if (mid>0.0) {
+    float drips = stripe(abs(win.x),size.x,.043,aa.x)*smoothstep(.26,.45,-win.y);
+    wall *= 1.0 - (.19+.08*grain)*drips*mid;
+  }
+  float opening = pane*visible;
+  vec3 reflection = mix(vec3(.033,.057,.109),vec3(.16,.32,.45),.14+.64*room+.2*f.y);
+  if (curtain) reflection = mix(plaster*.37,vec3(.32,.56,.67),.23+.12*room+.38*f.y+.14*sin(uv.y*1.3+uv.x*.72));
+  if (loggia) reflection = mix(reflection,vec3(.36,.39,.4),room*.48);
+  if (bayGlass) reflection = mix(reflection, vec3(.08,.19,.29), .47);
+  float light = step(curtain ? .82 : .68,room) * night * (.48+.52*column);
+  float shade = smoothstep(-size.y, size.y, win.y);
+  float frame = 0.0;
+  if (mid>0.0) {
+    float mullion = (loggia || shop || style==8) ?
+      stripe(abs(win.x),.132,.012,aa.x) : stripe(win.x,0.0,.012,aa.x);
+    float transom = stripe(win.y,size.y*.42,.012,aa.y);
+    if (!curtain) frame = max(mullion,transom)*mid;
+    if (bayGlass) frame = max(stripe(abs(win.x),.153,.013,aa.x),transom)*mid;
+    if (door) frame = max(frame, insetBox(win-vec2(.064,-.055),vec2(.012,.087),aa));
+    float jamb = insetBox(win+vec2(.018,-.023),size-.016,aa);
+    reflection *= .61 + .39*jamb;
+    float blind = step(.54,room)*smoothstep(.14-aa.y,.14+aa.y,win.y+room*.18-.08);
+    if (!curtain) reflection=mix(reflection,vec3(.45,.395,.34),blind*.66);
+    float sill = insetBox(win+vec2(0.0,size.y+.046),vec2(size.x+.065,.021),aa);
+    wall *= 1.0 + visible*mid*sill*.42;
+    if (shop) {
+      float signboard = insetBox(q-vec2(.0,.36),vec2(.45,.072),aa);
+      vec3 awning=seed<128.0 ? vec3(.08,.25,.22) : vec3(.42,.10,.07);
+      if (style == 1) awning += .29*step(.55,fract(f.x*8.0))*fine;
+      wall=mix(wall,awning,signboard*mid);
+    }
+  }
+  float rail = 0.0;
+  if ((balcony || loggia) && !bayGlass) {
+    float ledge = insetBox(q+vec2(.0,.327),vec2(.451,.076),aa);
+    float railing = insetBox(q+vec2(.0,.199),vec2(.424,.016),aa);
+    float bars = insetBox(q+vec2(.0,.243),vec2(.422,.06),aa) *
+                 stripe(fract(uv.x*10.0),.5,.073,aa.x*10.0);
+    rail = max(ledge,max(railing,bars*fine))*mid;
+    wall *= 1.0-.42*mid*insetBox(q+vec2(.0,.43),vec2(.448,.041),aa);
+  }
+  float glazing = opening*(1.0-frame)*(1.0-rail);
+  vec3 detailed = mix(wall, mix(reflection,vec3(.59,.54,.47),frame*.82),opening);
+  detailed = mix(detailed,plaster*.75+.055,rail);
+  if (fine>0.0 && !bayGlass && !curtain && !shop && !loggia && room>.73 && story>=1.0) {
+    vec2 ac=win-vec2(.367,-.21);
+    float unit=insetBox(ac,vec2(.086,.059),aa);
+    float fan=1.0-smoothstep(.026,.035+aa.x,length(ac-vec2(.031,0.0)));
+    detailed *= 1.0-.46*fine*insetBox(ac+vec2(-.018,.03),vec2(.092,.06),aa);
+    detailed=mix(detailed,vec3(.66,.63,.54)*(1.0-fan*.72),unit*fine);
+  }
+  glass = fade * glazing;
+  base = mix(base,detailed,fade);
+  lamp = glazing * light * fade * (.74+.28*shade+.08*grain) *
+         mix(vec3(2.2,1.12,.42),vec3(.94,1.22,1.78),step(.92,room));
+}
+#endif
+
 void main() {
   vec3 p = vPoint;
   vec3 N = normalize(vForm);
   if (!gl_FrontFacing) N = -N;
 
   int k = clamp(int(vSurface.x + 0.5), 0, 15);
+  #ifdef FACADE
+    int style = int(floor((vFacade.w + 0.5) / 256.0));
+    k = (style == 3 || style == 8) ? 1 : (style == 2 || style == 10) ? 2 : 3;
+  #endif
   vec3 base = vTint;
   float alpha = coverage;
 
@@ -251,6 +415,11 @@ void main() {
     }
   #endif
 
+  #ifdef FACADE
+    vec3 windowLight;
+    facade(base, windowLight, glass, dist, wash, style);
+    spec = mix(spec, 0.57, glass);
+  #endif
   float strength = mix(1.0, 0.45, glass);
   float silk = k == 10 ? 0.52 : 0.0;
   base *= 1.0 + strength * ((w.r - 0.5) * 0.88 + wash * paint);
@@ -408,6 +577,9 @@ void main() {
   lit *= grip;
   lit = mix(lit, base * max(1.0, glow), clamp(glow, 0.0, 1.0));
 
+  #ifdef FACADE
+    lit += windowLight;
+  #endif
   vec3 rooftops = air(max(lit, vec3(0.002)), p);
   float neighborhood = paint * smoothstep(112.0, 313.0, cameraPosition.y) * smoothstep(286.0, 732.0, dist);
   vec3 result = rooftops;

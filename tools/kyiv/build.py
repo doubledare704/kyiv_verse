@@ -13,6 +13,7 @@ from rasterio.features import rasterize
 from rasterio.transform import Affine
 from scipy.ndimage import map_coordinates
 
+from architecture import Architecture, wall_data
 from extract import boundary, project, world
 from glb import write
 from heights import estimate, number
@@ -111,12 +112,21 @@ class Mesh:
         self.points = []
         self.faces = []
         self.size = 0
+        self.colors = []
+        self.facades = []
 
     def add(self, points, faces):
         if len(faces):
             self.points.append(points)
             self.faces.append(faces + self.size)
             self.size += len(points)
+
+    def attributes(self):
+        return (
+            (np.vstack(self.colors), np.vstack(self.facades) if self.facades else None)
+            if self.colors
+            else None
+        )
 
     def arrays(self):
         return (
@@ -125,7 +135,7 @@ class Mesh:
 
 
 def extrude(dem, feature, walls, roofs, solid):
-    poly, tags, height = feature
+    poly, tags, height, design = feature
     xz, faces, ends = triangulate(sh.orient_polygons(poly))
     base = elevation(dem, xz)
     bottom = number(tags.get("min_height")) or 3.1 * number(
@@ -136,6 +146,8 @@ def extrude(dem, feature, walls, roofs, solid):
     high = max(ground + height, max(base) + 1)
     roof = xyz(xz, high * np.ones(len(xz)))
     roofs.add(roof, faces)
+    if len(faces):
+        roofs.colors.append(np.broadcast_to(design[1], (len(roof), 3)))
     n = len(xz)
     a = np.arange(n)
     b = a + 1
@@ -146,8 +158,14 @@ def extrude(dem, feature, walls, roofs, solid):
     )
     solid.add(vertices, np.vstack((sides, faces + n)))
     # Split corners so Three computes flat wall normals.
+    wall = vertices[np.column_stack((a, a + n, b, b + n)).ravel()]
+    lengths = np.linalg.norm(xz[b] - xz, axis=1)
+    bays = np.where(lengths < 1.3, 0, np.maximum(1, np.rint(lengths / design[2])))
+    u = (bays[:, None] * [0, 0, 1, 1]).ravel()
+    walls.colors.append(np.broadcast_to(design[0], (len(wall), 3)))
+    walls.facades.append(wall_data(u, wall[:, 1], max(ground, low), high, design))
     walls.add(
-        vertices[np.column_stack((a, a + n, b, b + n)).ravel()],
+        wall,
         (4 * a[:, None] + [0, 1, 2, 2, 1, 3]).reshape(-1, 3),
     )
 
@@ -199,6 +217,8 @@ def read_features(path, region):
         kind, tags, hex_wkb = json.loads(line)
         geom = sh.from_wkb(hex_wkb)
         if not region.intersects(geom):
+            continue
+        if kind == "district":
             continue
         if kind == "road":
             road = tags.get("highway")
@@ -291,6 +311,7 @@ def run(features, boundary_path, hgt, output):
     print("Tiles", len(tiles), "city km²", city.area / 1e6, flush=True)
     buildings, roads, cover = read_features(features, region)
     print("Read", len(buildings), len(roads), len(cover), flush=True)
+    architecture = Architecture(features)
     buildings = list(without_outlines(buildings))
     by_tile = defaultdict(list)
     counts = Counter()
@@ -303,7 +324,7 @@ def run(features, boundary_path, hgt, output):
         key = ((pt.x + HALF) // SIZE, (pt.y + HALF) // SIZE)
         if key not in tiles:
             key = next(k for k, square in tiles.items() if square.intersects(poly))
-        by_tile[key].append((poly, tags, height))
+        by_tile[key].append((poly, tags, height, architecture.design(pt, tags, height)))
         counts[source] += 1
         supplemental += tags.get("source") == "microsoft"
         if city.covers(pt):
@@ -320,6 +341,9 @@ def run(features, boundary_path, hgt, output):
         insideBoundary=dict(in_city),
         microsoftFootprints=supplemental,
         centerBlosmBuildings=1684,
+        styles=architecture.styles,
+        districts=architecture.districts,
+        mappedColors=architecture.mapped,
     )
     for k, (key, square) in enumerate(tiles.items()):
         if k % 25 == 0:
@@ -362,7 +386,12 @@ def run(features, boundary_path, hgt, output):
         visual.update(wall=walls.arrays(), roof=roofs.arrays())
         collider = dict(terrain=(points, faces), buildings=solid.arrays())
         stem = f"kyiv_{tile}"
-        write(folder / f"{stem}_visual.glb", visual, True)
+        write(
+            folder / f"{stem}_visual.glb",
+            visual,
+            True,
+            {"wall": walls.attributes(), "roof": roofs.attributes()},
+        )
         write(folder / f"{stem}_collider.glb", collider, False)
         vertices = np.vstack([v for v, f in visual.values() if len(f)])
         bounds = {
@@ -382,7 +411,9 @@ def run(features, boundary_path, hgt, output):
                 surfaceTag="building",
             )
         )
-    (folder / "coverage.json").write_text(json.dumps(stats, indent=2) + "\n")
+    (folder / "coverage.json").write_text(
+        json.dumps(stats, indent=2, ensure_ascii=False) + "\n"
+    )
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
