@@ -1,7 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { SpringCamera } from './camera/SpringCamera';
-import { EventBus, GameLoop, ThreeAudioManager } from './core';
+import { DEFAULT_CORE_CONFIG, EventBus, GameLoop, ThreeAudioManager } from './core';
 import { InputRig } from './input/InputRig';
 import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
 import { SwingController } from './player/SwingController';
@@ -10,7 +10,7 @@ import { bindGlbMaterials } from './render/materialBinder';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
-import { ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
+import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 
 interface MutableRenderFrameSnapshot {
   time: number;
@@ -169,37 +169,39 @@ async function bootstrap(): Promise<void> {
   // Attempt to load production Kyiv district chunks; fall back to dev blockout if absent.
   let spawnPoint: Vec3 = DEFAULT_SPAWN;
   let chunkLoader: ChunkLoader | null = null;
-  let loadedAnyChunk = false;
+  let stream: ChunkStream | null = null;
 
   try {
     const manifest = await fetchWorldManifest('/world/manifest.json');
     spawnPoint = manifest.spawnPoint;
-    chunkLoader = new ChunkLoader({ dracoDecoderPath: manifest.dracoDecoderPath });
-
-    const results = await Promise.allSettled(
-      manifest.chunks.map((descriptor) =>
-        chunkLoader!.loadChunk(descriptor, physics, (visualRoot) => {
-          bindGlbMaterials(visualRoot, pipeline.sharedUniforms);
-        }),
-      ),
-    );
-
-    for (const result of results) {
-      if (result.status === 'fulfilled') {
-        pipeline.scene.add(result.value.visualRoot);
-        events.emit('world:chunkLoaded', { chunkId: result.value.id });
-        loadedAnyChunk = true;
-      }
-    }
-  } catch {
-    // Manifest missing or unreachable — handled by dev blockout fallback below.
-  }
-
-  if (!loadedAnyChunk) {
+    const loader = new ChunkLoader({ dracoDecoderPath: manifest.dracoDecoderPath });
+    chunkLoader = loader;
+    const city = new ChunkStream(manifest.chunks, spawnPoint, {
+      async load(descriptor) {
+        const chunk = await loader.loadChunk(descriptor, physics, root => {
+          bindGlbMaterials(root, pipeline.sharedUniforms);
+        });
+        pipeline.scene.add(chunk.visualRoot);
+        events.emit('world:chunkLoaded', { chunkId: descriptor.id });
+      },
+      unload(id) {
+        loader.unloadChunk(id);
+        events.emit('world:chunkUnloaded', { chunkId: id });
+      },
+    });
+    await city.start();
+    stream = city;
+    stream.update(spawnPoint);
+  } catch (error) {
+    console.warn('Unable to load Kyiv spawn', error);
+    chunkLoader?.dispose();
+    chunkLoader = null;
     spawnPoint = DEFAULT_SPAWN;
     buildDevBlockout(pipeline.scene, physics, pipeline);
   }
 
+  // Rapier indexes new static colliders on step, including the spawn roof.
+  physics.step(DEFAULT_CORE_CONFIG.fixedDt);
   const player = new SwingController(physics, spawnPoint, Math.PI);
   const springCamera = new SpringCamera(pipeline.camera, physics);
   springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
@@ -335,8 +337,8 @@ async function bootstrap(): Promise<void> {
   const loop = new GameLoop({
     onFixedUpdate: (fixedDt: number) => {
       lastInput = inputRig.sample();
-      player.step(fixedDt, lastInput, springCamera.yaw, springCamera.pitch);
       physics.step(fixedDt);
+      player.step(fixedDt, lastInput, springCamera.yaw, springCamera.pitch);
 
       const snap = player.getSnapshot();
       const webActive = snap.anchor !== null;
@@ -389,6 +391,7 @@ async function bootstrap(): Promise<void> {
       springCamera.applyLook(lookDelta);
 
       const playerSnap = player.getSnapshot();
+      stream?.update(playerSnap.position);
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
@@ -403,6 +406,7 @@ async function bootstrap(): Promise<void> {
     loop.stop();
     inputRig.dispose();
     webLineView.dispose();
+    stream?.dispose();
     pipeline.dispose();
     audioManager.dispose();
     chunkLoader?.dispose();

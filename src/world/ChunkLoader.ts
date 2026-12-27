@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ColliderChunkHandle, IPhysicsWorld } from '../physics/contracts';
 import type { DistrictChunkDescriptor } from './manifest';
 
+const identity = new THREE.Matrix4();
+
 export interface TrimeshData {
   readonly vertices: Float32Array;
   readonly indices: Uint32Array;
@@ -73,6 +75,20 @@ export function extractMergedTrimesh(root: THREE.Object3D): TrimeshData {
     totalIndices += indexAttr ? indexAttr.count : posAttr.count;
   });
 
+  // Generated tiles already use world metres. Reuse packed buffers when possible.
+  const onlyMesh = meshes[0];
+  if (meshes.length === 1 && onlyMesh && onlyMesh.matrixWorld.equals(identity)) {
+    const positions = onlyMesh.geometry.getAttribute('position');
+    const index = onlyMesh.geometry.getIndex();
+    if (positions instanceof THREE.BufferAttribute && positions.itemSize === 3 &&
+        positions.array instanceof Float32Array && index) {
+      return {
+        vertices: positions.array,
+        indices: index.array instanceof Uint32Array ? index.array : Uint32Array.from(index.array),
+      };
+    }
+  }
+
   const vertices = new Float32Array(totalVertices * 3);
   const indices = new Uint32Array(totalIndices);
   const scratchVertex = new THREE.Vector3();
@@ -123,6 +139,7 @@ export function extractMergedTrimesh(root: THREE.Object3D): TrimeshData {
  * `collider` for Rapier) and owns their lifecycle.
  */
 export class ChunkLoader {
+  private disposed = false;
   private readonly gltfLoader: GLTFLoader;
   private readonly dracoLoader: DRACOLoader;
   private readonly loadedChunks = new Map<string, LoadedChunk>();
@@ -144,25 +161,48 @@ export class ChunkLoader {
       return existing;
     }
 
-    const [visualGltf, colliderGltf] = await Promise.all([
+    const [visual, collider] = await Promise.allSettled([
       this.gltfLoader.loadAsync(descriptor.visualUrl),
       this.gltfLoader.loadAsync(descriptor.colliderUrl),
     ]);
+    if (visual.status === 'rejected' || collider.status === 'rejected' || this.disposed) {
+      if (visual.status === 'fulfilled') disposeObject3D(visual.value.scene);
+      if (collider.status === 'fulfilled') disposeObject3D(collider.value.scene);
+      if (visual.status === 'rejected') throw visual.reason;
+      if (collider.status === 'rejected') throw collider.reason;
+      throw new Error('Chunk loader disposed');
+    }
 
-    const trimesh = extractMergedTrimesh(colliderGltf.scene);
-    // Collider scene is never rendered; free temporary Three.js buffers immediately.
-    disposeObject3D(colliderGltf.scene);
-
-    const colliderHandle = physics.registerColliderChunk(
-      descriptor.id,
-      trimesh.vertices,
-      trimesh.indices,
-      { surfaceTag: descriptor.surfaceTag ?? 'building' },
-    );
-
-    const visualRoot = visualGltf.scene;
-    visualRoot.name = `chunk_visual_${descriptor.id}`;
-    onVisualLoaded?.(visualRoot, descriptor);
+    const visualRoot = visual.value.scene;
+    const colliderRoot = collider.value.scene;
+    const handles: ColliderChunkHandle[] = [];
+    try {
+      visualRoot.name = `chunk_visual_${descriptor.id}`;
+      onVisualLoaded?.(visualRoot, descriptor);
+      colliderRoot.updateMatrixWorld(true);
+      colliderRoot.traverse(node => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const terrain = node.name.toLowerCase().includes('terrain');
+        const mesh = extractMergedTrimesh(node);
+        handles.push(physics.registerColliderChunk(
+          `${descriptor.id}:${handles.length}`, mesh.vertices, mesh.indices,
+          { surfaceTag: terrain ? 'terrain' : descriptor.surfaceTag ?? 'building' },
+        ));
+      });
+      if (!handles.length) throw new Error(`Empty collider: ${descriptor.id}`);
+    } catch (error) {
+      for (const handle of handles) handle.dispose();
+      disposeObject3D(visualRoot);
+      throw error;
+    } finally {
+      disposeObject3D(colliderRoot);
+    }
+    const colliderHandle: ColliderChunkHandle = {
+      chunkId: descriptor.id,
+      dispose() {
+        for (const handle of handles.splice(0)) handle.dispose();
+      },
+    };
 
     let disposed = false;
     const chunk: LoadedChunk = {
@@ -176,9 +216,9 @@ export class ChunkLoader {
         }
         disposed = true;
         this.loadedChunks.delete(descriptor.id);
+        visualRoot.removeFromParent();
         colliderHandle.dispose();
         disposeObject3D(visualRoot);
-        visualRoot.removeFromParent();
       },
     };
 
@@ -198,6 +238,7 @@ export class ChunkLoader {
   }
 
   public dispose(): void {
+    this.disposed = true;
     for (const chunk of Array.from(this.loadedChunks.values())) {
       chunk.dispose();
     }

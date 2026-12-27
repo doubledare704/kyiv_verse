@@ -13,8 +13,4728 @@
       "visualUrl": "/world/kyiv_center_visual.glb",
       "colliderUrl": "/world/kyiv_center_collider.glb",
       "bounds": {
-        "min": { "x": -966, "y": 0, "z": -1036 },
-        "max": { "x": 962, "y": 209, "z": 1072 }
+        "min": {
+          "x": -966,
+          "y": 0,
+          "z": -1036
+        },
+        "max": {
+          "x": 962,
+          "y": 209,
+          "z": 1072
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-10_-1",
+      "name": "Kyiv -10, -1",
+      "visualUrl": "/world/kyiv_grid_-10_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-10_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -22050,
+          "y": 15,
+          "z": -3151
+        },
+        "max": {
+          "x": -19944,
+          "y": 89,
+          "z": -1042
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-10_0",
+      "name": "Kyiv -10, 0",
+      "visualUrl": "/world/kyiv_grid_-10_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-10_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -22054,
+          "y": 17,
+          "z": -1054
+        },
+        "max": {
+          "x": -19949,
+          "y": 84,
+          "z": 1054
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-10_1",
+      "name": "Kyiv -10, 1",
+      "visualUrl": "/world/kyiv_grid_-10_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-10_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -22062,
+          "y": 15,
+          "z": 1038
+        },
+        "max": {
+          "x": -19947,
+          "y": 73,
+          "z": 3175
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_-4",
+      "name": "Kyiv -9, -4",
+      "visualUrl": "/world/kyiv_grid_-9_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -19978,
+          "y": 13,
+          "z": -9566
+        },
+        "max": {
+          "x": -17850,
+          "y": 77,
+          "z": -7338
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_-3",
+      "name": "Kyiv -9, -3",
+      "visualUrl": "/world/kyiv_grid_-9_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -20001,
+          "y": 12,
+          "z": -7354
+        },
+        "max": {
+          "x": -17850,
+          "y": 81,
+          "z": -5240
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_-2",
+      "name": "Kyiv -9, -2",
+      "visualUrl": "/world/kyiv_grid_-9_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -19952,
+          "y": 14,
+          "z": -5256
+        },
+        "max": {
+          "x": -17846,
+          "y": 59,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_-1",
+      "name": "Kyiv -9, -1",
+      "visualUrl": "/world/kyiv_grid_-9_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -19951,
+          "y": 15,
+          "z": -3150
+        },
+        "max": {
+          "x": -17850,
+          "y": 62,
+          "z": -1046
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_0",
+      "name": "Kyiv -9, 0",
+      "visualUrl": "/world/kyiv_grid_-9_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -19951,
+          "y": 18,
+          "z": -1054
+        },
+        "max": {
+          "x": -17849,
+          "y": 84,
+          "z": 1059
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-9_1",
+      "name": "Kyiv -9, 1",
+      "visualUrl": "/world/kyiv_grid_-9_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-9_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -19953,
+          "y": 28,
+          "z": 1049
+        },
+        "max": {
+          "x": -17847,
+          "y": 81,
+          "z": 3156
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-6",
+      "name": "Kyiv -8, -6",
+      "visualUrl": "/world/kyiv_grid_-8_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17877,
+          "y": 7,
+          "z": -13674
+        },
+        "max": {
+          "x": -15741,
+          "y": 67,
+          "z": -11544
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-5",
+      "name": "Kyiv -8, -5",
+      "visualUrl": "/world/kyiv_grid_-8_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17907,
+          "y": 11,
+          "z": -11555
+        },
+        "max": {
+          "x": -15731,
+          "y": 56,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-4",
+      "name": "Kyiv -8, -4",
+      "visualUrl": "/world/kyiv_grid_-8_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": 13,
+          "z": -9450
+        },
+        "max": {
+          "x": -15750,
+          "y": 79,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-3",
+      "name": "Kyiv -8, -3",
+      "visualUrl": "/world/kyiv_grid_-8_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": 26,
+          "z": -7350
+        },
+        "max": {
+          "x": -15750,
+          "y": 74,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-2",
+      "name": "Kyiv -8, -2",
+      "visualUrl": "/world/kyiv_grid_-8_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17854,
+          "y": 40,
+          "z": -5250
+        },
+        "max": {
+          "x": -15747,
+          "y": 86,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_-1",
+      "name": "Kyiv -8, -1",
+      "visualUrl": "/world/kyiv_grid_-8_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": 23,
+          "z": -3150
+        },
+        "max": {
+          "x": -15749,
+          "y": 85,
+          "z": -1046
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_0",
+      "name": "Kyiv -8, 0",
+      "visualUrl": "/world/kyiv_grid_-8_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17851,
+          "y": 43,
+          "z": -1051
+        },
+        "max": {
+          "x": -15747,
+          "y": 120,
+          "z": 1073
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-8_1",
+      "name": "Kyiv -8, 1",
+      "visualUrl": "/world/kyiv_grid_-8_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-8_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -17875,
+          "y": 55,
+          "z": 1044
+        },
+        "max": {
+          "x": -15724,
+          "y": 108,
+          "z": 3153
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-7",
+      "name": "Kyiv -7, -7",
+      "visualUrl": "/world/kyiv_grid_-7_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": 14,
+          "z": -15751
+        },
+        "max": {
+          "x": -13650,
+          "y": 82,
+          "z": -13645
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-6",
+      "name": "Kyiv -7, -6",
+      "visualUrl": "/world/kyiv_grid_-7_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15766,
+          "y": 13,
+          "z": -13656
+        },
+        "max": {
+          "x": -13645,
+          "y": 75,
+          "z": -11549
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-5",
+      "name": "Kyiv -7, -5",
+      "visualUrl": "/world/kyiv_grid_-7_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15757,
+          "y": 15,
+          "z": -11551
+        },
+        "max": {
+          "x": -13647,
+          "y": 78,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-4",
+      "name": "Kyiv -7, -4",
+      "visualUrl": "/world/kyiv_grid_-7_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": 46,
+          "z": -9450
+        },
+        "max": {
+          "x": -13650,
+          "y": 83,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-3",
+      "name": "Kyiv -7, -3",
+      "visualUrl": "/world/kyiv_grid_-7_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": 42,
+          "z": -7352
+        },
+        "max": {
+          "x": -13649,
+          "y": 101,
+          "z": -5231
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-2",
+      "name": "Kyiv -7, -2",
+      "visualUrl": "/world/kyiv_grid_-7_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15753,
+          "y": 55,
+          "z": -5297
+        },
+        "max": {
+          "x": -13639,
+          "y": 95,
+          "z": -3144
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_-1",
+      "name": "Kyiv -7, -1",
+      "visualUrl": "/world/kyiv_grid_-7_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15751,
+          "y": 31,
+          "z": -3156
+        },
+        "max": {
+          "x": -13633,
+          "y": 132,
+          "z": -1049
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-7_0",
+      "name": "Kyiv -7, 0",
+      "visualUrl": "/world/kyiv_grid_-7_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-7_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -15798,
+          "y": 58,
+          "z": -1072
+        },
+        "max": {
+          "x": -13641,
+          "y": 123,
+          "z": 1227
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-7",
+      "name": "Kyiv -6, -7",
+      "visualUrl": "/world/kyiv_grid_-6_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": 62,
+          "z": -15750
+        },
+        "max": {
+          "x": -11550,
+          "y": 88,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-6",
+      "name": "Kyiv -6, -6",
+      "visualUrl": "/world/kyiv_grid_-6_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13653,
+          "y": 30,
+          "z": -13650
+        },
+        "max": {
+          "x": -11516,
+          "y": 83,
+          "z": -11506
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-5",
+      "name": "Kyiv -6, -5",
+      "visualUrl": "/world/kyiv_grid_-6_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13653,
+          "y": 32,
+          "z": -11559
+        },
+        "max": {
+          "x": -11512,
+          "y": 89,
+          "z": -9447
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-4",
+      "name": "Kyiv -6, -4",
+      "visualUrl": "/world/kyiv_grid_-6_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": 48,
+          "z": -9465
+        },
+        "max": {
+          "x": -11541,
+          "y": 83,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-3",
+      "name": "Kyiv -6, -3",
+      "visualUrl": "/world/kyiv_grid_-6_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13671,
+          "y": 60,
+          "z": -7350
+        },
+        "max": {
+          "x": -11362,
+          "y": 149,
+          "z": -5243
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-2",
+      "name": "Kyiv -6, -2",
+      "visualUrl": "/world/kyiv_grid_-6_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13695,
+          "y": 60,
+          "z": -5277
+        },
+        "max": {
+          "x": -11543,
+          "y": 171,
+          "z": -3103
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_-1",
+      "name": "Kyiv -6, -1",
+      "visualUrl": "/world/kyiv_grid_-6_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13658,
+          "y": 36,
+          "z": -3247
+        },
+        "max": {
+          "x": -11506,
+          "y": 160,
+          "z": -1035
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_0",
+      "name": "Kyiv -6, 0",
+      "visualUrl": "/world/kyiv_grid_-6_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13657,
+          "y": 38,
+          "z": -1084
+        },
+        "max": {
+          "x": -11534,
+          "y": 152,
+          "z": 1070
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-6_1",
+      "name": "Kyiv -6, 1",
+      "visualUrl": "/world/kyiv_grid_-6_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-6_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -13693,
+          "y": 51,
+          "z": 1043
+        },
+        "max": {
+          "x": -11464,
+          "y": 121,
+          "z": 3173
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-8",
+      "name": "Kyiv -5, -8",
+      "visualUrl": "/world/kyiv_grid_-5_-8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": 48,
+          "z": -17850
+        },
+        "max": {
+          "x": -9450,
+          "y": 81,
+          "z": -15750
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-7",
+      "name": "Kyiv -5, -7",
+      "visualUrl": "/world/kyiv_grid_-5_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": 59,
+          "z": -15750
+        },
+        "max": {
+          "x": -9450,
+          "y": 90,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-6",
+      "name": "Kyiv -5, -6",
+      "visualUrl": "/world/kyiv_grid_-5_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11551,
+          "y": 51,
+          "z": -13650
+        },
+        "max": {
+          "x": -9450,
+          "y": 88,
+          "z": -11546
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-5",
+      "name": "Kyiv -5, -5",
+      "visualUrl": "/world/kyiv_grid_-5_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11556,
+          "y": 53,
+          "z": -11551
+        },
+        "max": {
+          "x": -9450,
+          "y": 89,
+          "z": -9437
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-4",
+      "name": "Kyiv -5, -4",
+      "visualUrl": "/world/kyiv_grid_-5_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11560,
+          "y": 54,
+          "z": -9473
+        },
+        "max": {
+          "x": -9438,
+          "y": 93,
+          "z": -7349
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-3",
+      "name": "Kyiv -5, -3",
+      "visualUrl": "/world/kyiv_grid_-5_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11560,
+          "y": 60,
+          "z": -7351
+        },
+        "max": {
+          "x": -9444,
+          "y": 99,
+          "z": -5233
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-2",
+      "name": "Kyiv -5, -2",
+      "visualUrl": "/world/kyiv_grid_-5_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11603,
+          "y": 67,
+          "z": -5260
+        },
+        "max": {
+          "x": -9428,
+          "y": 159,
+          "z": -3116
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_-1",
+      "name": "Kyiv -5, -1",
+      "visualUrl": "/world/kyiv_grid_-5_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11587,
+          "y": 74,
+          "z": -3299
+        },
+        "max": {
+          "x": -9395,
+          "y": 184,
+          "z": -997
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_0",
+      "name": "Kyiv -5, 0",
+      "visualUrl": "/world/kyiv_grid_-5_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11578,
+          "y": 66,
+          "z": -1057
+        },
+        "max": {
+          "x": -9425,
+          "y": 171,
+          "z": 1095
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_1",
+      "name": "Kyiv -5, 1",
+      "visualUrl": "/world/kyiv_grid_-5_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11566,
+          "y": 60,
+          "z": 962
+        },
+        "max": {
+          "x": -9380,
+          "y": 167,
+          "z": 3164
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-5_2",
+      "name": "Kyiv -5, 2",
+      "visualUrl": "/world/kyiv_grid_-5_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-5_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -11640,
+          "y": 57,
+          "z": 3125
+        },
+        "max": {
+          "x": -9420,
+          "y": 131,
+          "z": 5318
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-7",
+      "name": "Kyiv -4, -7",
+      "visualUrl": "/world/kyiv_grid_-4_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": 62,
+          "z": -15750
+        },
+        "max": {
+          "x": -7350,
+          "y": 91,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-6",
+      "name": "Kyiv -4, -6",
+      "visualUrl": "/world/kyiv_grid_-4_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": 59,
+          "z": -13650
+        },
+        "max": {
+          "x": -7350,
+          "y": 90,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-5",
+      "name": "Kyiv -4, -5",
+      "visualUrl": "/world/kyiv_grid_-4_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": 63,
+          "z": -11550
+        },
+        "max": {
+          "x": -7350,
+          "y": 93,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-4",
+      "name": "Kyiv -4, -4",
+      "visualUrl": "/world/kyiv_grid_-4_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9451,
+          "y": 60,
+          "z": -9450
+        },
+        "max": {
+          "x": -7338,
+          "y": 141,
+          "z": -7318
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-3",
+      "name": "Kyiv -4, -3",
+      "visualUrl": "/world/kyiv_grid_-4_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9456,
+          "y": 59,
+          "z": -7404
+        },
+        "max": {
+          "x": -7331,
+          "y": 156,
+          "z": -5222
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-2",
+      "name": "Kyiv -4, -2",
+      "visualUrl": "/world/kyiv_grid_-4_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9482,
+          "y": 60,
+          "z": -5278
+        },
+        "max": {
+          "x": -7327,
+          "y": 157,
+          "z": -3128
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_-1",
+      "name": "Kyiv -4, -1",
+      "visualUrl": "/world/kyiv_grid_-4_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9498,
+          "y": 70,
+          "z": -3157
+        },
+        "max": {
+          "x": -7337,
+          "y": 157,
+          "z": -977
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_0",
+      "name": "Kyiv -4, 0",
+      "visualUrl": "/world/kyiv_grid_-4_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9520,
+          "y": 80,
+          "z": -1079
+        },
+        "max": {
+          "x": -7323,
+          "y": 170,
+          "z": 1086
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_1",
+      "name": "Kyiv -4, 1",
+      "visualUrl": "/world/kyiv_grid_-4_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9497,
+          "y": 68,
+          "z": 1006
+        },
+        "max": {
+          "x": -7315,
+          "y": 171,
+          "z": 3208
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_2",
+      "name": "Kyiv -4, 2",
+      "visualUrl": "/world/kyiv_grid_-4_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9617,
+          "y": 66,
+          "z": 3102
+        },
+        "max": {
+          "x": -7252,
+          "y": 150,
+          "z": 5282
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-4_3",
+      "name": "Kyiv -4, 3",
+      "visualUrl": "/world/kyiv_grid_-4_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-4_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -9489,
+          "y": 78,
+          "z": 5223
+        },
+        "max": {
+          "x": -7324,
+          "y": 134,
+          "z": 7364
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-7",
+      "name": "Kyiv -3, -7",
+      "visualUrl": "/world/kyiv_grid_-3_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": 67,
+          "z": -15759
+        },
+        "max": {
+          "x": -5245,
+          "y": 96,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-6",
+      "name": "Kyiv -3, -6",
+      "visualUrl": "/world/kyiv_grid_-3_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": 46,
+          "z": -13650
+        },
+        "max": {
+          "x": -5249,
+          "y": 94,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-5",
+      "name": "Kyiv -3, -5",
+      "visualUrl": "/world/kyiv_grid_-3_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": 25,
+          "z": -11550
+        },
+        "max": {
+          "x": -5245,
+          "y": 91,
+          "z": -9448
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-4",
+      "name": "Kyiv -3, -4",
+      "visualUrl": "/world/kyiv_grid_-3_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7371,
+          "y": 17,
+          "z": -9456
+        },
+        "max": {
+          "x": -5236,
+          "y": 129,
+          "z": -7316
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-3",
+      "name": "Kyiv -3, -3",
+      "visualUrl": "/world/kyiv_grid_-3_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7368,
+          "y": 17,
+          "z": -7408
+        },
+        "max": {
+          "x": -5243,
+          "y": 158,
+          "z": -5214
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-2",
+      "name": "Kyiv -3, -2",
+      "visualUrl": "/world/kyiv_grid_-3_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7378,
+          "y": 25,
+          "z": -5258
+        },
+        "max": {
+          "x": -5233,
+          "y": 164,
+          "z": -3123
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_-1",
+      "name": "Kyiv -3, -1",
+      "visualUrl": "/world/kyiv_grid_-3_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7358,
+          "y": 52,
+          "z": -3200
+        },
+        "max": {
+          "x": -5184,
+          "y": 177,
+          "z": -1008
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_0",
+      "name": "Kyiv -3, 0",
+      "visualUrl": "/world/kyiv_grid_-3_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7443,
+          "y": 51,
+          "z": -1091
+        },
+        "max": {
+          "x": -5200,
+          "y": 180,
+          "z": 1134
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_1",
+      "name": "Kyiv -3, 1",
+      "visualUrl": "/world/kyiv_grid_-3_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7388,
+          "y": 64,
+          "z": 972
+        },
+        "max": {
+          "x": -5228,
+          "y": 186,
+          "z": 3200
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_2",
+      "name": "Kyiv -3, 2",
+      "visualUrl": "/world/kyiv_grid_-3_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7383,
+          "y": 71,
+          "z": 3117
+        },
+        "max": {
+          "x": -5224,
+          "y": 117,
+          "z": 5261
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_3",
+      "name": "Kyiv -3, 3",
+      "visualUrl": "/world/kyiv_grid_-3_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7368,
+          "y": 72,
+          "z": 5238
+        },
+        "max": {
+          "x": -5243,
+          "y": 140,
+          "z": 7394
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_4",
+      "name": "Kyiv -3, 4",
+      "visualUrl": "/world/kyiv_grid_-3_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7382,
+          "y": 83,
+          "z": 7279
+        },
+        "max": {
+          "x": -5232,
+          "y": 182,
+          "z": 9459
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-3_5",
+      "name": "Kyiv -3, 5",
+      "visualUrl": "/world/kyiv_grid_-3_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-3_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -7519,
+          "y": 82,
+          "z": 9446
+        },
+        "max": {
+          "x": -5219,
+          "y": 178,
+          "z": 11586
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-7",
+      "name": "Kyiv -2, -7",
+      "visualUrl": "/world/kyiv_grid_-2_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5254,
+          "y": 17,
+          "z": -15802
+        },
+        "max": {
+          "x": -3121,
+          "y": 149,
+          "z": -13634
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-6",
+      "name": "Kyiv -2, -6",
+      "visualUrl": "/world/kyiv_grid_-2_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5251,
+          "y": -1,
+          "z": -13652
+        },
+        "max": {
+          "x": -3099,
+          "y": 78,
+          "z": -11536
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-5",
+      "name": "Kyiv -2, -5",
+      "visualUrl": "/world/kyiv_grid_-2_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5251,
+          "y": -1,
+          "z": -11556
+        },
+        "max": {
+          "x": -3147,
+          "y": 54,
+          "z": -9448
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-4",
+      "name": "Kyiv -2, -4",
+      "visualUrl": "/world/kyiv_grid_-2_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5303,
+          "y": -1,
+          "z": -9457
+        },
+        "max": {
+          "x": -2990,
+          "y": 97,
+          "z": -7259
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-3",
+      "name": "Kyiv -2, -3",
+      "visualUrl": "/world/kyiv_grid_-2_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5287,
+          "y": 0,
+          "z": -7443
+        },
+        "max": {
+          "x": -3104,
+          "y": 95,
+          "z": -5219
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-2",
+      "name": "Kyiv -2, -2",
+      "visualUrl": "/world/kyiv_grid_-2_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5267,
+          "y": 4,
+          "z": -5287
+        },
+        "max": {
+          "x": -3119,
+          "y": 163,
+          "z": -3100
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_-1",
+      "name": "Kyiv -2, -1",
+      "visualUrl": "/world/kyiv_grid_-2_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5268,
+          "y": 49,
+          "z": -3183
+        },
+        "max": {
+          "x": -3127,
+          "y": 505,
+          "z": -992
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_0",
+      "name": "Kyiv -2, 0",
+      "visualUrl": "/world/kyiv_grid_-2_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5258,
+          "y": 32,
+          "z": -1084
+        },
+        "max": {
+          "x": -3082,
+          "y": 160,
+          "z": 1086
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_1",
+      "name": "Kyiv -2, 1",
+      "visualUrl": "/world/kyiv_grid_-2_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5292,
+          "y": 59,
+          "z": 1018
+        },
+        "max": {
+          "x": -3120,
+          "y": 185,
+          "z": 3191
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_2",
+      "name": "Kyiv -2, 2",
+      "visualUrl": "/world/kyiv_grid_-2_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5257,
+          "y": 37,
+          "z": 3079
+        },
+        "max": {
+          "x": -3142,
+          "y": 144,
+          "z": 5267
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_3",
+      "name": "Kyiv -2, 3",
+      "visualUrl": "/world/kyiv_grid_-2_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5320,
+          "y": 56,
+          "z": 5229
+        },
+        "max": {
+          "x": -3112,
+          "y": 173,
+          "z": 7363
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_4",
+      "name": "Kyiv -2, 4",
+      "visualUrl": "/world/kyiv_grid_-2_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5272,
+          "y": 84,
+          "z": 7304
+        },
+        "max": {
+          "x": -3148,
+          "y": 204,
+          "z": 9481
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_5",
+      "name": "Kyiv -2, 5",
+      "visualUrl": "/world/kyiv_grid_-2_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5284,
+          "y": 50,
+          "z": 9418
+        },
+        "max": {
+          "x": -3133,
+          "y": 175,
+          "z": 11551
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-2_6",
+      "name": "Kyiv -2, 6",
+      "visualUrl": "/world/kyiv_grid_-2_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-2_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -5302,
+          "y": 29,
+          "z": 11496
+        },
+        "max": {
+          "x": -3146,
+          "y": 128,
+          "z": 13682
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-7",
+      "name": "Kyiv -1, -7",
+      "visualUrl": "/world/kyiv_grid_-1_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3188,
+          "y": -3,
+          "z": -15859
+        },
+        "max": {
+          "x": -1050,
+          "y": 131,
+          "z": -13643
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-6",
+      "name": "Kyiv -1, -6",
+      "visualUrl": "/world/kyiv_grid_-1_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3196,
+          "y": -2,
+          "z": -13657
+        },
+        "max": {
+          "x": -1050,
+          "y": 30,
+          "z": -11545
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-5",
+      "name": "Kyiv -1, -5",
+      "visualUrl": "/world/kyiv_grid_-1_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3153,
+          "y": -3,
+          "z": -11555
+        },
+        "max": {
+          "x": -1050,
+          "y": 33,
+          "z": -9448
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-4",
+      "name": "Kyiv -1, -4",
+      "visualUrl": "/world/kyiv_grid_-1_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3178,
+          "y": -2,
+          "z": -9452
+        },
+        "max": {
+          "x": -971,
+          "y": 100,
+          "z": -7330
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-3",
+      "name": "Kyiv -1, -3",
+      "visualUrl": "/world/kyiv_grid_-1_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3206,
+          "y": -1,
+          "z": -7405
+        },
+        "max": {
+          "x": -971,
+          "y": 92,
+          "z": -5189
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-2",
+      "name": "Kyiv -1, -2",
+      "visualUrl": "/world/kyiv_grid_-1_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3168,
+          "y": -3,
+          "z": -5268
+        },
+        "max": {
+          "x": -1019,
+          "y": 118,
+          "z": -3081
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_-1",
+      "name": "Kyiv -1, -1",
+      "visualUrl": "/world/kyiv_grid_-1_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3202,
+          "y": 4,
+          "z": -3251
+        },
+        "max": {
+          "x": -1013,
+          "y": 164,
+          "z": -1013
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_0",
+      "name": "Kyiv -1, 0",
+      "visualUrl": "/world/kyiv_grid_-1_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3188,
+          "y": 26,
+          "z": -1080
+        },
+        "max": {
+          "x": -1013,
+          "y": 180,
+          "z": 1076
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_1",
+      "name": "Kyiv -1, 1",
+      "visualUrl": "/world/kyiv_grid_-1_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3179,
+          "y": 22,
+          "z": 1028
+        },
+        "max": {
+          "x": -998,
+          "y": 181,
+          "z": 3161
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_2",
+      "name": "Kyiv -1, 2",
+      "visualUrl": "/world/kyiv_grid_-1_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3179,
+          "y": 19,
+          "z": 3114
+        },
+        "max": {
+          "x": -1023,
+          "y": 136,
+          "z": 5301
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_3",
+      "name": "Kyiv -1, 3",
+      "visualUrl": "/world/kyiv_grid_-1_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3180,
+          "y": 33,
+          "z": 5225
+        },
+        "max": {
+          "x": -1041,
+          "y": 174,
+          "z": 7359
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_4",
+      "name": "Kyiv -1, 4",
+      "visualUrl": "/world/kyiv_grid_-1_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3152,
+          "y": 42,
+          "z": 7334
+        },
+        "max": {
+          "x": -1020,
+          "y": 149,
+          "z": 9452
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_5",
+      "name": "Kyiv -1, 5",
+      "visualUrl": "/world/kyiv_grid_-1_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3180,
+          "y": 39,
+          "z": 9448
+        },
+        "max": {
+          "x": -1043,
+          "y": 147,
+          "z": 11556
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_6",
+      "name": "Kyiv -1, 6",
+      "visualUrl": "/world/kyiv_grid_-1_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3198,
+          "y": 16,
+          "z": 11544
+        },
+        "max": {
+          "x": -1046,
+          "y": 116,
+          "z": 13658
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_-1_7",
+      "name": "Kyiv -1, 7",
+      "visualUrl": "/world/kyiv_grid_-1_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_-1_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -3169,
+          "y": 22,
+          "z": 13646
+        },
+        "max": {
+          "x": -1046,
+          "y": 90,
+          "z": 15753
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_-5",
+      "name": "Kyiv 0, -5",
+      "visualUrl": "/world/kyiv_grid_0_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -4,
+          "z": -11550
+        },
+        "max": {
+          "x": 1052,
+          "y": 15,
+          "z": -9406
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_-4",
+      "name": "Kyiv 0, -4",
+      "visualUrl": "/world/kyiv_grid_0_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1161,
+          "y": -2,
+          "z": -9453
+        },
+        "max": {
+          "x": 1050,
+          "y": 93,
+          "z": -7343
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_-3",
+      "name": "Kyiv 0, -3",
+      "visualUrl": "/world/kyiv_grid_0_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1089,
+          "y": -17,
+          "z": -7369
+        },
+        "max": {
+          "x": 1053,
+          "y": 97,
+          "z": -5233
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_-2",
+      "name": "Kyiv 0, -2",
+      "visualUrl": "/world/kyiv_grid_0_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1076,
+          "y": -24,
+          "z": -5262
+        },
+        "max": {
+          "x": 1055,
+          "y": 89,
+          "z": -3123
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_-1",
+      "name": "Kyiv 0, -1",
+      "visualUrl": "/world/kyiv_grid_0_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1068,
+          "y": -4,
+          "z": -3167
+        },
+        "max": {
+          "x": 1056,
+          "y": 147,
+          "z": -1026
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_0",
+      "name": "Kyiv 0, 0",
+      "visualUrl": "/world/kyiv_grid_0_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1143,
+          "y": 3,
+          "z": -1065
+        },
+        "max": {
+          "x": 1080,
+          "y": 231,
+          "z": 1072
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_1",
+      "name": "Kyiv 0, 1",
+      "visualUrl": "/world/kyiv_grid_0_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1114,
+          "y": 17,
+          "z": 1021
+        },
+        "max": {
+          "x": 1160,
+          "y": 208,
+          "z": 3194
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_2",
+      "name": "Kyiv 0, 2",
+      "visualUrl": "/world/kyiv_grid_0_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1129,
+          "y": 8,
+          "z": 3099
+        },
+        "max": {
+          "x": 1154,
+          "y": 147,
+          "z": 5283
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_3",
+      "name": "Kyiv 0, 3",
+      "visualUrl": "/world/kyiv_grid_0_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1059,
+          "y": 20,
+          "z": 5240
+        },
+        "max": {
+          "x": 1073,
+          "y": 154,
+          "z": 7381
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_4",
+      "name": "Kyiv 0, 4",
+      "visualUrl": "/world/kyiv_grid_0_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1051,
+          "y": 9,
+          "z": 7344
+        },
+        "max": {
+          "x": 1104,
+          "y": 117,
+          "z": 9453
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_5",
+      "name": "Kyiv 0, 5",
+      "visualUrl": "/world/kyiv_grid_0_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1058,
+          "y": -3,
+          "z": 9448
+        },
+        "max": {
+          "x": 1092,
+          "y": 97,
+          "z": 11555
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_6",
+      "name": "Kyiv 0, 6",
+      "visualUrl": "/world/kyiv_grid_0_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1055,
+          "y": -2,
+          "z": 11540
+        },
+        "max": {
+          "x": 1054,
+          "y": 91,
+          "z": 13652
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_7",
+      "name": "Kyiv 0, 7",
+      "visualUrl": "/world/kyiv_grid_0_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1062,
+          "y": 0,
+          "z": 13648
+        },
+        "max": {
+          "x": 1054,
+          "y": 95,
+          "z": 15753
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_0_8",
+      "name": "Kyiv 0, 8",
+      "visualUrl": "/world/kyiv_grid_0_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_0_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -1077,
+          "y": -1,
+          "z": 15744
+        },
+        "max": {
+          "x": 1050,
+          "y": 82,
+          "z": 17862
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_-5",
+      "name": "Kyiv 1, -5",
+      "visualUrl": "/world/kyiv_grid_1_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1048,
+          "y": -4,
+          "z": -11550
+        },
+        "max": {
+          "x": 3153,
+          "y": 22,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_-4",
+      "name": "Kyiv 1, -4",
+      "visualUrl": "/world/kyiv_grid_1_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -7,
+          "z": -9450
+        },
+        "max": {
+          "x": 3154,
+          "y": 15,
+          "z": -7349
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_-3",
+      "name": "Kyiv 1, -3",
+      "visualUrl": "/world/kyiv_grid_1_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1047,
+          "y": -10,
+          "z": -7351
+        },
+        "max": {
+          "x": 3152,
+          "y": 100,
+          "z": -5244
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_-2",
+      "name": "Kyiv 1, -2",
+      "visualUrl": "/world/kyiv_grid_1_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1048,
+          "y": -8,
+          "z": -5254
+        },
+        "max": {
+          "x": 3163,
+          "y": 101,
+          "z": -3145
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_-1",
+      "name": "Kyiv 1, -1",
+      "visualUrl": "/world/kyiv_grid_1_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1046,
+          "y": -1,
+          "z": -3155
+        },
+        "max": {
+          "x": 3153,
+          "y": 18,
+          "z": -1048
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_0",
+      "name": "Kyiv 1, 0",
+      "visualUrl": "/world/kyiv_grid_1_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 969,
+          "y": -1,
+          "z": -1053
+        },
+        "max": {
+          "x": 3152,
+          "y": 189,
+          "z": 1089
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_1",
+      "name": "Kyiv 1, 1",
+      "visualUrl": "/world/kyiv_grid_1_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 880,
+          "y": -1,
+          "z": 1026
+        },
+        "max": {
+          "x": 3157,
+          "y": 181,
+          "z": 3179
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_2",
+      "name": "Kyiv 1, 2",
+      "visualUrl": "/world/kyiv_grid_1_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1029,
+          "y": 1,
+          "z": 3120
+        },
+        "max": {
+          "x": 3176,
+          "y": 147,
+          "z": 5310
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_3",
+      "name": "Kyiv 1, 3",
+      "visualUrl": "/world/kyiv_grid_1_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1013,
+          "y": -2,
+          "z": 5241
+        },
+        "max": {
+          "x": 3209,
+          "y": 118,
+          "z": 7366
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_4",
+      "name": "Kyiv 1, 4",
+      "visualUrl": "/world/kyiv_grid_1_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1046,
+          "y": -6,
+          "z": 7307
+        },
+        "max": {
+          "x": 3159,
+          "y": 140,
+          "z": 9455
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_5",
+      "name": "Kyiv 1, 5",
+      "visualUrl": "/world/kyiv_grid_1_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1046,
+          "y": -5,
+          "z": 9419
+        },
+        "max": {
+          "x": 3151,
+          "y": 94,
+          "z": 11557
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_6",
+      "name": "Kyiv 1, 6",
+      "visualUrl": "/world/kyiv_grid_1_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1046,
+          "y": -4,
+          "z": 11503
+        },
+        "max": {
+          "x": 3165,
+          "y": 78,
+          "z": 13655
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_7",
+      "name": "Kyiv 1, 7",
+      "visualUrl": "/world/kyiv_grid_1_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1046,
+          "y": -4,
+          "z": 13643
+        },
+        "max": {
+          "x": 3157,
+          "y": 28,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_8",
+      "name": "Kyiv 1, 8",
+      "visualUrl": "/world/kyiv_grid_1_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": 0,
+          "z": 15750
+        },
+        "max": {
+          "x": 3153,
+          "y": 31,
+          "z": 17852
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_9",
+      "name": "Kyiv 1, 9",
+      "visualUrl": "/world/kyiv_grid_1_9_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_9_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1005,
+          "y": -3,
+          "z": 17848
+        },
+        "max": {
+          "x": 3158,
+          "y": 30,
+          "z": 19952
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_1_10",
+      "name": "Kyiv 1, 10",
+      "visualUrl": "/world/kyiv_grid_1_10_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_1_10_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1047,
+          "y": -3,
+          "z": 19947
+        },
+        "max": {
+          "x": 3152,
+          "y": 19,
+          "z": 22079
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_-5",
+      "name": "Kyiv 2, -5",
+      "visualUrl": "/world/kyiv_grid_2_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3147,
+          "y": -3,
+          "z": -11551
+        },
+        "max": {
+          "x": 5259,
+          "y": 80,
+          "z": -9432
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_-4",
+      "name": "Kyiv 2, -4",
+      "visualUrl": "/world/kyiv_grid_2_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3147,
+          "y": -3,
+          "z": -9467
+        },
+        "max": {
+          "x": 5284,
+          "y": 89,
+          "z": -7342
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_-3",
+      "name": "Kyiv 2, -3",
+      "visualUrl": "/world/kyiv_grid_2_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3148,
+          "y": -4,
+          "z": -7376
+        },
+        "max": {
+          "x": 5304,
+          "y": 116,
+          "z": -5224
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_-2",
+      "name": "Kyiv 2, -2",
+      "visualUrl": "/world/kyiv_grid_2_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3143,
+          "y": -2,
+          "z": -5304
+        },
+        "max": {
+          "x": 5282,
+          "y": 89,
+          "z": -3132
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_-1",
+      "name": "Kyiv 2, -1",
+      "visualUrl": "/world/kyiv_grid_2_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3146,
+          "y": -2,
+          "z": -3171
+        },
+        "max": {
+          "x": 5318,
+          "y": 95,
+          "z": -1041
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_0",
+      "name": "Kyiv 2, 0",
+      "visualUrl": "/world/kyiv_grid_2_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3148,
+          "y": -3,
+          "z": -1072
+        },
+        "max": {
+          "x": 5266,
+          "y": 102,
+          "z": 1084
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_1",
+      "name": "Kyiv 2, 1",
+      "visualUrl": "/world/kyiv_grid_2_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3143,
+          "y": -3,
+          "z": 1026
+        },
+        "max": {
+          "x": 5273,
+          "y": 89,
+          "z": 3163
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_2",
+      "name": "Kyiv 2, 2",
+      "visualUrl": "/world/kyiv_grid_2_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3074,
+          "y": -9,
+          "z": 3142
+        },
+        "max": {
+          "x": 5257,
+          "y": 87,
+          "z": 5275
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_3",
+      "name": "Kyiv 2, 3",
+      "visualUrl": "/world/kyiv_grid_2_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3142,
+          "y": -25,
+          "z": 5214
+        },
+        "max": {
+          "x": 5255,
+          "y": 174,
+          "z": 7361
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_4",
+      "name": "Kyiv 2, 4",
+      "visualUrl": "/world/kyiv_grid_2_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3128,
+          "y": -4,
+          "z": 7333
+        },
+        "max": {
+          "x": 5255,
+          "y": 18,
+          "z": 9455
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_5",
+      "name": "Kyiv 2, 5",
+      "visualUrl": "/world/kyiv_grid_2_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3149,
+          "y": -9,
+          "z": 9445
+        },
+        "max": {
+          "x": 5265,
+          "y": 17,
+          "z": 11570
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_6",
+      "name": "Kyiv 2, 6",
+      "visualUrl": "/world/kyiv_grid_2_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3146,
+          "y": -7,
+          "z": 11548
+        },
+        "max": {
+          "x": 5252,
+          "y": 26,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_7",
+      "name": "Kyiv 2, 7",
+      "visualUrl": "/world/kyiv_grid_2_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3134,
+          "y": -6,
+          "z": 13606
+        },
+        "max": {
+          "x": 5250,
+          "y": 37,
+          "z": 15753
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_8",
+      "name": "Kyiv 2, 8",
+      "visualUrl": "/world/kyiv_grid_2_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3147,
+          "y": -4,
+          "z": 15745
+        },
+        "max": {
+          "x": 5255,
+          "y": 51,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_9",
+      "name": "Kyiv 2, 9",
+      "visualUrl": "/world/kyiv_grid_2_9_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_9_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3146,
+          "y": 1,
+          "z": 17850
+        },
+        "max": {
+          "x": 5252,
+          "y": 37,
+          "z": 19951
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_10",
+      "name": "Kyiv 2, 10",
+      "visualUrl": "/world/kyiv_grid_2_10_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_10_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3148,
+          "y": -2,
+          "z": 19949
+        },
+        "max": {
+          "x": 5250,
+          "y": 34,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_11",
+      "name": "Kyiv 2, 11",
+      "visualUrl": "/world/kyiv_grid_2_11_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_11_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3133,
+          "y": -3,
+          "z": 22050
+        },
+        "max": {
+          "x": 5252,
+          "y": 36,
+          "z": 24152
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_2_12",
+      "name": "Kyiv 2, 12",
+      "visualUrl": "/world/kyiv_grid_2_12_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_2_12_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3104,
+          "y": -7,
+          "z": 24143
+        },
+        "max": {
+          "x": 5250,
+          "y": 29,
+          "z": 26265
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_-5",
+      "name": "Kyiv 3, -5",
+      "visualUrl": "/world/kyiv_grid_3_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5216,
+          "y": -4,
+          "z": -11623
+        },
+        "max": {
+          "x": 7364,
+          "y": 94,
+          "z": -9399
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_-4",
+      "name": "Kyiv 3, -4",
+      "visualUrl": "/world/kyiv_grid_3_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5171,
+          "y": 0,
+          "z": -9479
+        },
+        "max": {
+          "x": 7357,
+          "y": 92,
+          "z": -7306
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_-3",
+      "name": "Kyiv 3, -3",
+      "visualUrl": "/world/kyiv_grid_3_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 4996,
+          "y": -1,
+          "z": -7425
+        },
+        "max": {
+          "x": 7351,
+          "y": 69,
+          "z": -5203
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_-2",
+      "name": "Kyiv 3, -2",
+      "visualUrl": "/world/kyiv_grid_3_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5188,
+          "y": 3,
+          "z": -5290
+        },
+        "max": {
+          "x": 7383,
+          "y": 87,
+          "z": -3112
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_-1",
+      "name": "Kyiv 3, -1",
+      "visualUrl": "/world/kyiv_grid_3_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5223,
+          "y": 2,
+          "z": -3248
+        },
+        "max": {
+          "x": 7393,
+          "y": 97,
+          "z": -983
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_0",
+      "name": "Kyiv 3, 0",
+      "visualUrl": "/world/kyiv_grid_3_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5226,
+          "y": 0,
+          "z": -1077
+        },
+        "max": {
+          "x": 7381,
+          "y": 118,
+          "z": 1073
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_1",
+      "name": "Kyiv 3, 1",
+      "visualUrl": "/world/kyiv_grid_3_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5015,
+          "y": -6,
+          "z": 926
+        },
+        "max": {
+          "x": 7369,
+          "y": 89,
+          "z": 3178
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_2",
+      "name": "Kyiv 3, 2",
+      "visualUrl": "/world/kyiv_grid_3_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5228,
+          "y": -6,
+          "z": 3110
+        },
+        "max": {
+          "x": 7402,
+          "y": 118,
+          "z": 5265
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_3",
+      "name": "Kyiv 3, 3",
+      "visualUrl": "/world/kyiv_grid_3_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5224,
+          "y": -3,
+          "z": 5234
+        },
+        "max": {
+          "x": 7365,
+          "y": 107,
+          "z": 7360
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_4",
+      "name": "Kyiv 3, 4",
+      "visualUrl": "/world/kyiv_grid_3_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5246,
+          "y": -4,
+          "z": 7345
+        },
+        "max": {
+          "x": 7357,
+          "y": 18,
+          "z": 9459
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_5",
+      "name": "Kyiv 3, 5",
+      "visualUrl": "/world/kyiv_grid_3_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5242,
+          "y": -6,
+          "z": 9440
+        },
+        "max": {
+          "x": 7370,
+          "y": 17,
+          "z": 11554
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_6",
+      "name": "Kyiv 3, 6",
+      "visualUrl": "/world/kyiv_grid_3_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5248,
+          "y": -7,
+          "z": 11541
+        },
+        "max": {
+          "x": 7352,
+          "y": 14,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_7",
+      "name": "Kyiv 3, 7",
+      "visualUrl": "/world/kyiv_grid_3_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -7,
+          "z": 13650
+        },
+        "max": {
+          "x": 7350,
+          "y": 10,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_8",
+      "name": "Kyiv 3, 8",
+      "visualUrl": "/world/kyiv_grid_3_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5245,
+          "y": -6,
+          "z": 15739
+        },
+        "max": {
+          "x": 7352,
+          "y": 32,
+          "z": 17855
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_9",
+      "name": "Kyiv 3, 9",
+      "visualUrl": "/world/kyiv_grid_3_9_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_9_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5248,
+          "y": -6,
+          "z": 17845
+        },
+        "max": {
+          "x": 7353,
+          "y": 32,
+          "z": 19953
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_10",
+      "name": "Kyiv 3, 10",
+      "visualUrl": "/world/kyiv_grid_3_10_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_10_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -5,
+          "z": 19947
+        },
+        "max": {
+          "x": 7360,
+          "y": 29,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_11",
+      "name": "Kyiv 3, 11",
+      "visualUrl": "/world/kyiv_grid_3_11_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_11_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5248,
+          "y": 11,
+          "z": 22050
+        },
+        "max": {
+          "x": 7352,
+          "y": 42,
+          "z": 24150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_3_12",
+      "name": "Kyiv 3, 12",
+      "visualUrl": "/world/kyiv_grid_3_12_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_3_12_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": 3,
+          "z": 24150
+        },
+        "max": {
+          "x": 7350,
+          "y": 41,
+          "z": 26250
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_-5",
+      "name": "Kyiv 4, -5",
+      "visualUrl": "/world/kyiv_grid_4_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7342,
+          "y": -3,
+          "z": -11572
+        },
+        "max": {
+          "x": 9543,
+          "y": 75,
+          "z": -9448
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_-4",
+      "name": "Kyiv 4, -4",
+      "visualUrl": "/world/kyiv_grid_4_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7333,
+          "y": -2,
+          "z": -9452
+        },
+        "max": {
+          "x": 9470,
+          "y": 87,
+          "z": -7309
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_-3",
+      "name": "Kyiv 4, -3",
+      "visualUrl": "/world/kyiv_grid_4_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7343,
+          "y": 0,
+          "z": -7386
+        },
+        "max": {
+          "x": 9450,
+          "y": 26,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_-2",
+      "name": "Kyiv 4, -2",
+      "visualUrl": "/world/kyiv_grid_4_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7286,
+          "y": 5,
+          "z": -5250
+        },
+        "max": {
+          "x": 9450,
+          "y": 85,
+          "z": -3091
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_-1",
+      "name": "Kyiv 4, -1",
+      "visualUrl": "/world/kyiv_grid_4_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7317,
+          "y": 6,
+          "z": -3203
+        },
+        "max": {
+          "x": 9464,
+          "y": 98,
+          "z": -1006
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_0",
+      "name": "Kyiv 4, 0",
+      "visualUrl": "/world/kyiv_grid_4_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7335,
+          "y": 4,
+          "z": -1087
+        },
+        "max": {
+          "x": 9524,
+          "y": 96,
+          "z": 1088
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_1",
+      "name": "Kyiv 4, 1",
+      "visualUrl": "/world/kyiv_grid_4_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7317,
+          "y": -3,
+          "z": 1012
+        },
+        "max": {
+          "x": 9488,
+          "y": 124,
+          "z": 3185
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_2",
+      "name": "Kyiv 4, 2",
+      "visualUrl": "/world/kyiv_grid_4_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7296,
+          "y": -16,
+          "z": 3125
+        },
+        "max": {
+          "x": 9583,
+          "y": 114,
+          "z": 5274
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_3",
+      "name": "Kyiv 4, 3",
+      "visualUrl": "/world/kyiv_grid_4_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7314,
+          "y": -4,
+          "z": 5204
+        },
+        "max": {
+          "x": 9453,
+          "y": 109,
+          "z": 7351
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_4",
+      "name": "Kyiv 4, 4",
+      "visualUrl": "/world/kyiv_grid_4_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7347,
+          "y": -4,
+          "z": 7349
+        },
+        "max": {
+          "x": 9451,
+          "y": 9,
+          "z": 9454
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_5",
+      "name": "Kyiv 4, 5",
+      "visualUrl": "/world/kyiv_grid_4_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7345,
+          "y": -6,
+          "z": 9446
+        },
+        "max": {
+          "x": 9450,
+          "y": 11,
+          "z": 11552
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_6",
+      "name": "Kyiv 4, 6",
+      "visualUrl": "/world/kyiv_grid_4_6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7348,
+          "y": -6,
+          "z": 11548
+        },
+        "max": {
+          "x": 9451,
+          "y": 14,
+          "z": 13657
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_7",
+      "name": "Kyiv 4, 7",
+      "visualUrl": "/world/kyiv_grid_4_7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -7,
+          "z": 13646
+        },
+        "max": {
+          "x": 9454,
+          "y": 27,
+          "z": 15754
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_8",
+      "name": "Kyiv 4, 8",
+      "visualUrl": "/world/kyiv_grid_4_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7348,
+          "y": -7,
+          "z": 15746
+        },
+        "max": {
+          "x": 9450,
+          "y": 12,
+          "z": 17851
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_9",
+      "name": "Kyiv 4, 9",
+      "visualUrl": "/world/kyiv_grid_4_9_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_9_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7340,
+          "y": -10,
+          "z": 17846
+        },
+        "max": {
+          "x": 9450,
+          "y": 13,
+          "z": 19962
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_10",
+      "name": "Kyiv 4, 10",
+      "visualUrl": "/world/kyiv_grid_4_10_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_10_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7343,
+          "y": -9,
+          "z": 19937
+        },
+        "max": {
+          "x": 9453,
+          "y": 30,
+          "z": 22055
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_11",
+      "name": "Kyiv 4, 11",
+      "visualUrl": "/world/kyiv_grid_4_11_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_11_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7348,
+          "y": -6,
+          "z": 22017
+        },
+        "max": {
+          "x": 9505,
+          "y": 32,
+          "z": 24154
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_4_12",
+      "name": "Kyiv 4, 12",
+      "visualUrl": "/world/kyiv_grid_4_12_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_4_12_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -6,
+          "z": 24144
+        },
+        "max": {
+          "x": 9487,
+          "y": 38,
+          "z": 26254
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-6",
+      "name": "Kyiv 5, -6",
+      "visualUrl": "/world/kyiv_grid_5_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9426,
+          "y": -2,
+          "z": -13668
+        },
+        "max": {
+          "x": 11561,
+          "y": 35,
+          "z": -11549
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-5",
+      "name": "Kyiv 5, -5",
+      "visualUrl": "/world/kyiv_grid_5_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9414,
+          "y": -1,
+          "z": -11551
+        },
+        "max": {
+          "x": 11551,
+          "y": 293,
+          "z": -9438
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-4",
+      "name": "Kyiv 5, -4",
+      "visualUrl": "/world/kyiv_grid_5_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9446,
+          "y": -2,
+          "z": -9466
+        },
+        "max": {
+          "x": 11550,
+          "y": 79,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-3",
+      "name": "Kyiv 5, -3",
+      "visualUrl": "/world/kyiv_grid_5_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": 0,
+          "z": -7350
+        },
+        "max": {
+          "x": 11550,
+          "y": 43,
+          "z": -5249
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-2",
+      "name": "Kyiv 5, -2",
+      "visualUrl": "/world/kyiv_grid_5_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": 5,
+          "z": -5251
+        },
+        "max": {
+          "x": 11552,
+          "y": 55,
+          "z": -3131
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_-1",
+      "name": "Kyiv 5, -1",
+      "visualUrl": "/world/kyiv_grid_5_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9420,
+          "y": 5,
+          "z": -3163
+        },
+        "max": {
+          "x": 11550,
+          "y": 48,
+          "z": -1029
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_0",
+      "name": "Kyiv 5, 0",
+      "visualUrl": "/world/kyiv_grid_5_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9411,
+          "y": 5,
+          "z": -1067
+        },
+        "max": {
+          "x": 11719,
+          "y": 96,
+          "z": 1100
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_1",
+      "name": "Kyiv 5, 1",
+      "visualUrl": "/world/kyiv_grid_5_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9423,
+          "y": 8,
+          "z": 988
+        },
+        "max": {
+          "x": 11729,
+          "y": 92,
+          "z": 3168
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_2",
+      "name": "Kyiv 5, 2",
+      "visualUrl": "/world/kyiv_grid_5_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9390,
+          "y": -4,
+          "z": 3109
+        },
+        "max": {
+          "x": 11553,
+          "y": 102,
+          "z": 5307
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_3",
+      "name": "Kyiv 5, 3",
+      "visualUrl": "/world/kyiv_grid_5_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9447,
+          "y": -3,
+          "z": 5240
+        },
+        "max": {
+          "x": 11575,
+          "y": 37,
+          "z": 7353
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_4",
+      "name": "Kyiv 5, 4",
+      "visualUrl": "/world/kyiv_grid_5_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9449,
+          "y": -4,
+          "z": 7344
+        },
+        "max": {
+          "x": 11555,
+          "y": 22,
+          "z": 9457
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_5",
+      "name": "Kyiv 5, 5",
+      "visualUrl": "/world/kyiv_grid_5_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -7,
+          "z": 9445
+        },
+        "max": {
+          "x": 11564,
+          "y": 13,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_8",
+      "name": "Kyiv 5, 8",
+      "visualUrl": "/world/kyiv_grid_5_8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -8,
+          "z": 15749
+        },
+        "max": {
+          "x": 11554,
+          "y": 17,
+          "z": 17851
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_5_9",
+      "name": "Kyiv 5, 9",
+      "visualUrl": "/world/kyiv_grid_5_9_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_5_9_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -9,
+          "z": 17849
+        },
+        "max": {
+          "x": 11571,
+          "y": 10,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-8",
+      "name": "Kyiv 6, -8",
+      "visualUrl": "/world/kyiv_grid_6_-8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11546,
+          "y": -3,
+          "z": -17874
+        },
+        "max": {
+          "x": 13653,
+          "y": 23,
+          "z": -15718
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-7",
+      "name": "Kyiv 6, -7",
+      "visualUrl": "/world/kyiv_grid_6_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11546,
+          "y": 0,
+          "z": -15753
+        },
+        "max": {
+          "x": 13677,
+          "y": 56,
+          "z": -13630
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-6",
+      "name": "Kyiv 6, -6",
+      "visualUrl": "/world/kyiv_grid_6_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11547,
+          "y": 3,
+          "z": -13668
+        },
+        "max": {
+          "x": 13650,
+          "y": 60,
+          "z": -11546
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-5",
+      "name": "Kyiv 6, -5",
+      "visualUrl": "/world/kyiv_grid_6_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11549,
+          "y": 18,
+          "z": -11554
+        },
+        "max": {
+          "x": 13650,
+          "y": 64,
+          "z": -9449
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-4",
+      "name": "Kyiv 6, -4",
+      "visualUrl": "/world/kyiv_grid_6_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": 22,
+          "z": -9451
+        },
+        "max": {
+          "x": 13650,
+          "y": 62,
+          "z": -7349
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-3",
+      "name": "Kyiv 6, -3",
+      "visualUrl": "/world/kyiv_grid_6_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": 21,
+          "z": -7359
+        },
+        "max": {
+          "x": 13650,
+          "y": 57,
+          "z": -5246
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-2",
+      "name": "Kyiv 6, -2",
+      "visualUrl": "/world/kyiv_grid_6_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11548,
+          "y": 11,
+          "z": -5254
+        },
+        "max": {
+          "x": 13664,
+          "y": 47,
+          "z": -3149
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_-1",
+      "name": "Kyiv 6, -1",
+      "visualUrl": "/world/kyiv_grid_6_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": 8,
+          "z": -3151
+        },
+        "max": {
+          "x": 13650,
+          "y": 43,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_0",
+      "name": "Kyiv 6, 0",
+      "visualUrl": "/world/kyiv_grid_6_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11501,
+          "y": 13,
+          "z": -1050
+        },
+        "max": {
+          "x": 13650,
+          "y": 43,
+          "z": 1053
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_1",
+      "name": "Kyiv 6, 1",
+      "visualUrl": "/world/kyiv_grid_6_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11472,
+          "y": 12,
+          "z": 1042
+        },
+        "max": {
+          "x": 13652,
+          "y": 106,
+          "z": 3169
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_2",
+      "name": "Kyiv 6, 2",
+      "visualUrl": "/world/kyiv_grid_6_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11520,
+          "y": 12,
+          "z": 3110
+        },
+        "max": {
+          "x": 13653,
+          "y": 94,
+          "z": 5275
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_3",
+      "name": "Kyiv 6, 3",
+      "visualUrl": "/world/kyiv_grid_6_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11517,
+          "y": 4,
+          "z": 5242
+        },
+        "max": {
+          "x": 13670,
+          "y": 56,
+          "z": 7386
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_4",
+      "name": "Kyiv 6, 4",
+      "visualUrl": "/world/kyiv_grid_6_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11544,
+          "y": -5,
+          "z": 7342
+        },
+        "max": {
+          "x": 13654,
+          "y": 71,
+          "z": 9454
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_6_5",
+      "name": "Kyiv 6, 5",
+      "visualUrl": "/world/kyiv_grid_6_5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_6_5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 11537,
+          "y": -5,
+          "z": 9445
+        },
+        "max": {
+          "x": 13654,
+          "y": 67,
+          "z": 11554
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-8",
+      "name": "Kyiv 7, -8",
+      "visualUrl": "/world/kyiv_grid_7_-8_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-8_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13647,
+          "y": 1,
+          "z": -17853
+        },
+        "max": {
+          "x": 15753,
+          "y": 64,
+          "z": -15747
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-7",
+      "name": "Kyiv 7, -7",
+      "visualUrl": "/world/kyiv_grid_7_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13628,
+          "y": 7,
+          "z": -15799
+        },
+        "max": {
+          "x": 15753,
+          "y": 74,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-6",
+      "name": "Kyiv 7, -6",
+      "visualUrl": "/world/kyiv_grid_7_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 44,
+          "z": -13650
+        },
+        "max": {
+          "x": 15750,
+          "y": 74,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-5",
+      "name": "Kyiv 7, -5",
+      "visualUrl": "/world/kyiv_grid_7_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 39,
+          "z": -11550
+        },
+        "max": {
+          "x": 15750,
+          "y": 72,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-4",
+      "name": "Kyiv 7, -4",
+      "visualUrl": "/world/kyiv_grid_7_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 24,
+          "z": -9450
+        },
+        "max": {
+          "x": 15762,
+          "y": 61,
+          "z": -7349
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-3",
+      "name": "Kyiv 7, -3",
+      "visualUrl": "/world/kyiv_grid_7_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 22,
+          "z": -7351
+        },
+        "max": {
+          "x": 15771,
+          "y": 58,
+          "z": -5228
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-2",
+      "name": "Kyiv 7, -2",
+      "visualUrl": "/world/kyiv_grid_7_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13613,
+          "y": 15,
+          "z": -5261
+        },
+        "max": {
+          "x": 15756,
+          "y": 49,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_-1",
+      "name": "Kyiv 7, -1",
+      "visualUrl": "/world/kyiv_grid_7_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 12,
+          "z": -3150
+        },
+        "max": {
+          "x": 15753,
+          "y": 51,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_0",
+      "name": "Kyiv 7, 0",
+      "visualUrl": "/world/kyiv_grid_7_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": 12,
+          "z": -1050
+        },
+        "max": {
+          "x": 15750,
+          "y": 50,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_1",
+      "name": "Kyiv 7, 1",
+      "visualUrl": "/world/kyiv_grid_7_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13641,
+          "y": 19,
+          "z": 1050
+        },
+        "max": {
+          "x": 15750,
+          "y": 109,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_2",
+      "name": "Kyiv 7, 2",
+      "visualUrl": "/world/kyiv_grid_7_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13647,
+          "y": 25,
+          "z": 3136
+        },
+        "max": {
+          "x": 15750,
+          "y": 55,
+          "z": 5257
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_3",
+      "name": "Kyiv 7, 3",
+      "visualUrl": "/world/kyiv_grid_7_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13646,
+          "y": 15,
+          "z": 5243
+        },
+        "max": {
+          "x": 15753,
+          "y": 57,
+          "z": 7354
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_7_4",
+      "name": "Kyiv 7, 4",
+      "visualUrl": "/world/kyiv_grid_7_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_7_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 13646,
+          "y": 38,
+          "z": 7346
+        },
+        "max": {
+          "x": 15750,
+          "y": 63,
+          "z": 9452
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-7",
+      "name": "Kyiv 8, -7",
+      "visualUrl": "/world/kyiv_grid_8_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15747,
+          "y": 35,
+          "z": -15751
+        },
+        "max": {
+          "x": 17852,
+          "y": 78,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-6",
+      "name": "Kyiv 8, -6",
+      "visualUrl": "/world/kyiv_grid_8_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 48,
+          "z": -13650
+        },
+        "max": {
+          "x": 17850,
+          "y": 71,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-5",
+      "name": "Kyiv 8, -5",
+      "visualUrl": "/world/kyiv_grid_8_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 33,
+          "z": -11550
+        },
+        "max": {
+          "x": 17852,
+          "y": 66,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-4",
+      "name": "Kyiv 8, -4",
+      "visualUrl": "/world/kyiv_grid_8_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15742,
+          "y": 23,
+          "z": -9450
+        },
+        "max": {
+          "x": 17875,
+          "y": 84,
+          "z": -7324
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-3",
+      "name": "Kyiv 8, -3",
+      "visualUrl": "/world/kyiv_grid_8_-3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15744,
+          "y": 15,
+          "z": -7363
+        },
+        "max": {
+          "x": 17889,
+          "y": 96,
+          "z": -5240
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-2",
+      "name": "Kyiv 8, -2",
+      "visualUrl": "/world/kyiv_grid_8_-2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15747,
+          "y": 14,
+          "z": -5256
+        },
+        "max": {
+          "x": 17851,
+          "y": 49,
+          "z": -3146
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_-1",
+      "name": "Kyiv 8, -1",
+      "visualUrl": "/world/kyiv_grid_8_-1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_-1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15739,
+          "y": 12,
+          "z": -3154
+        },
+        "max": {
+          "x": 17871,
+          "y": 55,
+          "z": -1042
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_0",
+      "name": "Kyiv 8, 0",
+      "visualUrl": "/world/kyiv_grid_8_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 20,
+          "z": -1061
+        },
+        "max": {
+          "x": 17851,
+          "y": 56,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_1",
+      "name": "Kyiv 8, 1",
+      "visualUrl": "/world/kyiv_grid_8_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 32,
+          "z": 1050
+        },
+        "max": {
+          "x": 17850,
+          "y": 54,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_2",
+      "name": "Kyiv 8, 2",
+      "visualUrl": "/world/kyiv_grid_8_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 37,
+          "z": 3150
+        },
+        "max": {
+          "x": 17853,
+          "y": 59,
+          "z": 5253
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_3",
+      "name": "Kyiv 8, 3",
+      "visualUrl": "/world/kyiv_grid_8_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15740,
+          "y": 20,
+          "z": 5247
+        },
+        "max": {
+          "x": 17853,
+          "y": 58,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_8_4",
+      "name": "Kyiv 8, 4",
+      "visualUrl": "/world/kyiv_grid_8_4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_8_4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": 23,
+          "z": 7350
+        },
+        "max": {
+          "x": 17851,
+          "y": 58,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_-7",
+      "name": "Kyiv 9, -7",
+      "visualUrl": "/world/kyiv_grid_9_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17848,
+          "y": 34,
+          "z": -15753
+        },
+        "max": {
+          "x": 19962,
+          "y": 66,
+          "z": -13648
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_-6",
+      "name": "Kyiv 9, -6",
+      "visualUrl": "/world/kyiv_grid_9_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17831,
+          "y": 40,
+          "z": -13652
+        },
+        "max": {
+          "x": 19950,
+          "y": 67,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_-5",
+      "name": "Kyiv 9, -5",
+      "visualUrl": "/world/kyiv_grid_9_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17848,
+          "y": 37,
+          "z": -11550
+        },
+        "max": {
+          "x": 20158,
+          "y": 70,
+          "z": -9358
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_-4",
+      "name": "Kyiv 9, -4",
+      "visualUrl": "/world/kyiv_grid_9_-4_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_-4_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17795,
+          "y": 28,
+          "z": -9469
+        },
+        "max": {
+          "x": 20032,
+          "y": 120,
+          "z": -7303
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_0",
+      "name": "Kyiv 9, 0",
+      "visualUrl": "/world/kyiv_grid_9_0_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_0_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17849,
+          "y": 20,
+          "z": -1075
+        },
+        "max": {
+          "x": 19994,
+          "y": 54,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_1",
+      "name": "Kyiv 9, 1",
+      "visualUrl": "/world/kyiv_grid_9_1_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_1_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": 26,
+          "z": 1050
+        },
+        "max": {
+          "x": 19950,
+          "y": 54,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_2",
+      "name": "Kyiv 9, 2",
+      "visualUrl": "/world/kyiv_grid_9_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17822,
+          "y": 25,
+          "z": 3150
+        },
+        "max": {
+          "x": 19950,
+          "y": 59,
+          "z": 5252
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_9_3",
+      "name": "Kyiv 9, 3",
+      "visualUrl": "/world/kyiv_grid_9_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_9_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 17846,
+          "y": 24,
+          "z": 5248
+        },
+        "max": {
+          "x": 19957,
+          "y": 73,
+          "z": 7391
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_10_-7",
+      "name": "Kyiv 10, -7",
+      "visualUrl": "/world/kyiv_grid_10_-7_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_10_-7_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 19913,
+          "y": 33,
+          "z": -15752
+        },
+        "max": {
+          "x": 22053,
+          "y": 54,
+          "z": -13634
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_10_-6",
+      "name": "Kyiv 10, -6",
+      "visualUrl": "/world/kyiv_grid_10_-6_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_10_-6_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": 30,
+          "z": -13682
+        },
+        "max": {
+          "x": 22421,
+          "y": 68,
+          "z": -11548
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_10_-5",
+      "name": "Kyiv 10, -5",
+      "visualUrl": "/world/kyiv_grid_10_-5_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_10_-5_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 19947,
+          "y": 28,
+          "z": -11552
+        },
+        "max": {
+          "x": 22077,
+          "y": 64,
+          "z": -9276
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_10_2",
+      "name": "Kyiv 10, 2",
+      "visualUrl": "/world/kyiv_grid_10_2_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_10_2_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": 21,
+          "z": 3150
+        },
+        "max": {
+          "x": 22065,
+          "y": 50,
+          "z": 5253
+        }
+      },
+      "surfaceTag": "building"
+    },
+    {
+      "id": "grid_10_3",
+      "name": "Kyiv 10, 3",
+      "visualUrl": "/world/kyiv_grid_10_3_visual.glb",
+      "colliderUrl": "/world/kyiv_grid_10_3_collider.glb",
+      "bounds": {
+        "min": {
+          "x": 19944,
+          "y": 24,
+          "z": 5247
+        },
+        "max": {
+          "x": 22066,
+          "y": 57,
+          "z": 7353
+        }
       },
       "surfaceTag": "building"
     }

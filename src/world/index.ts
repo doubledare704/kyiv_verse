@@ -13,3 +13,4 @@ export {
   type DistrictChunkDescriptor,
   type WorldManifest,
 } from './manifest';
+export { ChunkStream } from './ChunkStream';

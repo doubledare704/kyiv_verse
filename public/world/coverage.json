@@ -1,0 +1,20 @@
+{
+  "boundary": "OSM relation 421866",
+  "cityKm2": 825.081,
+  "tileSize": 2100,
+  "squares": 248,
+  "heightSources": {
+    "levels": 41642,
+    "height": 1608,
+    "nearby": 78225,
+    "default": 60295
+  },
+  "insideBoundary": {
+    "levels": 37448,
+    "height": 1493,
+    "nearby": 64022,
+    "default": 39468
+  },
+  "microsoftFootprints": 38886,
+  "centerBlosmBuildings": 1684
+}

@@ -15,7 +15,7 @@ export const PLAYER_TUNING = {
     groundProbeOffset: 0.45,
     clearanceProbeMax: 150,
     ceilingProbeMargin: 0.12,
-    worldFloorFallbackY: -22.2,
+    worldFloorFallbackY: -32,
   },
 
   gravity: {

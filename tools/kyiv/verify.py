@@ -1,0 +1,89 @@
+"""Verify exported terrain seams and coverage using decoded GLBs, not source grids."""
+
+from collections import Counter
+import json
+from pathlib import Path
+import struct
+import sys
+
+import DracoPy
+import numpy as np
+import shapely as sh
+
+from build import boundary, SIZE, HALF, CENTER, JOIN_EDGE
+
+
+def decode(path):
+    raw = path.read_bytes()
+    magic, version, length, size, tag = struct.unpack_from("<4sIII4s", raw)
+    assert (magic, version, length, tag) == (b"glTF", 2, len(raw), b"JSON")
+    doc = json.loads(raw[20 : 20 + size])
+    for node in doc["nodes"]:
+        for prim in doc["meshes"][node["mesh"]]["primitives"]:
+            ext = prim["extensions"]["KHR_draco_mesh_compression"]
+            view = doc["bufferViews"][ext["bufferView"]]
+            start = 28 + size + view.get("byteOffset", 0)
+            mesh = DracoPy.decode(raw[start : start + view["byteLength"]])
+            assert mesh.faces.size == doc["accessors"][prim["indices"]]["count"]
+            assert (
+                len(mesh.points)
+                == doc["accessors"][prim["attributes"]["POSITION"]]["count"]
+            )
+            assert np.isfinite(mesh.points).all() and mesh.faces.max() < len(
+                mesh.points
+            )
+            yield node["name"], mesh.points.astype(float), mesh.faces
+
+
+def verify(folder, relation):
+    folder = Path(folder)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    counts = Counter()
+    squares = []
+    edges = {}
+    for chunk in manifest["chunks"]:
+        if chunk["id"] == "center":
+            continue
+        _, i, j = chunk["id"].split("_")
+        x, z = int(i) * SIZE, int(j) * SIZE
+        squares.append(sh.box(x - HALF, z - HALF, x + HALF, z + HALF))
+        buildings = {}
+        for key in ["visualUrl", "colliderUrl"]:
+            buildings[key] = set()
+            file = folder / Path(chunk[key]).name
+            area = 0.0
+            join = []
+            for name, points, faces in decode(file):
+                counts[key] += len(faces)
+                if name in ("roof", "wall", "buildings"):
+                    buildings[key].update(map(tuple, points))
+                if name not in ("terrain", "park", "water"):
+                    continue
+                a, b, c = points[faces].transpose(1, 0, 2)
+                areas = np.cross(b - a, c - a)[:, 1] / 2
+                assert areas.min() > 0, (file, name, areas.min())
+                area += areas.sum()
+                if x == z == 0:
+                    join.extend(sh.polygons(points[faces][:, :, [0, 2]]))
+                if key == "colliderUrl":
+                    for px, y, pz in points:
+                        if min(abs(abs(px - x) - HALF), abs(abs(pz - z) - HALF)) < 0.01:
+                            xy = (round(px), round(pz))
+                            assert abs(edges.setdefault(xy, y) - y) < 0.01, (file, xy)
+            if x == z == 0:
+                assert sh.union_all(join).covers(CENTER.exterior), file
+            expected = SIZE**2 - (sh.Polygon(JOIN_EDGE).area if x == z == 0 else 0)
+            assert abs(area - expected) < 30, (file, area, expected)
+        assert buildings["visualUrl"] == buildings["colliderUrl"], chunk["id"]
+    city = boundary(relation)
+    assert sh.union_all(squares).covers(city)
+    assert len(squares) == len(set(squares))
+    print(
+        len(squares),
+        "squares, uncovered area 0 m², triangles outside Blosm:",
+        dict(counts),
+    )
+
+
+if __name__ == "__main__":
+    verify(*sys.argv[1:])
