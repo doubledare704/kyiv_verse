@@ -4,6 +4,13 @@ import type { DistrictChunkDescriptor } from './manifest';
 const LOAD_RADIUS = 2400;
 const UNLOAD_RADIUS = 3100;
 const MAX_PENDING = 2;
+const STREET_LOAD_RADIUS = 720;
+const STREET_UNLOAD_RADIUS = 1050;
+
+function outsideReleaseRange(chunk: DistrictChunkDescriptor, x: number, z: number): boolean {
+  const radius = chunk.id.startsWith('streets_') ? STREET_UNLOAD_RADIUS : UNLOAD_RADIUS;
+  return distance(chunk, x, z) > radius;
+}
 
 export interface ChunkActions {
   load(chunk: DistrictChunkDescriptor): Promise<void>;
@@ -50,7 +57,7 @@ export class ChunkStream {
     this.z = position.z;
     this.nextCheck = now + 2000;
     for (const chunk of this.resident) {
-      if (chunk !== this.spawn && distance(chunk, this.x, this.z) > UNLOAD_RADIUS) {
+      if (chunk !== this.spawn && outsideReleaseRange(chunk, this.x, this.z)) {
         this.actions.unload(chunk.id);
         this.resident.delete(chunk);
       }
@@ -67,6 +74,7 @@ export class ChunkStream {
         if (this.resident.has(chunk) || this.pending.has(chunk) ||
             (this.retryAt.get(chunk) ?? 0) > now) continue;
         const d = distance(chunk, this.x, this.z);
+        if (d >= STREET_LOAD_RADIUS && chunk.id.startsWith('streets_')) continue;
         if (d < best) {
           best = d;
           nearest = chunk;
@@ -82,7 +90,7 @@ export class ChunkStream {
     try {
       await this.actions.load(chunk);
       this.retryAt.delete(chunk);
-      if (this.stopped || distance(chunk, this.x, this.z) > UNLOAD_RADIUS) {
+      if (this.stopped || outsideReleaseRange(chunk, this.x, this.z)) {
         this.actions.unload(chunk.id);
       } else {
         this.resident.add(chunk);

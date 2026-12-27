@@ -1,0 +1,1773 @@
+{
+  "totals": {
+    "parking_sign": 4504,
+    "dashes": 324916,
+    "curb_m": 933702.84,
+    "track_m": 2482563.17,
+    "path_m": 1724306.05,
+    "cycleway_m": 148969.13,
+    "walk_m": 1079054.29
+  },
+  "tiles": {
+    "center": {
+      "parking_sign": 56,
+      "dashes": 5906,
+      "curb_m": 28254.28
+    },
+    "grid_-10_-1": {
+      "dashes": 294,
+      "track_m": 16248.15,
+      "path_m": 3634.07
+    },
+    "grid_-10_0": {
+      "parking_sign": 1,
+      "dashes": 735,
+      "track_m": 12192.05,
+      "path_m": 1894.96
+    },
+    "grid_-10_1": {
+      "parking_sign": 3,
+      "dashes": 29,
+      "track_m": 11933.73,
+      "path_m": 3801.9
+    },
+    "grid_-9_-4": {
+      "parking_sign": 10,
+      "dashes": 429,
+      "track_m": 10701.55,
+      "path_m": 5064.33,
+      "cycleway_m": 1025.61,
+      "walk_m": 3812.0,
+      "curb_m": 3534.12
+    },
+    "grid_-9_-3": {
+      "parking_sign": 3,
+      "dashes": 357,
+      "track_m": 10788.84,
+      "path_m": 8886.92,
+      "cycleway_m": 2361.23,
+      "walk_m": 1330.32,
+      "curb_m": 1330.32
+    },
+    "grid_-9_-2": {
+      "dashes": 436,
+      "track_m": 19763.22,
+      "path_m": 2770.0,
+      "cycleway_m": 31.37,
+      "walk_m": 365.95,
+      "curb_m": 348.86
+    },
+    "grid_-9_-1": {
+      "dashes": 0,
+      "track_m": 13812.85,
+      "path_m": 3030.61
+    },
+    "grid_-9_0": {
+      "dashes": 732,
+      "track_m": 2645.19,
+      "path_m": 6081.71
+    },
+    "grid_-9_1": {
+      "dashes": 184,
+      "track_m": 4073.76,
+      "path_m": 4509.47
+    },
+    "grid_-8_-6": {
+      "parking_sign": 6,
+      "dashes": 1075,
+      "track_m": 14154.47,
+      "path_m": 5085.44,
+      "walk_m": 2489.75,
+      "curb_m": 2217.39
+    },
+    "grid_-8_-5": {
+      "dashes": 30,
+      "track_m": 11732.12,
+      "path_m": 2940.1
+    },
+    "grid_-8_-4": {
+      "dashes": 0,
+      "track_m": 20062.71,
+      "path_m": 2927.3,
+      "cycleway_m": 535.38
+    },
+    "grid_-8_-3": {
+      "dashes": 0,
+      "track_m": 24831.4,
+      "path_m": 1928.5
+    },
+    "grid_-8_-2": {
+      "dashes": 838,
+      "track_m": 19805.69,
+      "path_m": 1115.83
+    },
+    "grid_-8_-1": {
+      "dashes": 0,
+      "track_m": 18163.37,
+      "path_m": 6877.38
+    },
+    "grid_-8_0": {
+      "parking_sign": 25,
+      "dashes": 853,
+      "track_m": 2219.28,
+      "path_m": 4764.74,
+      "walk_m": 103.57,
+      "curb_m": 89.23,
+      "cycleway_m": 107.28
+    },
+    "grid_-8_1": {
+      "dashes": 285,
+      "path_m": 1768.11,
+      "track_m": 18692.89,
+      "walk_m": 516.18,
+      "curb_m": 394.19
+    },
+    "grid_-7_-7": {
+      "dashes": 280,
+      "track_m": 24504.43,
+      "path_m": 7050.7
+    },
+    "grid_-7_-6": {
+      "parking_sign": 3,
+      "dashes": 1064,
+      "track_m": 18136.4,
+      "path_m": 10000.41
+    },
+    "grid_-7_-5": {
+      "dashes": 491,
+      "track_m": 28657.83,
+      "path_m": 12991.1
+    },
+    "grid_-7_-4": {
+      "dashes": 0,
+      "track_m": 16390.81,
+      "path_m": 766.58
+    },
+    "grid_-7_-3": {
+      "dashes": 65,
+      "track_m": 10519.03,
+      "path_m": 7958.68
+    },
+    "grid_-7_-2": {
+      "parking_sign": 1,
+      "dashes": 898,
+      "track_m": 19379.66,
+      "path_m": 20431.42
+    },
+    "grid_-7_-1": {
+      "parking_sign": 13,
+      "dashes": 319,
+      "path_m": 16725.69,
+      "track_m": 17390.81,
+      "walk_m": 756.68,
+      "curb_m": 92.09
+    },
+    "grid_-7_0": {
+      "parking_sign": 8,
+      "dashes": 1235,
+      "track_m": 7482.15,
+      "path_m": 10249.24,
+      "walk_m": 1597.0,
+      "curb_m": 1143.31,
+      "cycleway_m": 412.97
+    },
+    "grid_-6_-7": {
+      "dashes": 0,
+      "track_m": 22694.86,
+      "path_m": 2530.06
+    },
+    "grid_-6_-6": {
+      "parking_sign": 2,
+      "dashes": 177,
+      "track_m": 26187.18,
+      "path_m": 13587.61,
+      "cycleway_m": 992.68,
+      "walk_m": 623.26
+    },
+    "grid_-6_-5": {
+      "parking_sign": 4,
+      "dashes": 622,
+      "track_m": 21885.17,
+      "path_m": 16136.7,
+      "walk_m": 840.15,
+      "curb_m": 642.12
+    },
+    "grid_-6_-4": {
+      "dashes": 483,
+      "track_m": 19795.21,
+      "path_m": 7886.74,
+      "walk_m": 10.83,
+      "curb_m": 10.83
+    },
+    "grid_-6_-3": {
+      "parking_sign": 9,
+      "dashes": 504,
+      "track_m": 16533.75,
+      "path_m": 2889.71,
+      "walk_m": 458.77,
+      "curb_m": 440.22
+    },
+    "grid_-6_-2": {
+      "parking_sign": 16,
+      "dashes": 1610,
+      "track_m": 8867.69,
+      "path_m": 21968.58,
+      "walk_m": 3399.38,
+      "curb_m": 2470.94,
+      "cycleway_m": 1155.15
+    },
+    "grid_-6_-1": {
+      "parking_sign": 66,
+      "dashes": 5575,
+      "walk_m": 7087.88,
+      "path_m": 8458.64,
+      "track_m": 494.51,
+      "curb_m": 4519.22,
+      "cycleway_m": 3660.51
+    },
+    "grid_-6_0": {
+      "parking_sign": 37,
+      "dashes": 2311,
+      "walk_m": 3421.75,
+      "curb_m": 2688.39,
+      "track_m": 7842.12,
+      "path_m": 9432.31,
+      "cycleway_m": 220.54
+    },
+    "grid_-6_1": {
+      "parking_sign": 9,
+      "dashes": 918,
+      "path_m": 2903.57,
+      "track_m": 261.59,
+      "walk_m": 217.18,
+      "curb_m": 34.24
+    },
+    "grid_-5_-8": {
+      "dashes": 0,
+      "track_m": 23377.8,
+      "path_m": 4321.0
+    },
+    "grid_-5_-7": {
+      "dashes": 0,
+      "track_m": 19485.52,
+      "path_m": 2242.34
+    },
+    "grid_-5_-6": {
+      "dashes": 0,
+      "track_m": 20976.45,
+      "path_m": 4492.45
+    },
+    "grid_-5_-5": {
+      "dashes": 19,
+      "track_m": 24166.24,
+      "path_m": 12525.16,
+      "walk_m": 41.93,
+      "curb_m": 41.93
+    },
+    "grid_-5_-4": {
+      "parking_sign": 1,
+      "dashes": 1702,
+      "track_m": 23034.84,
+      "path_m": 7660.47,
+      "walk_m": 1337.47,
+      "curb_m": 1313.79
+    },
+    "grid_-5_-3": {
+      "parking_sign": 14,
+      "dashes": 2413,
+      "path_m": 6809.37,
+      "track_m": 8124.15,
+      "walk_m": 7017.02,
+      "curb_m": 5939.77,
+      "cycleway_m": 644.92
+    },
+    "grid_-5_-2": {
+      "parking_sign": 4,
+      "dashes": 1031,
+      "path_m": 1498.39,
+      "track_m": 1227.44,
+      "walk_m": 1544.17,
+      "curb_m": 1458.44,
+      "cycleway_m": 853.42
+    },
+    "grid_-5_-1": {
+      "parking_sign": 62,
+      "dashes": 2981,
+      "path_m": 3263.43,
+      "walk_m": 15213.52,
+      "curb_m": 12256.1,
+      "track_m": 956.54,
+      "cycleway_m": 1461.04
+    },
+    "grid_-5_0": {
+      "parking_sign": 32,
+      "dashes": 2545,
+      "path_m": 8734.16,
+      "walk_m": 13043.16,
+      "curb_m": 11938.08,
+      "track_m": 794.9
+    },
+    "grid_-5_1": {
+      "parking_sign": 33,
+      "dashes": 4807,
+      "walk_m": 16122.05,
+      "curb_m": 12378.66,
+      "path_m": 8487.35,
+      "track_m": 241.94
+    },
+    "grid_-5_2": {
+      "parking_sign": 65,
+      "dashes": 2137,
+      "path_m": 3210.08,
+      "walk_m": 11689.98,
+      "curb_m": 10027.21,
+      "track_m": 459.16,
+      "cycleway_m": 700.89
+    },
+    "grid_-4_-7": {
+      "dashes": 0,
+      "track_m": 23182.79,
+      "path_m": 2890.03
+    },
+    "grid_-4_-6": {
+      "dashes": 0,
+      "track_m": 23669.25,
+      "path_m": 6702.68
+    },
+    "grid_-4_-5": {
+      "dashes": 0,
+      "track_m": 25431.85,
+      "path_m": 3895.93
+    },
+    "grid_-4_-4": {
+      "parking_sign": 4,
+      "dashes": 1763,
+      "track_m": 21484.13,
+      "path_m": 22549.53,
+      "walk_m": 1827.77,
+      "curb_m": 796.17,
+      "cycleway_m": 330.08
+    },
+    "grid_-4_-3": {
+      "parking_sign": 32,
+      "dashes": 2774,
+      "track_m": 12977.54,
+      "walk_m": 2166.63,
+      "curb_m": 1456.78,
+      "path_m": 3883.28,
+      "cycleway_m": 2580.35
+    },
+    "grid_-4_-2": {
+      "parking_sign": 51,
+      "dashes": 2965,
+      "path_m": 5614.07,
+      "walk_m": 13225.8,
+      "curb_m": 10819.91,
+      "track_m": 202.65,
+      "cycleway_m": 1400.68
+    },
+    "grid_-4_-1": {
+      "parking_sign": 41,
+      "dashes": 3535,
+      "path_m": 4436.18,
+      "walk_m": 22821.42,
+      "curb_m": 20822.29,
+      "track_m": 109.34,
+      "cycleway_m": 3929.32
+    },
+    "grid_-4_0": {
+      "parking_sign": 23,
+      "dashes": 2267,
+      "walk_m": 12961.27,
+      "curb_m": 11842.65,
+      "path_m": 8364.72,
+      "cycleway_m": 917.55,
+      "track_m": 222.27
+    },
+    "grid_-4_1": {
+      "parking_sign": 38,
+      "dashes": 1759,
+      "walk_m": 11246.17,
+      "curb_m": 10006.76,
+      "path_m": 5278.71,
+      "track_m": 44.38,
+      "cycleway_m": 1105.92
+    },
+    "grid_-4_2": {
+      "parking_sign": 56,
+      "dashes": 3470,
+      "walk_m": 9621.65,
+      "curb_m": 8835.13,
+      "path_m": 6256.84,
+      "track_m": 2031.8,
+      "cycleway_m": 395.69
+    },
+    "grid_-4_3": {
+      "parking_sign": 8,
+      "dashes": 393,
+      "path_m": 919.8,
+      "track_m": 4472.21,
+      "walk_m": 1892.2,
+      "curb_m": 304.57,
+      "cycleway_m": 207.27
+    },
+    "grid_-3_-7": {
+      "dashes": 225,
+      "track_m": 27826.11,
+      "path_m": 5032.07,
+      "walk_m": 28.07,
+      "curb_m": 11.1
+    },
+    "grid_-3_-6": {
+      "dashes": 0,
+      "path_m": 1084.07,
+      "track_m": 20315.46
+    },
+    "grid_-3_-5": {
+      "parking_sign": 2,
+      "dashes": 0,
+      "track_m": 18794.98,
+      "path_m": 4348.85
+    },
+    "grid_-3_-4": {
+      "parking_sign": 10,
+      "dashes": 3201,
+      "track_m": 7458.79,
+      "walk_m": 5705.01,
+      "path_m": 20239.37,
+      "curb_m": 4562.15,
+      "cycleway_m": 218.49
+    },
+    "grid_-3_-3": {
+      "parking_sign": 80,
+      "dashes": 3130,
+      "walk_m": 10380.0,
+      "curb_m": 7428.61,
+      "path_m": 4274.94,
+      "track_m": 417.73,
+      "cycleway_m": 2692.84
+    },
+    "grid_-3_-2": {
+      "parking_sign": 27,
+      "dashes": 2555,
+      "path_m": 22823.59,
+      "track_m": 600.31,
+      "walk_m": 13432.5,
+      "curb_m": 12673.85,
+      "cycleway_m": 48.0
+    },
+    "grid_-3_-1": {
+      "parking_sign": 56,
+      "dashes": 5076,
+      "walk_m": 20116.17,
+      "curb_m": 16728.76,
+      "path_m": 11395.34,
+      "cycleway_m": 3461.66,
+      "track_m": 1065.52
+    },
+    "grid_-3_0": {
+      "parking_sign": 79,
+      "dashes": 4198,
+      "walk_m": 29490.63,
+      "curb_m": 26049.37,
+      "path_m": 6374.86,
+      "track_m": 172.29,
+      "cycleway_m": 2797.28
+    },
+    "grid_-3_1": {
+      "parking_sign": 27,
+      "dashes": 2219,
+      "path_m": 4198.7,
+      "walk_m": 22144.71,
+      "curb_m": 20409.65,
+      "track_m": 532.41,
+      "cycleway_m": 765.47
+    },
+    "grid_-3_2": {
+      "parking_sign": 27,
+      "dashes": 1841,
+      "path_m": 4179.61,
+      "walk_m": 5506.12,
+      "curb_m": 4817.05,
+      "track_m": 1283.13,
+      "cycleway_m": 802.39
+    },
+    "grid_-3_3": {
+      "parking_sign": 15,
+      "dashes": 1910,
+      "walk_m": 5991.16,
+      "curb_m": 4896.63,
+      "path_m": 1360.88,
+      "track_m": 698.98,
+      "cycleway_m": 357.39
+    },
+    "grid_-3_4": {
+      "parking_sign": 43,
+      "dashes": 1371,
+      "walk_m": 3765.41,
+      "curb_m": 3096.24,
+      "path_m": 1842.29,
+      "track_m": 4666.75,
+      "cycleway_m": 1952.84
+    },
+    "grid_-3_5": {
+      "parking_sign": 14,
+      "dashes": 1394,
+      "track_m": 6414.18,
+      "path_m": 4075.9,
+      "walk_m": 1987.31,
+      "curb_m": 1707.47
+    },
+    "grid_-2_-7": {
+      "parking_sign": 9,
+      "dashes": 959,
+      "track_m": 14480.63,
+      "path_m": 22838.8,
+      "walk_m": 591.25,
+      "curb_m": 136.06
+    },
+    "grid_-2_-6": {
+      "dashes": 1203,
+      "track_m": 19652.19,
+      "walk_m": 987.01,
+      "curb_m": 960.15,
+      "path_m": 12338.38
+    },
+    "grid_-2_-5": {
+      "parking_sign": 1,
+      "dashes": 265,
+      "path_m": 8497.75,
+      "track_m": 11477.88
+    },
+    "grid_-2_-4": {
+      "parking_sign": 43,
+      "dashes": 4698,
+      "path_m": 7821.42,
+      "walk_m": 20387.07,
+      "curb_m": 16196.56,
+      "track_m": 3133.94,
+      "cycleway_m": 4387.84
+    },
+    "grid_-2_-3": {
+      "parking_sign": 43,
+      "dashes": 4671,
+      "walk_m": 16668.79,
+      "curb_m": 15231.85,
+      "path_m": 4406.8,
+      "track_m": 4.69,
+      "cycleway_m": 4.67
+    },
+    "grid_-2_-2": {
+      "parking_sign": 22,
+      "dashes": 3442,
+      "walk_m": 14487.32,
+      "curb_m": 12800.15,
+      "track_m": 283.09,
+      "path_m": 16543.81,
+      "cycleway_m": 939.47
+    },
+    "grid_-2_-1": {
+      "parking_sign": 59,
+      "dashes": 3360,
+      "walk_m": 22049.06,
+      "curb_m": 19889.52,
+      "path_m": 3782.29,
+      "track_m": 148.39
+    },
+    "grid_-2_0": {
+      "parking_sign": 61,
+      "dashes": 4816,
+      "walk_m": 25189.01,
+      "curb_m": 19938.22,
+      "path_m": 10740.34,
+      "cycleway_m": 4373.02
+    },
+    "grid_-2_1": {
+      "parking_sign": 113,
+      "dashes": 5444,
+      "walk_m": 26749.83,
+      "curb_m": 23503.96,
+      "path_m": 3859.15,
+      "track_m": 139.59,
+      "cycleway_m": 1887.94
+    },
+    "grid_-2_2": {
+      "parking_sign": 46,
+      "dashes": 1077,
+      "walk_m": 4509.28,
+      "curb_m": 4008.14,
+      "path_m": 7325.99,
+      "track_m": 7281.97,
+      "cycleway_m": 533.35
+    },
+    "grid_-2_3": {
+      "parking_sign": 140,
+      "dashes": 3388,
+      "path_m": 4184.0,
+      "walk_m": 13001.4,
+      "curb_m": 10649.73,
+      "track_m": 543.95
+    },
+    "grid_-2_4": {
+      "parking_sign": 34,
+      "dashes": 4180,
+      "walk_m": 6523.61,
+      "curb_m": 5842.0,
+      "path_m": 15604.02,
+      "track_m": 319.66,
+      "cycleway_m": 1507.71
+    },
+    "grid_-2_5": {
+      "parking_sign": 20,
+      "dashes": 993,
+      "path_m": 21807.93,
+      "track_m": 5434.13,
+      "walk_m": 7757.87,
+      "curb_m": 6540.48,
+      "cycleway_m": 701.14
+    },
+    "grid_-2_6": {
+      "parking_sign": 3,
+      "dashes": 55,
+      "path_m": 6037.99,
+      "track_m": 3546.35,
+      "walk_m": 1792.02,
+      "curb_m": 1717.41
+    },
+    "grid_-1_-7": {
+      "parking_sign": 38,
+      "dashes": 1840,
+      "path_m": 4892.78,
+      "walk_m": 2842.29,
+      "curb_m": 2023.52,
+      "track_m": 2966.33,
+      "cycleway_m": 53.55
+    },
+    "grid_-1_-6": {
+      "parking_sign": 1,
+      "dashes": 227,
+      "track_m": 5877.62,
+      "path_m": 7479.55
+    },
+    "grid_-1_-5": {
+      "parking_sign": 12,
+      "dashes": 907,
+      "path_m": 21468.28,
+      "track_m": 10893.21,
+      "walk_m": 2817.02,
+      "curb_m": 1156.0,
+      "cycleway_m": 434.21
+    },
+    "grid_-1_-4": {
+      "parking_sign": 137,
+      "dashes": 5361,
+      "walk_m": 18163.93,
+      "curb_m": 14283.14,
+      "path_m": 7418.81,
+      "track_m": 477.36,
+      "cycleway_m": 7279.34
+    },
+    "grid_-1_-3": {
+      "parking_sign": 146,
+      "dashes": 4888,
+      "cycleway_m": 1766.64,
+      "walk_m": 13194.63,
+      "curb_m": 10935.23,
+      "path_m": 11528.83,
+      "track_m": 1657.52
+    },
+    "grid_-1_-2": {
+      "parking_sign": 77,
+      "dashes": 4807,
+      "cycleway_m": 3884.62,
+      "walk_m": 10226.54,
+      "path_m": 7627.68,
+      "track_m": 1233.48,
+      "curb_m": 9140.8
+    },
+    "grid_-1_-1": {
+      "parking_sign": 82,
+      "dashes": 3635,
+      "path_m": 2977.07,
+      "walk_m": 24938.56,
+      "curb_m": 22085.23,
+      "track_m": 291.56
+    },
+    "grid_-1_0": {
+      "parking_sign": 84,
+      "dashes": 7263,
+      "walk_m": 39700.44,
+      "curb_m": 33255.75,
+      "path_m": 4548.67,
+      "cycleway_m": 1778.0,
+      "track_m": 446.21
+    },
+    "grid_-1_1": {
+      "parking_sign": 54,
+      "dashes": 2961,
+      "walk_m": 13435.51,
+      "curb_m": 12592.32,
+      "path_m": 9934.48,
+      "track_m": 220.86,
+      "cycleway_m": 550.59
+    },
+    "grid_-1_2": {
+      "parking_sign": 27,
+      "dashes": 3941,
+      "path_m": 3694.28,
+      "walk_m": 10052.73,
+      "curb_m": 9191.73,
+      "track_m": 949.34
+    },
+    "grid_-1_3": {
+      "parking_sign": 36,
+      "dashes": 4597,
+      "track_m": 612.78,
+      "path_m": 17913.27,
+      "walk_m": 23499.16,
+      "curb_m": 21555.33,
+      "cycleway_m": 559.21
+    },
+    "grid_-1_4": {
+      "parking_sign": 1,
+      "dashes": 87,
+      "track_m": 12043.73,
+      "path_m": 42014.45,
+      "cycleway_m": 2332.71
+    },
+    "grid_-1_5": {
+      "parking_sign": 11,
+      "dashes": 1930,
+      "path_m": 20871.8,
+      "track_m": 11102.24,
+      "walk_m": 2081.08,
+      "curb_m": 1417.19,
+      "cycleway_m": 768.66
+    },
+    "grid_-1_6": {
+      "parking_sign": 3,
+      "dashes": 127,
+      "path_m": 12627.05,
+      "track_m": 11883.12,
+      "walk_m": 247.79
+    },
+    "grid_-1_7": {
+      "parking_sign": 1,
+      "dashes": 154,
+      "track_m": 13298.96,
+      "path_m": 3703.17
+    },
+    "grid_0_-5": {
+      "parking_sign": 2,
+      "dashes": 0,
+      "track_m": 28189.77,
+      "path_m": 7342.88
+    },
+    "grid_0_-4": {
+      "parking_sign": 53,
+      "dashes": 1078,
+      "track_m": 18320.92,
+      "walk_m": 8950.21,
+      "curb_m": 7135.92,
+      "path_m": 5155.35,
+      "cycleway_m": 612.17
+    },
+    "grid_0_-3": {
+      "parking_sign": 57,
+      "dashes": 1100,
+      "track_m": 4935.41,
+      "cycleway_m": 1980.13,
+      "walk_m": 2435.96,
+      "curb_m": 793.97,
+      "path_m": 6310.37
+    },
+    "grid_0_-2": {
+      "parking_sign": 29,
+      "dashes": 4104,
+      "walk_m": 12638.82,
+      "curb_m": 10071.43,
+      "path_m": 6778.49,
+      "cycleway_m": 3149.75,
+      "track_m": 1359.01
+    },
+    "grid_0_-1": {
+      "parking_sign": 32,
+      "dashes": 4008,
+      "path_m": 9794.0,
+      "walk_m": 23741.3,
+      "curb_m": 19891.07,
+      "track_m": 2959.17,
+      "cycleway_m": 742.31
+    },
+    "grid_0_0": {
+      "parking_sign": 13,
+      "dashes": 960,
+      "walk_m": 4989.43,
+      "curb_m": 4447.75,
+      "path_m": 170.06,
+      "cycleway_m": 78.86
+    },
+    "grid_0_1": {
+      "parking_sign": 59,
+      "dashes": 5991,
+      "walk_m": 26722.67,
+      "curb_m": 24343.65,
+      "path_m": 2665.17,
+      "track_m": 265.15
+    },
+    "grid_0_2": {
+      "parking_sign": 66,
+      "dashes": 7351,
+      "path_m": 4596.61,
+      "walk_m": 24994.32,
+      "curb_m": 20405.62,
+      "track_m": 810.58,
+      "cycleway_m": 219.07
+    },
+    "grid_0_3": {
+      "parking_sign": 6,
+      "dashes": 2013,
+      "path_m": 32254.7,
+      "track_m": 2491.22,
+      "walk_m": 7085.46,
+      "curb_m": 6702.75
+    },
+    "grid_0_4": {
+      "parking_sign": 3,
+      "dashes": 1644,
+      "path_m": 31121.77,
+      "track_m": 7636.05,
+      "cycleway_m": 3234.72,
+      "walk_m": 642.73,
+      "curb_m": 594.61
+    },
+    "grid_0_5": {
+      "parking_sign": 5,
+      "dashes": 341,
+      "path_m": 13922.36,
+      "track_m": 9642.88,
+      "cycleway_m": 838.84,
+      "walk_m": 546.87,
+      "curb_m": 521.97
+    },
+    "grid_0_6": {
+      "dashes": 725,
+      "track_m": 19993.67,
+      "path_m": 12126.51
+    },
+    "grid_0_7": {
+      "parking_sign": 3,
+      "dashes": 738,
+      "path_m": 5686.4,
+      "track_m": 10582.49
+    },
+    "grid_0_8": {
+      "parking_sign": 4,
+      "dashes": 833,
+      "path_m": 8528.68,
+      "track_m": 4723.26,
+      "walk_m": 846.23,
+      "curb_m": 846.23
+    },
+    "grid_1_-5": {
+      "parking_sign": 1,
+      "dashes": 0,
+      "track_m": 29819.26,
+      "path_m": 4385.07
+    },
+    "grid_1_-4": {
+      "dashes": 0,
+      "track_m": 23858.48,
+      "path_m": 16924.38
+    },
+    "grid_1_-3": {
+      "parking_sign": 2,
+      "dashes": 1034,
+      "track_m": 17558.89,
+      "walk_m": 2936.98,
+      "curb_m": 1915.45,
+      "path_m": 12852.93,
+      "cycleway_m": 2656.55
+    },
+    "grid_1_-2": {
+      "parking_sign": 2,
+      "dashes": 278,
+      "track_m": 6065.31,
+      "path_m": 9384.68,
+      "walk_m": 15.78
+    },
+    "grid_1_-1": {
+      "dashes": 0,
+      "track_m": 16373.5,
+      "path_m": 24703.68,
+      "walk_m": 39.18
+    },
+    "grid_1_0": {
+      "parking_sign": 22,
+      "dashes": 2527,
+      "walk_m": 5425.46,
+      "curb_m": 4427.91,
+      "path_m": 7966.44,
+      "track_m": 2254.6
+    },
+    "grid_1_1": {
+      "parking_sign": 33,
+      "dashes": 6055,
+      "walk_m": 19514.5,
+      "curb_m": 16455.36,
+      "path_m": 5010.37,
+      "cycleway_m": 239.72,
+      "track_m": 500.46
+    },
+    "grid_1_2": {
+      "parking_sign": 15,
+      "dashes": 5079,
+      "walk_m": 15763.59,
+      "curb_m": 14130.96,
+      "track_m": 3202.69,
+      "path_m": 14210.72
+    },
+    "grid_1_3": {
+      "parking_sign": 6,
+      "dashes": 1917,
+      "track_m": 9855.7,
+      "path_m": 13793.34,
+      "cycleway_m": 59.5,
+      "walk_m": 893.97,
+      "curb_m": 863.32
+    },
+    "grid_1_4": {
+      "parking_sign": 12,
+      "dashes": 2277,
+      "path_m": 12028.15,
+      "track_m": 8541.24,
+      "cycleway_m": 145.7,
+      "walk_m": 3238.79,
+      "curb_m": 3077.49
+    },
+    "grid_1_5": {
+      "parking_sign": 11,
+      "dashes": 2422,
+      "track_m": 8462.38,
+      "path_m": 8008.26,
+      "cycleway_m": 15.57,
+      "walk_m": 2312.86,
+      "curb_m": 2099.19
+    },
+    "grid_1_6": {
+      "parking_sign": 7,
+      "dashes": 1490,
+      "track_m": 4446.36,
+      "path_m": 7633.22,
+      "walk_m": 3331.49,
+      "curb_m": 2813.79
+    },
+    "grid_1_7": {
+      "parking_sign": 1,
+      "dashes": 441,
+      "track_m": 14372.02,
+      "path_m": 6510.05,
+      "walk_m": 347.45,
+      "curb_m": 333.57
+    },
+    "grid_1_8": {
+      "dashes": 0,
+      "track_m": 6881.71,
+      "path_m": 4443.43
+    },
+    "grid_1_9": {
+      "dashes": 3,
+      "track_m": 13775.28,
+      "path_m": 2744.49
+    },
+    "grid_1_10": {
+      "parking_sign": 4,
+      "dashes": 635,
+      "track_m": 2600.61,
+      "path_m": 2132.73
+    },
+    "grid_2_-5": {
+      "parking_sign": 3,
+      "dashes": 286,
+      "track_m": 26024.21,
+      "walk_m": 1655.2,
+      "curb_m": 1209.85,
+      "path_m": 7640.69,
+      "cycleway_m": 426.09
+    },
+    "grid_2_-4": {
+      "parking_sign": 9,
+      "dashes": 1178,
+      "path_m": 6414.94,
+      "track_m": 6101.45,
+      "walk_m": 5874.65,
+      "curb_m": 4244.02,
+      "cycleway_m": 190.03
+    },
+    "grid_2_-3": {
+      "parking_sign": 49,
+      "dashes": 4254,
+      "walk_m": 17370.78,
+      "curb_m": 15105.05,
+      "path_m": 23091.62,
+      "track_m": 8034.08,
+      "cycleway_m": 6096.52
+    },
+    "grid_2_-2": {
+      "parking_sign": 64,
+      "dashes": 2109,
+      "walk_m": 10472.33,
+      "curb_m": 9238.12,
+      "path_m": 11315.77,
+      "track_m": 1215.9
+    },
+    "grid_2_-1": {
+      "parking_sign": 29,
+      "dashes": 1907,
+      "track_m": 6690.06,
+      "path_m": 9322.79,
+      "walk_m": 6218.34,
+      "curb_m": 4357.97
+    },
+    "grid_2_0": {
+      "parking_sign": 35,
+      "dashes": 2209,
+      "track_m": 10095.58,
+      "walk_m": 8380.27,
+      "curb_m": 6761.23,
+      "path_m": 10628.62,
+      "cycleway_m": 112.46
+    },
+    "grid_2_1": {
+      "parking_sign": 17,
+      "dashes": 2192,
+      "walk_m": 2723.11,
+      "curb_m": 2561.14,
+      "track_m": 3290.38,
+      "path_m": 1716.2,
+      "cycleway_m": 606.99
+    },
+    "grid_2_2": {
+      "parking_sign": 6,
+      "dashes": 793,
+      "track_m": 1303.84,
+      "path_m": 1996.06,
+      "cycleway_m": 262.7
+    },
+    "grid_2_3": {
+      "parking_sign": 2,
+      "dashes": 293,
+      "track_m": 1460.96,
+      "path_m": 1932.14,
+      "walk_m": 96.2,
+      "curb_m": 70.2
+    },
+    "grid_2_4": {
+      "dashes": 0,
+      "track_m": 2693.77,
+      "path_m": 1860.96
+    },
+    "grid_2_5": {
+      "dashes": 327,
+      "path_m": 3063.72,
+      "track_m": 8181.09
+    },
+    "grid_2_6": {
+      "parking_sign": 3,
+      "dashes": 168,
+      "track_m": 29333.21,
+      "path_m": 2899.84
+    },
+    "grid_2_7": {
+      "dashes": 408,
+      "track_m": 12181.91,
+      "path_m": 3681.51
+    },
+    "grid_2_8": {
+      "dashes": 948,
+      "track_m": 13325.09,
+      "path_m": 11190.9
+    },
+    "grid_2_9": {
+      "dashes": 0,
+      "track_m": 24460.67,
+      "path_m": 2687.03
+    },
+    "grid_2_10": {
+      "dashes": 0,
+      "track_m": 17087.57,
+      "path_m": 3560.46
+    },
+    "grid_2_11": {
+      "parking_sign": 1,
+      "dashes": 554,
+      "track_m": 9325.7,
+      "path_m": 509.02
+    },
+    "grid_2_12": {
+      "dashes": 531,
+      "track_m": 2262.5,
+      "path_m": 520.85
+    },
+    "grid_3_-5": {
+      "parking_sign": 13,
+      "dashes": 863,
+      "path_m": 4973.81,
+      "track_m": 18637.74,
+      "walk_m": 3791.82,
+      "curb_m": 2350.04,
+      "cycleway_m": 1681.37
+    },
+    "grid_3_-4": {
+      "parking_sign": 49,
+      "dashes": 3607,
+      "walk_m": 26550.21,
+      "curb_m": 20432.15,
+      "cycleway_m": 6954.96,
+      "path_m": 6627.29,
+      "track_m": 113.73
+    },
+    "grid_3_-3": {
+      "parking_sign": 38,
+      "dashes": 3464,
+      "walk_m": 11935.59,
+      "curb_m": 9420.71,
+      "track_m": 5570.2,
+      "path_m": 11550.63,
+      "cycleway_m": 2609.79
+    },
+    "grid_3_-2": {
+      "parking_sign": 92,
+      "dashes": 2687,
+      "track_m": 6893.73,
+      "walk_m": 17898.23,
+      "curb_m": 15720.78,
+      "path_m": 35422.18,
+      "cycleway_m": 564.88
+    },
+    "grid_3_-1": {
+      "parking_sign": 59,
+      "dashes": 5278,
+      "track_m": 586.33,
+      "walk_m": 18475.63,
+      "curb_m": 16262.77,
+      "path_m": 7028.81,
+      "cycleway_m": 166.39
+    },
+    "grid_3_0": {
+      "parking_sign": 89,
+      "dashes": 5390,
+      "path_m": 5756.58,
+      "walk_m": 25295.75,
+      "curb_m": 20893.85,
+      "cycleway_m": 1122.17
+    },
+    "grid_3_1": {
+      "parking_sign": 97,
+      "dashes": 4269,
+      "walk_m": 16296.36,
+      "curb_m": 9452.34,
+      "cycleway_m": 1397.6,
+      "path_m": 6734.16,
+      "track_m": 663.72
+    },
+    "grid_3_2": {
+      "parking_sign": 89,
+      "dashes": 3468,
+      "track_m": 1805.77,
+      "path_m": 4691.01,
+      "cycleway_m": 2407.64,
+      "walk_m": 2423.97,
+      "curb_m": 2193.1
+    },
+    "grid_3_3": {
+      "parking_sign": 119,
+      "dashes": 2504,
+      "track_m": 4051.5,
+      "walk_m": 11065.84,
+      "curb_m": 6957.78,
+      "path_m": 3464.55,
+      "cycleway_m": 336.33
+    },
+    "grid_3_4": {
+      "dashes": 279,
+      "track_m": 336.01,
+      "path_m": 2857.68,
+      "walk_m": 552.59,
+      "curb_m": 543.64
+    },
+    "grid_3_5": {
+      "parking_sign": 2,
+      "dashes": 305,
+      "path_m": 972.06,
+      "track_m": 489.57
+    },
+    "grid_3_6": {
+      "parking_sign": 6,
+      "dashes": 100,
+      "track_m": 5856.48,
+      "path_m": 819.4
+    },
+    "grid_3_7": {
+      "dashes": 0,
+      "track_m": 4753.17,
+      "path_m": 4173.51
+    },
+    "grid_3_8": {
+      "dashes": 84,
+      "track_m": 8903.09,
+      "path_m": 2987.49
+    },
+    "grid_3_9": {
+      "parking_sign": 2,
+      "dashes": 870,
+      "track_m": 10906.21,
+      "path_m": 5000.23
+    },
+    "grid_3_10": {
+      "dashes": 873,
+      "track_m": 13538.13,
+      "path_m": 4774.23
+    },
+    "grid_3_11": {
+      "dashes": 0,
+      "track_m": 16808.69,
+      "path_m": 7278.82
+    },
+    "grid_3_12": {
+      "dashes": 0,
+      "track_m": 5562.64,
+      "path_m": 765.39
+    },
+    "grid_4_-5": {
+      "parking_sign": 1,
+      "dashes": 819,
+      "track_m": 11109.47,
+      "path_m": 1050.23,
+      "walk_m": 168.27,
+      "curb_m": 162.74
+    },
+    "grid_4_-4": {
+      "parking_sign": 7,
+      "dashes": 918,
+      "path_m": 4569.16,
+      "track_m": 9728.57,
+      "walk_m": 248.0,
+      "curb_m": 230.03
+    },
+    "grid_4_-3": {
+      "parking_sign": 3,
+      "dashes": 348,
+      "track_m": 17659.06,
+      "path_m": 8781.6,
+      "walk_m": 748.5,
+      "curb_m": 677.45
+    },
+    "grid_4_-2": {
+      "parking_sign": 28,
+      "dashes": 2034,
+      "track_m": 13558.05,
+      "path_m": 32467.29,
+      "walk_m": 8554.01,
+      "curb_m": 7174.46
+    },
+    "grid_4_-1": {
+      "parking_sign": 56,
+      "dashes": 3558,
+      "track_m": 2306.64,
+      "path_m": 9274.33,
+      "walk_m": 16763.83,
+      "curb_m": 14878.03
+    },
+    "grid_4_0": {
+      "parking_sign": 40,
+      "dashes": 2171,
+      "track_m": 457.35,
+      "path_m": 4942.3,
+      "walk_m": 9369.51,
+      "curb_m": 8615.25
+    },
+    "grid_4_1": {
+      "parking_sign": 74,
+      "dashes": 4190,
+      "walk_m": 13640.98,
+      "curb_m": 11825.67,
+      "cycleway_m": 2441.73,
+      "path_m": 3683.4
+    },
+    "grid_4_2": {
+      "parking_sign": 132,
+      "dashes": 5069,
+      "walk_m": 6035.04,
+      "curb_m": 4170.09,
+      "path_m": 5762.75,
+      "track_m": 286.14,
+      "cycleway_m": 330.02
+    },
+    "grid_4_3": {
+      "parking_sign": 61,
+      "dashes": 1185,
+      "track_m": 7596.52,
+      "walk_m": 8087.9,
+      "curb_m": 6111.04,
+      "path_m": 3801.31
+    },
+    "grid_4_4": {
+      "dashes": 0,
+      "track_m": 28600.5,
+      "path_m": 6127.06
+    },
+    "grid_4_5": {
+      "parking_sign": 1,
+      "dashes": 0,
+      "track_m": 9716.31,
+      "path_m": 898.32
+    },
+    "grid_4_6": {
+      "parking_sign": 1,
+      "dashes": 341,
+      "track_m": 9027.42,
+      "path_m": 121.86
+    },
+    "grid_4_7": {
+      "dashes": 151,
+      "path_m": 2450.84,
+      "track_m": 221.77
+    },
+    "grid_4_8": {
+      "dashes": 0,
+      "track_m": 1191.6,
+      "path_m": 1640.85
+    },
+    "grid_4_9": {
+      "dashes": 0,
+      "track_m": 1559.47,
+      "path_m": 11.98
+    },
+    "grid_4_10": {
+      "parking_sign": 5,
+      "dashes": 345,
+      "path_m": 1338.71
+    },
+    "grid_4_11": {
+      "parking_sign": 5,
+      "dashes": 1079,
+      "track_m": 5447.35,
+      "path_m": 3856.46,
+      "walk_m": 504.08,
+      "curb_m": 487.3
+    },
+    "grid_4_12": {
+      "dashes": 114,
+      "track_m": 2787.7,
+      "path_m": 171.92
+    },
+    "grid_5_-6": {
+      "parking_sign": 7,
+      "dashes": 469,
+      "path_m": 6900.32,
+      "track_m": 6460.49,
+      "cycleway_m": 1919.07
+    },
+    "grid_5_-5": {
+      "parking_sign": 2,
+      "dashes": 0,
+      "track_m": 14808.19,
+      "path_m": 11857.13
+    },
+    "grid_5_-4": {
+      "dashes": 0,
+      "track_m": 15042.34,
+      "path_m": 3732.99
+    },
+    "grid_5_-3": {
+      "dashes": 0,
+      "track_m": 19928.73,
+      "path_m": 11382.34
+    },
+    "grid_5_-2": {
+      "parking_sign": 1,
+      "dashes": 476,
+      "track_m": 19124.09,
+      "path_m": 14040.19,
+      "walk_m": 1602.95,
+      "curb_m": 1554.53
+    },
+    "grid_5_-1": {
+      "dashes": 646,
+      "track_m": 26871.26,
+      "path_m": 15357.72,
+      "walk_m": 409.91,
+      "curb_m": 373.11
+    },
+    "grid_5_0": {
+      "parking_sign": 8,
+      "dashes": 676,
+      "track_m": 2441.86,
+      "path_m": 2012.16,
+      "walk_m": 8156.35,
+      "curb_m": 6770.56
+    },
+    "grid_5_1": {
+      "parking_sign": 24,
+      "dashes": 700,
+      "walk_m": 14554.99,
+      "curb_m": 13706.15,
+      "track_m": 1971.76,
+      "path_m": 11458.06,
+      "cycleway_m": 59.9
+    },
+    "grid_5_2": {
+      "parking_sign": 60,
+      "dashes": 3303,
+      "walk_m": 8387.38,
+      "curb_m": 7580.91,
+      "track_m": 9516.72,
+      "path_m": 18870.22,
+      "cycleway_m": 887.91
+    },
+    "grid_5_3": {
+      "parking_sign": 9,
+      "dashes": 173,
+      "track_m": 3855.38,
+      "path_m": 3940.12
+    },
+    "grid_5_4": {
+      "dashes": 0,
+      "track_m": 12189.77,
+      "path_m": 556.89
+    },
+    "grid_5_5": {
+      "parking_sign": 1,
+      "dashes": 0,
+      "track_m": 19542.24,
+      "path_m": 1732.37
+    },
+    "grid_5_8": {
+      "dashes": 337,
+      "track_m": 5556.63,
+      "path_m": 290.76
+    },
+    "grid_5_9": {
+      "dashes": 58,
+      "path_m": 3325.73,
+      "track_m": 289.44
+    },
+    "grid_6_-8": {
+      "parking_sign": 1,
+      "dashes": 220,
+      "track_m": 9286.76,
+      "path_m": 1132.44
+    },
+    "grid_6_-7": {
+      "dashes": 0,
+      "track_m": 4923.02,
+      "path_m": 770.23
+    },
+    "grid_6_-6": {
+      "parking_sign": 14,
+      "dashes": 249,
+      "track_m": 8330.7,
+      "path_m": 8530.78,
+      "cycleway_m": 866.44
+    },
+    "grid_6_-5": {
+      "dashes": 264,
+      "track_m": 11535.77,
+      "path_m": 7184.38
+    },
+    "grid_6_-4": {
+      "dashes": 264,
+      "track_m": 13082.14,
+      "path_m": 1256.78
+    },
+    "grid_6_-3": {
+      "dashes": 309,
+      "track_m": 16473.55,
+      "path_m": 1863.95
+    },
+    "grid_6_-2": {
+      "parking_sign": 2,
+      "dashes": 1143,
+      "track_m": 12469.06,
+      "path_m": 1278.83,
+      "walk_m": 732.0,
+      "curb_m": 732.0
+    },
+    "grid_6_-1": {
+      "dashes": 0,
+      "track_m": 22964.43,
+      "path_m": 5109.08
+    },
+    "grid_6_0": {
+      "dashes": 0,
+      "track_m": 21361.58,
+      "path_m": 4014.61
+    },
+    "grid_6_1": {
+      "parking_sign": 5,
+      "dashes": 262,
+      "path_m": 4143.38,
+      "track_m": 11968.48,
+      "walk_m": 1600.58,
+      "curb_m": 1564.09
+    },
+    "grid_6_2": {
+      "parking_sign": 6,
+      "dashes": 110,
+      "track_m": 19885.78,
+      "path_m": 15451.9,
+      "cycleway_m": 324.76,
+      "walk_m": 5.94,
+      "curb_m": 5.94
+    },
+    "grid_6_3": {
+      "parking_sign": 49,
+      "dashes": 718,
+      "track_m": 5574.92,
+      "path_m": 7478.8,
+      "walk_m": 3560.52,
+      "curb_m": 3326.18
+    },
+    "grid_6_4": {
+      "parking_sign": 12,
+      "dashes": 34,
+      "walk_m": 960.28,
+      "curb_m": 937.71,
+      "track_m": 5835.66,
+      "path_m": 3651.27
+    },
+    "grid_6_5": {
+      "dashes": 0,
+      "track_m": 15990.16,
+      "path_m": 3265.01
+    },
+    "grid_7_-8": {
+      "dashes": 0,
+      "track_m": 16372.48,
+      "path_m": 3432.93
+    },
+    "grid_7_-7": {
+      "dashes": 0,
+      "track_m": 14475.97
+    },
+    "grid_7_-6": {
+      "dashes": 0,
+      "track_m": 12677.41,
+      "path_m": 872.12
+    },
+    "grid_7_-5": {
+      "dashes": 0,
+      "track_m": 11738.95,
+      "path_m": 1251.64
+    },
+    "grid_7_-4": {
+      "dashes": 0,
+      "track_m": 15031.4,
+      "path_m": 2766.83
+    },
+    "grid_7_-3": {
+      "dashes": 114,
+      "track_m": 14664.81,
+      "path_m": 3848.31,
+      "cycleway_m": 322.56
+    },
+    "grid_7_-2": {
+      "parking_sign": 2,
+      "dashes": 1265,
+      "track_m": 12023.3,
+      "path_m": 6227.79,
+      "cycleway_m": 17.51,
+      "walk_m": 1410.62,
+      "curb_m": 1410.62
+    },
+    "grid_7_-1": {
+      "dashes": 0,
+      "track_m": 23330.34,
+      "path_m": 7199.57
+    },
+    "grid_7_0": {
+      "dashes": 0,
+      "track_m": 17345.12,
+      "path_m": 215.62
+    },
+    "grid_7_1": {
+      "dashes": 0,
+      "track_m": 25388.94,
+      "path_m": 2276.72
+    },
+    "grid_7_2": {
+      "dashes": 310,
+      "track_m": 17355.78,
+      "path_m": 10871.84
+    },
+    "grid_7_3": {
+      "dashes": 320,
+      "track_m": 11441.44,
+      "path_m": 3051.91
+    },
+    "grid_7_4": {
+      "dashes": 0,
+      "track_m": 13602.22,
+      "path_m": 3018.71
+    },
+    "grid_8_-7": {
+      "dashes": 0,
+      "track_m": 15753.84,
+      "path_m": 878.87
+    },
+    "grid_8_-6": {
+      "dashes": 0,
+      "track_m": 12335.65,
+      "path_m": 83.02
+    },
+    "grid_8_-5": {
+      "dashes": 0,
+      "track_m": 11031.98,
+      "path_m": 3984.03
+    },
+    "grid_8_-4": {
+      "parking_sign": 6,
+      "dashes": 179,
+      "track_m": 4027.72,
+      "path_m": 11573.92,
+      "cycleway_m": 1348.04
+    },
+    "grid_8_-3": {
+      "parking_sign": 15,
+      "dashes": 994,
+      "cycleway_m": 5656.13,
+      "track_m": 3135.71,
+      "path_m": 7323.32,
+      "walk_m": 223.61,
+      "curb_m": 160.09
+    },
+    "grid_8_-2": {
+      "parking_sign": 12,
+      "dashes": 480,
+      "path_m": 6300.32,
+      "track_m": 10743.45
+    },
+    "grid_8_-1": {
+      "parking_sign": 5,
+      "dashes": 0,
+      "track_m": 3800.6,
+      "path_m": 3928.05,
+      "walk_m": 197.32,
+      "curb_m": 95.42
+    },
+    "grid_8_0": {
+      "dashes": 0,
+      "track_m": 22752.26,
+      "path_m": 4381.29
+    },
+    "grid_8_1": {
+      "dashes": 0,
+      "track_m": 19158.74,
+      "path_m": 2064.09
+    },
+    "grid_8_2": {
+      "dashes": 228,
+      "track_m": 17116.04,
+      "path_m": 3003.22
+    },
+    "grid_8_3": {
+      "dashes": 302,
+      "track_m": 10922.53,
+      "path_m": 4871.46
+    },
+    "grid_8_4": {
+      "dashes": 0,
+      "track_m": 14361.29,
+      "path_m": 381.19
+    },
+    "grid_9_-7": {
+      "dashes": 0,
+      "track_m": 4578.83,
+      "path_m": 292.69
+    },
+    "grid_9_-6": {
+      "dashes": 0,
+      "track_m": 4076.63,
+      "path_m": 7086.04
+    },
+    "grid_9_-5": {
+      "dashes": 540,
+      "track_m": 13447.06,
+      "path_m": 18326.12,
+      "walk_m": 3.73,
+      "curb_m": 3.73,
+      "cycleway_m": 640.11
+    },
+    "grid_9_-4": {
+      "parking_sign": 76,
+      "dashes": 3761,
+      "cycleway_m": 13668.49,
+      "track_m": 855.53,
+      "path_m": 16339.55,
+      "walk_m": 6467.45,
+      "curb_m": 3198.83
+    },
+    "grid_9_0": {
+      "parking_sign": 4,
+      "dashes": 0,
+      "track_m": 14958.24,
+      "path_m": 79.95
+    },
+    "grid_9_1": {
+      "dashes": 0,
+      "track_m": 17832.2
+    },
+    "grid_9_2": {
+      "parking_sign": 1,
+      "dashes": 33,
+      "track_m": 19319.85,
+      "path_m": 6056.35
+    },
+    "grid_9_3": {
+      "parking_sign": 11,
+      "dashes": 433,
+      "track_m": 7358.92,
+      "path_m": 1647.16,
+      "walk_m": 411.01,
+      "curb_m": 401.62,
+      "cycleway_m": 895.5
+    },
+    "grid_10_-7": {
+      "parking_sign": 5,
+      "dashes": 941,
+      "track_m": 10935.54,
+      "path_m": 617.64,
+      "cycleway_m": 262.68
+    },
+    "grid_10_-6": {
+      "parking_sign": 7,
+      "dashes": 818,
+      "track_m": 12331.83,
+      "cycleway_m": 7604.03,
+      "path_m": 1222.93
+    },
+    "grid_10_-5": {
+      "parking_sign": 1,
+      "dashes": 313,
+      "track_m": 7972.51,
+      "path_m": 408.42,
+      "walk_m": 2026.63,
+      "curb_m": 2023.2
+    },
+    "grid_10_2": {
+      "parking_sign": 1,
+      "dashes": 0,
+      "track_m": 11920.09,
+      "path_m": 4529.84
+    },
+    "grid_10_3": {
+      "parking_sign": 2,
+      "dashes": 218,
+      "track_m": 12665.31,
+      "walk_m": 488.83,
+      "cycleway_m": 946.56,
+      "path_m": 4453.15
+    }
+  }
+}

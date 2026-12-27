@@ -16,7 +16,7 @@ COLORS = {
 DRACO = "KHR_draco_mesh_compression"
 
 
-def write(path, layers, visual, attributes=None, background=None):
+def write(path, layers, visual, attributes=None, background=None, instances=None):
     binary = bytearray()
     g = dict(
         asset={
@@ -130,6 +130,8 @@ def write(path, layers, visual, attributes=None, background=None):
                 )
             )
         g["meshes"].append(dict(primitives=[prim]))
+    if instances:
+        add_instances(g, binary, instances)
     if background:
         append_background(g, binary, *background)
     g["buffers"] = [dict(byteLength=len(binary))]
@@ -172,3 +174,41 @@ def append_background(g, binary, source, payload):
             if material not in g["materials"]:
                 g["materials"].append(material)
             prim["material"] = g["materials"].index(material)
+
+
+def add_instances(g, binary, instances):
+    """Group transforms by spatial cell while sharing each Draco prototype."""
+    extension = "EXT_mesh_gpu_instancing"
+    g["extensionsUsed"].append(extension)
+    g["extensionsRequired"].append(extension)
+    for node in list(g["nodes"]):
+        name = node["name"]
+        if name not in instances:
+            continue
+        for i, transforms in enumerate(instances[name].values()):
+            target = node
+            if i:
+                target = dict(name=f"{name}_{i}", mesh=node["mesh"])
+                g["scenes"][0]["nodes"].append(len(g["nodes"]))
+                g["nodes"].append(target)
+            attrs = {}
+            target["extensions"] = {extension: dict(attributes=attrs)}
+            for key, values in zip(("TRANSLATION", "ROTATION"), zip(*transforms)):
+                data = np.asarray(values, dtype="<f4")
+                attrs[key] = len(g["accessors"])
+                g["accessors"].append(
+                    dict(
+                        type=f"VEC{data.shape[1]}",
+                        componentType=5126,
+                        count=len(data),
+                        bufferView=len(g["bufferViews"]),
+                    )
+                )
+                g["bufferViews"].append(
+                    dict(
+                        buffer=0,
+                        byteOffset=len(binary),
+                        byteLength=data.nbytes,
+                    )
+                )
+                binary.extend(data.tobytes())

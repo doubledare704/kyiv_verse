@@ -5375,6 +5375,4737 @@
         }
       },
       "surfaceTag": "building"
+    },
+    {
+      "id": "streets_center",
+      "name": "Street details center",
+      "visualUrl": "/world/kyiv_streets_center_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -926,
+          "y": -50,
+          "z": -1021
+        },
+        "max": {
+          "x": 926,
+          "y": 250,
+          "z": 1021
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-10_-1",
+      "name": "Street details grid_-10_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-10_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -22050,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -19950,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-10_0",
+      "name": "Street details grid_-10_0",
+      "visualUrl": "/world/kyiv_streets_grid_-10_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -22050,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -19950,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-10_1",
+      "name": "Street details grid_-10_1",
+      "visualUrl": "/world/kyiv_streets_grid_-10_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -22050,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -19950,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_-4",
+      "name": "Street details grid_-9_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-9_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_-3",
+      "name": "Street details grid_-9_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-9_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_-2",
+      "name": "Street details grid_-9_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-9_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_-1",
+      "name": "Street details grid_-9_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-9_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_0",
+      "name": "Street details grid_-9_0",
+      "visualUrl": "/world/kyiv_streets_grid_-9_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-9_1",
+      "name": "Street details grid_-9_1",
+      "visualUrl": "/world/kyiv_streets_grid_-9_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -19950,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -17850,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-6",
+      "name": "Street details grid_-8_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-5",
+      "name": "Street details grid_-8_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-4",
+      "name": "Street details grid_-8_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-3",
+      "name": "Street details grid_-8_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-2",
+      "name": "Street details grid_-8_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_-1",
+      "name": "Street details grid_-8_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-8_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_0",
+      "name": "Street details grid_-8_0",
+      "visualUrl": "/world/kyiv_streets_grid_-8_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-8_1",
+      "name": "Street details grid_-8_1",
+      "visualUrl": "/world/kyiv_streets_grid_-8_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -17850,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -15750,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-7",
+      "name": "Street details grid_-7_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-6",
+      "name": "Street details grid_-7_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-5",
+      "name": "Street details grid_-7_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-4",
+      "name": "Street details grid_-7_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-3",
+      "name": "Street details grid_-7_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-2",
+      "name": "Street details grid_-7_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_-1",
+      "name": "Street details grid_-7_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-7_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-7_0",
+      "name": "Street details grid_-7_0",
+      "visualUrl": "/world/kyiv_streets_grid_-7_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -15750,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -13650,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-7",
+      "name": "Street details grid_-6_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-6",
+      "name": "Street details grid_-6_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-5",
+      "name": "Street details grid_-6_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-4",
+      "name": "Street details grid_-6_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-3",
+      "name": "Street details grid_-6_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-2",
+      "name": "Street details grid_-6_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_-1",
+      "name": "Street details grid_-6_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-6_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_0",
+      "name": "Street details grid_-6_0",
+      "visualUrl": "/world/kyiv_streets_grid_-6_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-6_1",
+      "name": "Street details grid_-6_1",
+      "visualUrl": "/world/kyiv_streets_grid_-6_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -13650,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -11550,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-8",
+      "name": "Street details grid_-5_-8",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -17850
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-7",
+      "name": "Street details grid_-5_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-6",
+      "name": "Street details grid_-5_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-5",
+      "name": "Street details grid_-5_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-4",
+      "name": "Street details grid_-5_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-3",
+      "name": "Street details grid_-5_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-2",
+      "name": "Street details grid_-5_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_-1",
+      "name": "Street details grid_-5_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-5_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_0",
+      "name": "Street details grid_-5_0",
+      "visualUrl": "/world/kyiv_streets_grid_-5_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_1",
+      "name": "Street details grid_-5_1",
+      "visualUrl": "/world/kyiv_streets_grid_-5_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-5_2",
+      "name": "Street details grid_-5_2",
+      "visualUrl": "/world/kyiv_streets_grid_-5_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -11550,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": -9450,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-7",
+      "name": "Street details grid_-4_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-6",
+      "name": "Street details grid_-4_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-5",
+      "name": "Street details grid_-4_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-4",
+      "name": "Street details grid_-4_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-3",
+      "name": "Street details grid_-4_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-2",
+      "name": "Street details grid_-4_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_-1",
+      "name": "Street details grid_-4_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-4_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_0",
+      "name": "Street details grid_-4_0",
+      "visualUrl": "/world/kyiv_streets_grid_-4_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_1",
+      "name": "Street details grid_-4_1",
+      "visualUrl": "/world/kyiv_streets_grid_-4_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_2",
+      "name": "Street details grid_-4_2",
+      "visualUrl": "/world/kyiv_streets_grid_-4_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-4_3",
+      "name": "Street details grid_-4_3",
+      "visualUrl": "/world/kyiv_streets_grid_-4_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -9450,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": -7350,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-7",
+      "name": "Street details grid_-3_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-6",
+      "name": "Street details grid_-3_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-5",
+      "name": "Street details grid_-3_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-4",
+      "name": "Street details grid_-3_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-3",
+      "name": "Street details grid_-3_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-2",
+      "name": "Street details grid_-3_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_-1",
+      "name": "Street details grid_-3_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-3_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_0",
+      "name": "Street details grid_-3_0",
+      "visualUrl": "/world/kyiv_streets_grid_-3_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_1",
+      "name": "Street details grid_-3_1",
+      "visualUrl": "/world/kyiv_streets_grid_-3_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_2",
+      "name": "Street details grid_-3_2",
+      "visualUrl": "/world/kyiv_streets_grid_-3_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_3",
+      "name": "Street details grid_-3_3",
+      "visualUrl": "/world/kyiv_streets_grid_-3_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_4",
+      "name": "Street details grid_-3_4",
+      "visualUrl": "/world/kyiv_streets_grid_-3_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-3_5",
+      "name": "Street details grid_-3_5",
+      "visualUrl": "/world/kyiv_streets_grid_-3_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -7350,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": -5250,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-7",
+      "name": "Street details grid_-2_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-6",
+      "name": "Street details grid_-2_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-5",
+      "name": "Street details grid_-2_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-4",
+      "name": "Street details grid_-2_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-3",
+      "name": "Street details grid_-2_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-2",
+      "name": "Street details grid_-2_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_-1",
+      "name": "Street details grid_-2_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-2_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_0",
+      "name": "Street details grid_-2_0",
+      "visualUrl": "/world/kyiv_streets_grid_-2_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_1",
+      "name": "Street details grid_-2_1",
+      "visualUrl": "/world/kyiv_streets_grid_-2_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_2",
+      "name": "Street details grid_-2_2",
+      "visualUrl": "/world/kyiv_streets_grid_-2_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_3",
+      "name": "Street details grid_-2_3",
+      "visualUrl": "/world/kyiv_streets_grid_-2_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_4",
+      "name": "Street details grid_-2_4",
+      "visualUrl": "/world/kyiv_streets_grid_-2_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_5",
+      "name": "Street details grid_-2_5",
+      "visualUrl": "/world/kyiv_streets_grid_-2_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-2_6",
+      "name": "Street details grid_-2_6",
+      "visualUrl": "/world/kyiv_streets_grid_-2_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -5250,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": -3150,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-7",
+      "name": "Street details grid_-1_-7",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-6",
+      "name": "Street details grid_-1_-6",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-5",
+      "name": "Street details grid_-1_-5",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-4",
+      "name": "Street details grid_-1_-4",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-3",
+      "name": "Street details grid_-1_-3",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-2",
+      "name": "Street details grid_-1_-2",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_-1",
+      "name": "Street details grid_-1_-1",
+      "visualUrl": "/world/kyiv_streets_grid_-1_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_0",
+      "name": "Street details grid_-1_0",
+      "visualUrl": "/world/kyiv_streets_grid_-1_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_1",
+      "name": "Street details grid_-1_1",
+      "visualUrl": "/world/kyiv_streets_grid_-1_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_2",
+      "name": "Street details grid_-1_2",
+      "visualUrl": "/world/kyiv_streets_grid_-1_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_3",
+      "name": "Street details grid_-1_3",
+      "visualUrl": "/world/kyiv_streets_grid_-1_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_4",
+      "name": "Street details grid_-1_4",
+      "visualUrl": "/world/kyiv_streets_grid_-1_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_5",
+      "name": "Street details grid_-1_5",
+      "visualUrl": "/world/kyiv_streets_grid_-1_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_6",
+      "name": "Street details grid_-1_6",
+      "visualUrl": "/world/kyiv_streets_grid_-1_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_-1_7",
+      "name": "Street details grid_-1_7",
+      "visualUrl": "/world/kyiv_streets_grid_-1_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -3150,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": -1050,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_-5",
+      "name": "Street details grid_0_-5",
+      "visualUrl": "/world/kyiv_streets_grid_0_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_-4",
+      "name": "Street details grid_0_-4",
+      "visualUrl": "/world/kyiv_streets_grid_0_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_-3",
+      "name": "Street details grid_0_-3",
+      "visualUrl": "/world/kyiv_streets_grid_0_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_-2",
+      "name": "Street details grid_0_-2",
+      "visualUrl": "/world/kyiv_streets_grid_0_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_-1",
+      "name": "Street details grid_0_-1",
+      "visualUrl": "/world/kyiv_streets_grid_0_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_0",
+      "name": "Street details grid_0_0",
+      "visualUrl": "/world/kyiv_streets_grid_0_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_1",
+      "name": "Street details grid_0_1",
+      "visualUrl": "/world/kyiv_streets_grid_0_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_2",
+      "name": "Street details grid_0_2",
+      "visualUrl": "/world/kyiv_streets_grid_0_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_3",
+      "name": "Street details grid_0_3",
+      "visualUrl": "/world/kyiv_streets_grid_0_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_4",
+      "name": "Street details grid_0_4",
+      "visualUrl": "/world/kyiv_streets_grid_0_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_5",
+      "name": "Street details grid_0_5",
+      "visualUrl": "/world/kyiv_streets_grid_0_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_6",
+      "name": "Street details grid_0_6",
+      "visualUrl": "/world/kyiv_streets_grid_0_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_7",
+      "name": "Street details grid_0_7",
+      "visualUrl": "/world/kyiv_streets_grid_0_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_0_8",
+      "name": "Street details grid_0_8",
+      "visualUrl": "/world/kyiv_streets_grid_0_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": -1050,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 1050,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_-5",
+      "name": "Street details grid_1_-5",
+      "visualUrl": "/world/kyiv_streets_grid_1_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_-4",
+      "name": "Street details grid_1_-4",
+      "visualUrl": "/world/kyiv_streets_grid_1_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_-3",
+      "name": "Street details grid_1_-3",
+      "visualUrl": "/world/kyiv_streets_grid_1_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_-2",
+      "name": "Street details grid_1_-2",
+      "visualUrl": "/world/kyiv_streets_grid_1_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_-1",
+      "name": "Street details grid_1_-1",
+      "visualUrl": "/world/kyiv_streets_grid_1_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_0",
+      "name": "Street details grid_1_0",
+      "visualUrl": "/world/kyiv_streets_grid_1_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_1",
+      "name": "Street details grid_1_1",
+      "visualUrl": "/world/kyiv_streets_grid_1_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_2",
+      "name": "Street details grid_1_2",
+      "visualUrl": "/world/kyiv_streets_grid_1_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_3",
+      "name": "Street details grid_1_3",
+      "visualUrl": "/world/kyiv_streets_grid_1_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_4",
+      "name": "Street details grid_1_4",
+      "visualUrl": "/world/kyiv_streets_grid_1_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_5",
+      "name": "Street details grid_1_5",
+      "visualUrl": "/world/kyiv_streets_grid_1_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_6",
+      "name": "Street details grid_1_6",
+      "visualUrl": "/world/kyiv_streets_grid_1_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_7",
+      "name": "Street details grid_1_7",
+      "visualUrl": "/world/kyiv_streets_grid_1_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_8",
+      "name": "Street details grid_1_8",
+      "visualUrl": "/world/kyiv_streets_grid_1_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_9",
+      "name": "Street details grid_1_9",
+      "visualUrl": "/world/kyiv_streets_grid_1_9_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 17850
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_1_10",
+      "name": "Street details grid_1_10",
+      "visualUrl": "/world/kyiv_streets_grid_1_10_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 1050,
+          "y": -50,
+          "z": 19950
+        },
+        "max": {
+          "x": 3150,
+          "y": 250,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_-5",
+      "name": "Street details grid_2_-5",
+      "visualUrl": "/world/kyiv_streets_grid_2_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_-4",
+      "name": "Street details grid_2_-4",
+      "visualUrl": "/world/kyiv_streets_grid_2_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_-3",
+      "name": "Street details grid_2_-3",
+      "visualUrl": "/world/kyiv_streets_grid_2_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_-2",
+      "name": "Street details grid_2_-2",
+      "visualUrl": "/world/kyiv_streets_grid_2_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_-1",
+      "name": "Street details grid_2_-1",
+      "visualUrl": "/world/kyiv_streets_grid_2_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_0",
+      "name": "Street details grid_2_0",
+      "visualUrl": "/world/kyiv_streets_grid_2_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_1",
+      "name": "Street details grid_2_1",
+      "visualUrl": "/world/kyiv_streets_grid_2_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_2",
+      "name": "Street details grid_2_2",
+      "visualUrl": "/world/kyiv_streets_grid_2_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_3",
+      "name": "Street details grid_2_3",
+      "visualUrl": "/world/kyiv_streets_grid_2_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_4",
+      "name": "Street details grid_2_4",
+      "visualUrl": "/world/kyiv_streets_grid_2_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_5",
+      "name": "Street details grid_2_5",
+      "visualUrl": "/world/kyiv_streets_grid_2_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_6",
+      "name": "Street details grid_2_6",
+      "visualUrl": "/world/kyiv_streets_grid_2_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_7",
+      "name": "Street details grid_2_7",
+      "visualUrl": "/world/kyiv_streets_grid_2_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_8",
+      "name": "Street details grid_2_8",
+      "visualUrl": "/world/kyiv_streets_grid_2_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_9",
+      "name": "Street details grid_2_9",
+      "visualUrl": "/world/kyiv_streets_grid_2_9_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 17850
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_10",
+      "name": "Street details grid_2_10",
+      "visualUrl": "/world/kyiv_streets_grid_2_10_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 19950
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_11",
+      "name": "Street details grid_2_11",
+      "visualUrl": "/world/kyiv_streets_grid_2_11_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 22050
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 24150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_2_12",
+      "name": "Street details grid_2_12",
+      "visualUrl": "/world/kyiv_streets_grid_2_12_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 3150,
+          "y": -50,
+          "z": 24150
+        },
+        "max": {
+          "x": 5250,
+          "y": 250,
+          "z": 26250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_-5",
+      "name": "Street details grid_3_-5",
+      "visualUrl": "/world/kyiv_streets_grid_3_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_-4",
+      "name": "Street details grid_3_-4",
+      "visualUrl": "/world/kyiv_streets_grid_3_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_-3",
+      "name": "Street details grid_3_-3",
+      "visualUrl": "/world/kyiv_streets_grid_3_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_-2",
+      "name": "Street details grid_3_-2",
+      "visualUrl": "/world/kyiv_streets_grid_3_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_-1",
+      "name": "Street details grid_3_-1",
+      "visualUrl": "/world/kyiv_streets_grid_3_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_0",
+      "name": "Street details grid_3_0",
+      "visualUrl": "/world/kyiv_streets_grid_3_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_1",
+      "name": "Street details grid_3_1",
+      "visualUrl": "/world/kyiv_streets_grid_3_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_2",
+      "name": "Street details grid_3_2",
+      "visualUrl": "/world/kyiv_streets_grid_3_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_3",
+      "name": "Street details grid_3_3",
+      "visualUrl": "/world/kyiv_streets_grid_3_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_4",
+      "name": "Street details grid_3_4",
+      "visualUrl": "/world/kyiv_streets_grid_3_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_5",
+      "name": "Street details grid_3_5",
+      "visualUrl": "/world/kyiv_streets_grid_3_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_6",
+      "name": "Street details grid_3_6",
+      "visualUrl": "/world/kyiv_streets_grid_3_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_7",
+      "name": "Street details grid_3_7",
+      "visualUrl": "/world/kyiv_streets_grid_3_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_8",
+      "name": "Street details grid_3_8",
+      "visualUrl": "/world/kyiv_streets_grid_3_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_9",
+      "name": "Street details grid_3_9",
+      "visualUrl": "/world/kyiv_streets_grid_3_9_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 17850
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_10",
+      "name": "Street details grid_3_10",
+      "visualUrl": "/world/kyiv_streets_grid_3_10_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 19950
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_11",
+      "name": "Street details grid_3_11",
+      "visualUrl": "/world/kyiv_streets_grid_3_11_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 22050
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 24150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_3_12",
+      "name": "Street details grid_3_12",
+      "visualUrl": "/world/kyiv_streets_grid_3_12_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 5250,
+          "y": -50,
+          "z": 24150
+        },
+        "max": {
+          "x": 7350,
+          "y": 250,
+          "z": 26250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_-5",
+      "name": "Street details grid_4_-5",
+      "visualUrl": "/world/kyiv_streets_grid_4_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_-4",
+      "name": "Street details grid_4_-4",
+      "visualUrl": "/world/kyiv_streets_grid_4_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_-3",
+      "name": "Street details grid_4_-3",
+      "visualUrl": "/world/kyiv_streets_grid_4_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_-2",
+      "name": "Street details grid_4_-2",
+      "visualUrl": "/world/kyiv_streets_grid_4_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_-1",
+      "name": "Street details grid_4_-1",
+      "visualUrl": "/world/kyiv_streets_grid_4_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_0",
+      "name": "Street details grid_4_0",
+      "visualUrl": "/world/kyiv_streets_grid_4_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_1",
+      "name": "Street details grid_4_1",
+      "visualUrl": "/world/kyiv_streets_grid_4_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_2",
+      "name": "Street details grid_4_2",
+      "visualUrl": "/world/kyiv_streets_grid_4_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_3",
+      "name": "Street details grid_4_3",
+      "visualUrl": "/world/kyiv_streets_grid_4_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_4",
+      "name": "Street details grid_4_4",
+      "visualUrl": "/world/kyiv_streets_grid_4_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_5",
+      "name": "Street details grid_4_5",
+      "visualUrl": "/world/kyiv_streets_grid_4_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_6",
+      "name": "Street details grid_4_6",
+      "visualUrl": "/world/kyiv_streets_grid_4_6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 11550
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_7",
+      "name": "Street details grid_4_7",
+      "visualUrl": "/world/kyiv_streets_grid_4_7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 13650
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_8",
+      "name": "Street details grid_4_8",
+      "visualUrl": "/world/kyiv_streets_grid_4_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_9",
+      "name": "Street details grid_4_9",
+      "visualUrl": "/world/kyiv_streets_grid_4_9_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 17850
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_10",
+      "name": "Street details grid_4_10",
+      "visualUrl": "/world/kyiv_streets_grid_4_10_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 19950
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 22050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_11",
+      "name": "Street details grid_4_11",
+      "visualUrl": "/world/kyiv_streets_grid_4_11_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 22050
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 24150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_4_12",
+      "name": "Street details grid_4_12",
+      "visualUrl": "/world/kyiv_streets_grid_4_12_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 7350,
+          "y": -50,
+          "z": 24150
+        },
+        "max": {
+          "x": 9450,
+          "y": 250,
+          "z": 26250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-6",
+      "name": "Street details grid_5_-6",
+      "visualUrl": "/world/kyiv_streets_grid_5_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-5",
+      "name": "Street details grid_5_-5",
+      "visualUrl": "/world/kyiv_streets_grid_5_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-4",
+      "name": "Street details grid_5_-4",
+      "visualUrl": "/world/kyiv_streets_grid_5_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-3",
+      "name": "Street details grid_5_-3",
+      "visualUrl": "/world/kyiv_streets_grid_5_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-2",
+      "name": "Street details grid_5_-2",
+      "visualUrl": "/world/kyiv_streets_grid_5_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_-1",
+      "name": "Street details grid_5_-1",
+      "visualUrl": "/world/kyiv_streets_grid_5_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_0",
+      "name": "Street details grid_5_0",
+      "visualUrl": "/world/kyiv_streets_grid_5_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_1",
+      "name": "Street details grid_5_1",
+      "visualUrl": "/world/kyiv_streets_grid_5_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_2",
+      "name": "Street details grid_5_2",
+      "visualUrl": "/world/kyiv_streets_grid_5_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_3",
+      "name": "Street details grid_5_3",
+      "visualUrl": "/world/kyiv_streets_grid_5_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_4",
+      "name": "Street details grid_5_4",
+      "visualUrl": "/world/kyiv_streets_grid_5_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_5",
+      "name": "Street details grid_5_5",
+      "visualUrl": "/world/kyiv_streets_grid_5_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_8",
+      "name": "Street details grid_5_8",
+      "visualUrl": "/world/kyiv_streets_grid_5_8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 15750
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 17850
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_5_9",
+      "name": "Street details grid_5_9",
+      "visualUrl": "/world/kyiv_streets_grid_5_9_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 9450,
+          "y": -50,
+          "z": 17850
+        },
+        "max": {
+          "x": 11550,
+          "y": 250,
+          "z": 19950
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-8",
+      "name": "Street details grid_6_-8",
+      "visualUrl": "/world/kyiv_streets_grid_6_-8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -17850
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-7",
+      "name": "Street details grid_6_-7",
+      "visualUrl": "/world/kyiv_streets_grid_6_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-6",
+      "name": "Street details grid_6_-6",
+      "visualUrl": "/world/kyiv_streets_grid_6_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-5",
+      "name": "Street details grid_6_-5",
+      "visualUrl": "/world/kyiv_streets_grid_6_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-4",
+      "name": "Street details grid_6_-4",
+      "visualUrl": "/world/kyiv_streets_grid_6_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-3",
+      "name": "Street details grid_6_-3",
+      "visualUrl": "/world/kyiv_streets_grid_6_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-2",
+      "name": "Street details grid_6_-2",
+      "visualUrl": "/world/kyiv_streets_grid_6_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_-1",
+      "name": "Street details grid_6_-1",
+      "visualUrl": "/world/kyiv_streets_grid_6_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_0",
+      "name": "Street details grid_6_0",
+      "visualUrl": "/world/kyiv_streets_grid_6_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_1",
+      "name": "Street details grid_6_1",
+      "visualUrl": "/world/kyiv_streets_grid_6_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_2",
+      "name": "Street details grid_6_2",
+      "visualUrl": "/world/kyiv_streets_grid_6_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_3",
+      "name": "Street details grid_6_3",
+      "visualUrl": "/world/kyiv_streets_grid_6_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_4",
+      "name": "Street details grid_6_4",
+      "visualUrl": "/world/kyiv_streets_grid_6_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_6_5",
+      "name": "Street details grid_6_5",
+      "visualUrl": "/world/kyiv_streets_grid_6_5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 11550,
+          "y": -50,
+          "z": 9450
+        },
+        "max": {
+          "x": 13650,
+          "y": 250,
+          "z": 11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-8",
+      "name": "Street details grid_7_-8",
+      "visualUrl": "/world/kyiv_streets_grid_7_-8_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -17850
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -15750
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-7",
+      "name": "Street details grid_7_-7",
+      "visualUrl": "/world/kyiv_streets_grid_7_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-6",
+      "name": "Street details grid_7_-6",
+      "visualUrl": "/world/kyiv_streets_grid_7_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-5",
+      "name": "Street details grid_7_-5",
+      "visualUrl": "/world/kyiv_streets_grid_7_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-4",
+      "name": "Street details grid_7_-4",
+      "visualUrl": "/world/kyiv_streets_grid_7_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-3",
+      "name": "Street details grid_7_-3",
+      "visualUrl": "/world/kyiv_streets_grid_7_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-2",
+      "name": "Street details grid_7_-2",
+      "visualUrl": "/world/kyiv_streets_grid_7_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_-1",
+      "name": "Street details grid_7_-1",
+      "visualUrl": "/world/kyiv_streets_grid_7_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_0",
+      "name": "Street details grid_7_0",
+      "visualUrl": "/world/kyiv_streets_grid_7_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_1",
+      "name": "Street details grid_7_1",
+      "visualUrl": "/world/kyiv_streets_grid_7_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_2",
+      "name": "Street details grid_7_2",
+      "visualUrl": "/world/kyiv_streets_grid_7_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_3",
+      "name": "Street details grid_7_3",
+      "visualUrl": "/world/kyiv_streets_grid_7_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_7_4",
+      "name": "Street details grid_7_4",
+      "visualUrl": "/world/kyiv_streets_grid_7_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 13650,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 15750,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-7",
+      "name": "Street details grid_8_-7",
+      "visualUrl": "/world/kyiv_streets_grid_8_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-6",
+      "name": "Street details grid_8_-6",
+      "visualUrl": "/world/kyiv_streets_grid_8_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-5",
+      "name": "Street details grid_8_-5",
+      "visualUrl": "/world/kyiv_streets_grid_8_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-4",
+      "name": "Street details grid_8_-4",
+      "visualUrl": "/world/kyiv_streets_grid_8_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-3",
+      "name": "Street details grid_8_-3",
+      "visualUrl": "/world/kyiv_streets_grid_8_-3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -7350
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-2",
+      "name": "Street details grid_8_-2",
+      "visualUrl": "/world/kyiv_streets_grid_8_-2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -5250
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_-1",
+      "name": "Street details grid_8_-1",
+      "visualUrl": "/world/kyiv_streets_grid_8_-1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -3150
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": -1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_0",
+      "name": "Street details grid_8_0",
+      "visualUrl": "/world/kyiv_streets_grid_8_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_1",
+      "name": "Street details grid_8_1",
+      "visualUrl": "/world/kyiv_streets_grid_8_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_2",
+      "name": "Street details grid_8_2",
+      "visualUrl": "/world/kyiv_streets_grid_8_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_3",
+      "name": "Street details grid_8_3",
+      "visualUrl": "/world/kyiv_streets_grid_8_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_8_4",
+      "name": "Street details grid_8_4",
+      "visualUrl": "/world/kyiv_streets_grid_8_4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 15750,
+          "y": -50,
+          "z": 7350
+        },
+        "max": {
+          "x": 17850,
+          "y": 250,
+          "z": 9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_-7",
+      "name": "Street details grid_9_-7",
+      "visualUrl": "/world/kyiv_streets_grid_9_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_-6",
+      "name": "Street details grid_9_-6",
+      "visualUrl": "/world/kyiv_streets_grid_9_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_-5",
+      "name": "Street details grid_9_-5",
+      "visualUrl": "/world/kyiv_streets_grid_9_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_-4",
+      "name": "Street details grid_9_-4",
+      "visualUrl": "/world/kyiv_streets_grid_9_-4_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": -9450
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": -7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_0",
+      "name": "Street details grid_9_0",
+      "visualUrl": "/world/kyiv_streets_grid_9_0_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": -1050
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": 1050
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_1",
+      "name": "Street details grid_9_1",
+      "visualUrl": "/world/kyiv_streets_grid_9_1_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": 1050
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": 3150
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_2",
+      "name": "Street details grid_9_2",
+      "visualUrl": "/world/kyiv_streets_grid_9_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_9_3",
+      "name": "Street details grid_9_3",
+      "visualUrl": "/world/kyiv_streets_grid_9_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 17850,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 19950,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_10_-7",
+      "name": "Street details grid_10_-7",
+      "visualUrl": "/world/kyiv_streets_grid_10_-7_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": -50,
+          "z": -15750
+        },
+        "max": {
+          "x": 22050,
+          "y": 250,
+          "z": -13650
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_10_-6",
+      "name": "Street details grid_10_-6",
+      "visualUrl": "/world/kyiv_streets_grid_10_-6_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": -50,
+          "z": -13650
+        },
+        "max": {
+          "x": 22050,
+          "y": 250,
+          "z": -11550
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_10_-5",
+      "name": "Street details grid_10_-5",
+      "visualUrl": "/world/kyiv_streets_grid_10_-5_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": -50,
+          "z": -11550
+        },
+        "max": {
+          "x": 22050,
+          "y": 250,
+          "z": -9450
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_10_2",
+      "name": "Street details grid_10_2",
+      "visualUrl": "/world/kyiv_streets_grid_10_2_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": -50,
+          "z": 3150
+        },
+        "max": {
+          "x": 22050,
+          "y": 250,
+          "z": 5250
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
+      "id": "streets_grid_10_3",
+      "name": "Street details grid_10_3",
+      "visualUrl": "/world/kyiv_streets_grid_10_3_visual.glb",
+      "colliderUrl": null,
+      "bounds": {
+        "min": {
+          "x": 19950,
+          "y": -50,
+          "z": 5250
+        },
+        "max": {
+          "x": 22050,
+          "y": 250,
+          "z": 7350
+        }
+      },
+      "surfaceTag": "prop"
     }
   ]
 }

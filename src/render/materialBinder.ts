@@ -583,7 +583,11 @@ export function bindGlbMaterials(
     if (!primarySource) return;
 
     const surfaceType = resolveSurfaceType(primarySource.name || obj.name, fallback);
-    const spec = LANDMARK_SPECS.get(primarySource.name) ??
+    const paving = /^Kyiv_(areas_|paths_footway|roads_pedestrian|paths_steps)/.test(obj.name);
+    const spec = paving || primarySource.name === 'street_paving' ? landmarkSpec(WeaveKind.Stone)
+      : primarySource.name === 'game_terrain' ? landmarkSpec(WeaveKind.Asphalt)
+      : primarySource.name.startsWith('street_') ? landmarkSpec(WeaveKind.Paint)
+      : LANDMARK_SPECS.get(primarySource.name) ??
       (primarySource.name.startsWith(PAINT_PREFIX) ? PAINT_SPEC : getSurfaceSpec(surfaceType));
 
     let tint: THREE.Color | undefined;
@@ -595,6 +599,11 @@ export function bindGlbMaterials(
     if (isStandardLikeMaterial(primarySource)) {
       // GLTFLoader decodes baseColorFactor to linear; convert to sRGB for Swingverse's painterly palette.
       scratchColor.copy(primarySource.color).convertLinearToSRGB();
+      // Blosm assigned the same neutral gray to roads, paths and bare ground.
+      if (paving) scratchColor.setRGB(0.54, 0.50, 0.46);
+      else if (obj.name === 'Kyiv_paths_cycleway') scratchColor.setRGB(0.48, 0.26, 0.22);
+      else if (primarySource.name === 'game_road') scratchColor.setRGB(0.27, 0.27, 0.31);
+      else if (primarySource.name === 'game_terrain') scratchColor.setRGB(0.44, 0.42, 0.40);
       tint = scratchColor;
       cardTexture = primarySource.map ?? null;
       transparentCard = primarySource.transparent && cardTexture !== null;

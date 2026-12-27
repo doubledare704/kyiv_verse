@@ -19,7 +19,8 @@ export interface DistrictChunkDescriptor {
   readonly id: string;
   readonly name: string;
   readonly visualUrl: string;
-  readonly colliderUrl: string;
+  /** Only decorative street chunks may omit a collider by explicitly setting null. */
+  readonly colliderUrl: string | null;
   readonly bounds: ChunkBounds;
   readonly surfaceTag?: SurfaceTag;
   /** Finest first. `visualUrl` remains the far silhouette. */
@@ -72,7 +73,8 @@ function isDistrictChunkDescriptor(value: unknown): value is DistrictChunkDescri
     typeof value['id'] === 'string' &&
     typeof value['name'] === 'string' &&
     typeof value['visualUrl'] === 'string' &&
-    typeof value['colliderUrl'] === 'string' &&
+    (typeof value['colliderUrl'] === 'string' ||
+      (value['colliderUrl'] === null && value['id'].startsWith('streets_') && tag === 'prop')) &&
     isChunkBounds(value['bounds']) &&
     (details === undefined || (Array.isArray(details) && details.every(isDetailLevel))) &&
     validTag
