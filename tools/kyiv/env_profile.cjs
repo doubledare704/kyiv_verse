@@ -65,12 +65,15 @@ async function open(browser) {
     const hasEnv = code.includes('vegetationRenderer') && code.includes('envStreamer');
     const envBind = hasEnv
       ? `
-          getEnvStats: () => vegetationRenderer ? vegetationRenderer.getStats() : null,
-          getColliderCount: () => envColliders ? envColliders.activeCount : 0,
+          getEnvStats: () => {
+            const v = vegetationRenderer ? vegetationRenderer.getStats() : null;
+            const p = streetPropRenderer ? streetPropRenderer.getStats() : null;
+            return v ? { ...v, visibleProps: p ? p.visibleProps : 0 } : null;
+          },
+          getColliderCount: () => envColliders ? envColliders.activeCount + envColliders.activePropCount : 0,
           waitEnvIdle: async () => {
-            if (!envStreamer) return;
             const deadline = performance.now() + 20000;
-            while (!envStreamer.isIdle() && performance.now() < deadline) {
+            while (((envStreamer && !envStreamer.isIdle()) || (propStreamer && !propStreamer.isIdle())) && performance.now() < deadline) {
               await new Promise(r => setTimeout(r, 50));
             }
           },`
@@ -130,6 +133,7 @@ function summary(frames, envStats, colliderCount) {
       visTrees: envStats.visibleTrees,
       visGround: envStats.visibleGround,
       visClusters: envStats.visibleClusters,
+      visProps: envStats.visibleProps ?? 0,
       envTiles: envStats.tiles,
       trunkCols: colliderCount,
     } : {}),

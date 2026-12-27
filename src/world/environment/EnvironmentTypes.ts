@@ -13,6 +13,8 @@ export interface QualityPresetConfig {
   readonly groundDensity: number;
   readonly clusterMaxDist: number;
   readonly windDetail: number;
+  readonly propDensity: number;
+  readonly propDistScale: number;
 }
 
 export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
@@ -27,6 +29,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     groundDensity: 0.35,
     clusterMaxDist: 1400,
     windDetail: 0.5,
+    propDensity: 0.5,
+    propDistScale: 0.65,
   },
   medium: {
     id: 'medium',
@@ -39,6 +43,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     groundDensity: 0.65,
     clusterMaxDist: 1700,
     windDetail: 0.85,
+    propDensity: 0.8,
+    propDistScale: 0.85,
   },
   high: {
     id: 'high',
@@ -51,6 +57,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     groundDensity: 1.0,
     clusterMaxDist: 2100,
     windDetail: 1.0,
+    propDensity: 1.0,
+    propDistScale: 1.0,
   },
   ultra: {
     id: 'ultra',
@@ -63,6 +71,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     groundDensity: 1.0,
     clusterMaxDist: 2600,
     windDetail: 1.0,
+    propDensity: 1.0,
+    propDistScale: 1.25,
   },
 };
 
@@ -180,5 +190,73 @@ export interface ParsedVegetationTile {
 
 export const KVEG_MAGIC = 0x4745564b; // "KVEG" little-endian
 export const KVEG_VERSION = 1;
+export const KPRP_MAGIC = 0x5052504b; // "KPRP" little-endian
+export const KPRP_VERSION = 1;
 export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 export const QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high', 'ultra'];
+
+export interface PropCatalogEntry {
+  readonly index: number;
+  readonly id: string;
+  readonly category: 'lighting' | 'traffic' | 'transit' | 'urban';
+  readonly url: string;
+  readonly triangles: number;
+  readonly cullDist: number;
+  readonly isLamp: boolean;
+  readonly lightHeight: number;
+  readonly lightWarmth: number;
+  readonly colliderRadius: number;
+  readonly colliderHeight: number;
+}
+
+export interface PropCatalog {
+  readonly version: number;
+  readonly props: readonly PropCatalogEntry[];
+}
+
+export interface PropTileEntry {
+  readonly id: string;
+  readonly minX: number;
+  readonly minZ: number;
+  readonly maxX: number;
+  readonly maxZ: number;
+  readonly url: string;
+  readonly bytes: number;
+  readonly propCount: number;
+  readonly lampCount: number;
+}
+
+export interface PropManifest {
+  readonly version: number;
+  readonly tileSize: number;
+  readonly cellGrid: number;
+  readonly cellSize: number;
+  readonly totalProps: number;
+  readonly totalLamps: number;
+  readonly totalBytes: number;
+  readonly kindCounts: Readonly<Record<string, number>>;
+  readonly tiles: readonly PropTileEntry[];
+}
+
+export interface PropCellSlice {
+  readonly cellIndex: number;
+  readonly centerX: number;
+  readonly centerZ: number;
+  readonly propOffset: number;
+  readonly propCount: number;
+}
+
+export interface ParsedPropTile {
+  readonly id: string;
+  readonly originX: number;
+  readonly originZ: number;
+  readonly cellGrid: number;
+  readonly cells: readonly PropCellSlice[];
+  readonly propCount: number;
+  readonly lampCount: number;
+  readonly propPos: Float32Array;
+  readonly propKind: Uint8Array;
+  readonly propYaw: Float32Array;
+  readonly propScale: Float32Array;
+  readonly propColorVar: Uint8Array;
+}

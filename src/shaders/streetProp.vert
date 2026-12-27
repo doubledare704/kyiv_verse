@@ -1,0 +1,33 @@
+attribute vec2 _prop;      // x = emissiveNight [0..2.2], y = surfaceKind [0..3]
+attribute vec4 aInstMeta;  // x = colorVar [-0.5..+0.5], y = lightWarmth [0..1]
+
+varying vec3 vPoint, vForm, vTint;
+varying vec2 vProp;
+varying vec4 vMeta;
+
+void main() {
+  mat4 m = modelMatrix;
+  #ifdef USE_INSTANCING
+    m *= instanceMatrix;
+  #endif
+
+  vec4 worldPos = m * vec4(position, 1.0);
+  mat3 basis = mat3(m);
+  vec3 colSq = max(
+    vec3(0.0000001),
+    vec3(
+      dot(basis[0], basis[0]),
+      dot(basis[1], basis[1]),
+      dot(basis[2], basis[2])
+    )
+  );
+
+  vPoint = worldPos.xyz;
+  vForm = normalize(basis * (normal / colSq));
+  // Convert Blender linear vertex color to approximate sRGB to match wash.frag palette math.
+  vTint = pow(max(color.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+  vProp = _prop;
+  vMeta = aInstMeta;
+
+  gl_Position = projectionMatrix * viewMatrix * worldPos;
+}

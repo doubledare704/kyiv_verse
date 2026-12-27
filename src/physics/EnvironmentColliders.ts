@@ -5,13 +5,18 @@ import type {
   Vec3,
 } from './contracts.ts';
 import type {
+  ParsedPropTile,
   ParsedVegetationTile,
+  PropCatalog,
   VegetationCatalog,
 } from '../world/environment/EnvironmentTypes.ts';
 
 const ACTIVATE_RADIUS = 60;
 const DEACTIVATE_RADIUS = 75;
 const MAX_ACTIVE_TRUNKS = 180;
+const PROP_ACTIVATE_RADIUS = 55;
+const PROP_DEACTIVATE_RADIUS = 70;
+const MAX_ACTIVE_PROPS = 120;
 
 interface ActiveTrunk {
   readonly key: string;
@@ -32,6 +37,10 @@ export class EnvironmentColliders {
   private readonly baseHeights: readonly number[];
   private readonly tiles = new Map<string, ParsedVegetationTile>();
   private readonly active = new Map<string, ActiveTrunk>();
+  private readonly propTiles = new Map<string, ParsedPropTile>();
+  private readonly activeProps = new Map<string, ActiveTrunk>();
+  private propRadii: readonly number[] = [];
+  private propHeights: readonly number[] = [];
   private readonly scratchCenter: MutableVec3 = { x: 0, y: 0, z: 0 };
 
   private lastX = Infinity;
@@ -43,8 +52,17 @@ export class EnvironmentColliders {
     this.baseHeights = catalog.species.map((s) => s.baseHeight);
   }
 
+  public setPropCatalog(catalog: PropCatalog): void {
+    this.propRadii = catalog.props.map((p) => p.colliderRadius);
+    this.propHeights = catalog.props.map((p) => p.colliderHeight);
+  }
+
   public get activeCount(): number {
     return this.active.size;
+  }
+
+  public get activePropCount(): number {
+    return this.activeProps.size;
   }
 
   public addTile(tile: ParsedVegetationTile): void {
@@ -58,6 +76,21 @@ export class EnvironmentColliders {
       if (item.tileId === tileId) {
         item.handle.dispose();
         this.active.delete(key);
+      }
+    }
+  }
+
+  public addPropTile(tile: ParsedPropTile): void {
+    this.propTiles.set(tile.id, tile);
+    this.lastX = Infinity;
+  }
+
+  public removePropTile(tileId: string): void {
+    this.propTiles.delete(tileId);
+    for (const [key, item] of this.activeProps) {
+      if (item.tileId === tileId) {
+        item.handle.dispose();
+        this.activeProps.delete(key);
       }
     }
   }
@@ -134,6 +167,59 @@ export class EnvironmentColliders {
         }
       }
     }
+
+    // Large street props (poles, shelters, kiosks, metro pavilions, playground)
+    const pDeactSq = PROP_DEACTIVATE_RADIUS * PROP_DEACTIVATE_RADIUS;
+    for (const [key, item] of this.activeProps) {
+      const dx = item.x - position.x;
+      const dz = item.z - position.z;
+      if (dx * dx + dz * dz > pDeactSq) {
+        item.handle.dispose();
+        this.activeProps.delete(key);
+      }
+    }
+    if (this.activeProps.size < MAX_ACTIVE_PROPS && this.propRadii.length > 0) {
+      const pActSq = PROP_ACTIVATE_RADIUS * PROP_ACTIVATE_RADIUS;
+      for (const tile of this.propTiles.values()) {
+        for (const cell of tile.cells) {
+          if (cell.propCount === 0) continue;
+          if (
+            Math.abs(cell.centerX - position.x) > cellHalf + PROP_ACTIVATE_RADIUS ||
+            Math.abs(cell.centerZ - position.z) > cellHalf + PROP_ACTIVATE_RADIUS
+          ) {
+            continue;
+          }
+          const end = cell.propOffset + cell.propCount;
+          for (let i = cell.propOffset; i < end; i += 1) {
+            if (this.activeProps.size >= MAX_ACTIVE_PROPS) return;
+            const kind = tile.propKind[i] ?? 0;
+            const rad = this.propRadii[kind] ?? 0;
+            if (rad <= 0) continue;
+            const p3 = i * 3;
+            const x = tile.propPos[p3] ?? 0;
+            const y = tile.propPos[p3 + 1] ?? 0;
+            const z = tile.propPos[p3 + 2] ?? 0;
+            const dx = x - position.x;
+            const dz = z - position.z;
+            if (dx * dx + dz * dz > pActSq) continue;
+            const key = `${tile.id}:${i}`;
+            if (this.activeProps.has(key)) continue;
+            const halfH = Math.max(0.8, (this.propHeights[kind] ?? 2.5) * 0.5);
+            this.scratchCenter.x = x;
+            this.scratchCenter.y = y + halfH;
+            this.scratchCenter.z = z;
+            const handle = this.physics.registerStaticCylinderCollider(
+              `env_prop:${key}`,
+              this.scratchCenter,
+              halfH,
+              rad,
+              { surfaceTag: 'prop' },
+            );
+            this.activeProps.set(key, { key, tileId: tile.id, x, z, handle });
+          }
+        }
+      }
+    }
   }
 
   public dispose(): void {
@@ -142,5 +228,10 @@ export class EnvironmentColliders {
     }
     this.active.clear();
     this.tiles.clear();
+    for (const item of this.activeProps.values()) {
+      item.handle.dispose();
+    }
+    this.activeProps.clear();
+    this.propTiles.clear();
   }
 }
