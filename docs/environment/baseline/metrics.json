@@ -1,0 +1,139 @@
+{
+  "mode": "capped",
+  "timestamp": "2026-12-27T14:56:44.271Z",
+  "routes": {
+    "A_Khreshchatyk": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 115,
+      "maxCalls": 135,
+      "kTris": 315.6,
+      "maxKTris": 409,
+      "peakMB": 136.3
+    },
+    "B_Podil": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 95,
+      "maxCalls": 121,
+      "kTris": 248.7,
+      "maxKTris": 337.8,
+      "peakMB": 107.4
+    },
+    "C_Obolon": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.8,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 38,
+      "maxCalls": 60,
+      "kTris": 142.5,
+      "maxKTris": 346.4,
+      "peakMB": 83.4
+    },
+    "D_Holosiiv": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 43,
+      "maxCalls": 51,
+      "kTris": 184.8,
+      "maxKTris": 306.3,
+      "peakMB": 103.8
+    },
+    "E_LeftBank": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.8,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 44,
+      "maxCalls": 61,
+      "kTris": 216,
+      "maxKTris": 394.7,
+      "peakMB": 110
+    },
+    "F_DniproBridge": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 44,
+      "maxCalls": 50,
+      "kTris": 187.7,
+      "maxKTris": 278,
+      "peakMB": 101.7
+    },
+    "G_Nighttime": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 115,
+      "maxCalls": 135,
+      "kTris": 315.6,
+      "maxKTris": 409,
+      "peakMB": 132.5
+    }
+  },
+  "cycles": [
+    {
+      "jsMB": 13.1,
+      "buffersMB": 113.6,
+      "geometries": 139,
+      "textures": 10,
+      "programs": 7,
+      "geometryMB": 85.7
+    },
+    {
+      "jsMB": 13.2,
+      "buffersMB": 113.6,
+      "geometries": 139,
+      "textures": 10,
+      "programs": 7,
+      "geometryMB": 85.7
+    },
+    {
+      "jsMB": 13.2,
+      "buffersMB": 113.6,
+      "geometries": 139,
+      "textures": 10,
+      "programs": 7,
+      "geometryMB": 85.7
+    },
+    {
+      "jsMB": 13.3,
+      "buffersMB": 113.6,
+      "geometries": 139,
+      "textures": 10,
+      "programs": 7,
+      "geometryMB": 85.7
+    }
+  ],
+  "startMs": 440
+}

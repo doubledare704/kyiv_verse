@@ -1,0 +1,184 @@
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+export type EnvironmentQuality = 'low' | 'medium' | 'high' | 'ultra';
+
+export interface QualityPresetConfig {
+  readonly id: EnvironmentQuality;
+  readonly treeLod0Dist: number;
+  readonly treeLod1Dist: number;
+  readonly treeLod2Dist: number;
+  readonly treeLod3Dist: number;
+  readonly maxTreeDist: number;
+  readonly groundVegDist: number;
+  readonly groundDensity: number;
+  readonly clusterMaxDist: number;
+  readonly windDetail: number;
+}
+
+export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
+  low: {
+    id: 'low',
+    treeLod0Dist: 100,
+    treeLod1Dist: 200,
+    treeLod2Dist: 360,
+    treeLod3Dist: 650,
+    maxTreeDist: 950,
+    groundVegDist: 60,
+    groundDensity: 0.35,
+    clusterMaxDist: 1400,
+    windDetail: 0.5,
+  },
+  medium: {
+    id: 'medium',
+    treeLod0Dist: 150,
+    treeLod1Dist: 280,
+    treeLod2Dist: 460,
+    treeLod3Dist: 850,
+    maxTreeDist: 1250,
+    groundVegDist: 100,
+    groundDensity: 0.65,
+    clusterMaxDist: 1700,
+    windDetail: 0.85,
+  },
+  high: {
+    id: 'high',
+    treeLod0Dist: 200,
+    treeLod1Dist: 360,
+    treeLod2Dist: 560,
+    treeLod3Dist: 960,
+    maxTreeDist: 1500,
+    groundVegDist: 140,
+    groundDensity: 1.0,
+    clusterMaxDist: 2100,
+    windDetail: 1.0,
+  },
+  ultra: {
+    id: 'ultra',
+    treeLod0Dist: 240,
+    treeLod1Dist: 420,
+    treeLod2Dist: 660,
+    treeLod3Dist: 1150,
+    maxTreeDist: 1800,
+    groundVegDist: 190,
+    groundDensity: 1.0,
+    clusterMaxDist: 2600,
+    windDetail: 1.0,
+  },
+};
+
+export interface VegetationLodEntry {
+  readonly url: string;
+  readonly triangles: number;
+}
+
+export interface VegetationVariantEntry {
+  readonly lod0: VegetationLodEntry;
+  readonly lod1: VegetationLodEntry;
+  readonly lod2: VegetationLodEntry;
+  readonly lod3: VegetationLodEntry;
+}
+
+export interface VegetationSpeciesEntry {
+  readonly index: number;
+  readonly id: string;
+  readonly uk: string;
+  readonly evergreen: boolean;
+  readonly baseHeight: number;
+  readonly crownRadius: number;
+  readonly trunkRadius: number;
+  readonly variants: readonly VegetationVariantEntry[];
+}
+
+export interface VegetationGroundEntry {
+  readonly index: number;
+  readonly id: string;
+  readonly kind: string;
+  readonly hideInWinter: boolean;
+  readonly url: string;
+  readonly triangles: number;
+}
+
+export interface VegetationCatalog {
+  readonly version: number;
+  readonly species: readonly VegetationSpeciesEntry[];
+  readonly ground: readonly VegetationGroundEntry[];
+}
+
+export interface EnvironmentTileEntry {
+  readonly id: string;
+  readonly minX: number;
+  readonly minZ: number;
+  readonly maxX: number;
+  readonly maxZ: number;
+  readonly url: string;
+  readonly bytes: number;
+  readonly treeCount: number;
+  readonly groundCount: number;
+  readonly clusterCount: number;
+}
+
+export interface EnvironmentManifest {
+  readonly version: number;
+  readonly tileSize: number;
+  readonly cellGrid: number;
+  readonly cellSize: number;
+  readonly totalTrees: number;
+  readonly totalGround: number;
+  readonly totalClusters: number;
+  readonly totalBytes: number;
+  readonly speciesCounts: Readonly<Record<string, number>>;
+  readonly tiles: readonly EnvironmentTileEntry[];
+}
+
+export interface VegetationCellSlice {
+  readonly cellIndex: number;
+  readonly cx: number;
+  readonly cz: number;
+  readonly centerX: number;
+  readonly centerZ: number;
+  readonly treeOffset: number;
+  readonly treeCount: number;
+  readonly groundOffset: number;
+  readonly groundCount: number;
+  readonly clusterOffset: number;
+  readonly clusterCount: number;
+}
+
+/**
+ * Compact Structure-of-Arrays representation parsed directly from `veg_<tileId>.bin`
+ * for zero-allocation iteration in `VegetationRenderer` and `EnvironmentColliders`.
+ */
+export interface ParsedVegetationTile {
+  readonly id: string;
+  readonly originX: number;
+  readonly originZ: number;
+  readonly cellGrid: number;
+  readonly cells: readonly VegetationCellSlice[];
+  readonly treeCount: number;
+  readonly treePos: Float32Array;       // length = treeCount * 3 (x, y, z)
+  readonly treeYaw: Float32Array;       // radians
+  readonly treeScale: Float32Array;     // uniform scale
+  readonly treeSpecies: Uint8Array;     // 0..9
+  readonly treeVariant: Uint8Array;     // 0..4
+  readonly treeColorVar: Uint8Array;    // 0..255
+  readonly treeWindPhase: Uint8Array;   // 0..255
+
+  readonly groundCount: number;
+  readonly groundPos: Float32Array;     // length = groundCount * 3
+  readonly groundKind: Uint8Array;      // index into catalog.ground
+  readonly groundYaw: Float32Array;     // radians
+  readonly groundScale: Float32Array;   // uniform scale
+  readonly groundColorVar: Uint8Array;  // 0..255
+
+  readonly clusterCount: number;
+  readonly clusterPos: Float32Array;    // length = clusterCount * 3
+  readonly clusterRadius: Float32Array; // metres
+  readonly clusterHeight: Float32Array; // metres
+  readonly clusterType: Uint8Array;     // 0=deciduous, 1=conifer, 2=mixed, 3=willow
+  readonly clusterColorVar: Uint8Array; // 0..255
+}
+
+export const KVEG_MAGIC = 0x4745564b; // "KVEG" little-endian
+export const KVEG_VERSION = 1;
+export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
+export const QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high', 'ultra'];

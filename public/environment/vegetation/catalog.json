@@ -1,0 +1,1137 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "index": 0,
+      "id": "chestnut",
+      "uk": "Каштан",
+      "evergreen": false,
+      "baseHeight": 14.5,
+      "crownRadius": 5.8,
+      "trunkRadius": 0.4,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/chestnut/chestnut_v0_lod0.glb",
+            "triangles": 2349
+          },
+          "lod1": {
+            "url": "/environment/vegetation/chestnut/chestnut_v0_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/chestnut/chestnut_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/chestnut/chestnut_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/chestnut/chestnut_v1_lod0.glb",
+            "triangles": 2349
+          },
+          "lod1": {
+            "url": "/environment/vegetation/chestnut/chestnut_v1_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/chestnut/chestnut_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/chestnut/chestnut_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/chestnut/chestnut_v2_lod0.glb",
+            "triangles": 2349
+          },
+          "lod1": {
+            "url": "/environment/vegetation/chestnut/chestnut_v2_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/chestnut/chestnut_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/chestnut/chestnut_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/chestnut/chestnut_v3_lod0.glb",
+            "triangles": 2052
+          },
+          "lod1": {
+            "url": "/environment/vegetation/chestnut/chestnut_v3_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/chestnut/chestnut_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/chestnut/chestnut_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/chestnut/chestnut_v4_lod0.glb",
+            "triangles": 2052
+          },
+          "lod1": {
+            "url": "/environment/vegetation/chestnut/chestnut_v4_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/chestnut/chestnut_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/chestnut/chestnut_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "id": "linden",
+      "uk": "Липа",
+      "evergreen": false,
+      "baseHeight": 13.5,
+      "crownRadius": 5.2,
+      "trunkRadius": 0.36,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/linden/linden_v0_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/linden/linden_v0_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/linden/linden_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/linden/linden_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/linden/linden_v1_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/linden/linden_v1_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/linden/linden_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/linden/linden_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/linden/linden_v2_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/linden/linden_v2_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/linden/linden_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/linden/linden_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/linden/linden_v3_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/linden/linden_v3_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/linden/linden_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/linden/linden_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/linden/linden_v4_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/linden/linden_v4_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/linden/linden_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/linden/linden_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "id": "maple",
+      "uk": "Клен",
+      "evergreen": false,
+      "baseHeight": 13.0,
+      "crownRadius": 5.4,
+      "trunkRadius": 0.34,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/maple/maple_v0_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/maple/maple_v0_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/maple/maple_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/maple/maple_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/maple/maple_v1_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/maple/maple_v1_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/maple/maple_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/maple/maple_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/maple/maple_v2_lod0.glb",
+            "triangles": 2113
+          },
+          "lod1": {
+            "url": "/environment/vegetation/maple/maple_v2_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/maple/maple_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/maple/maple_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/maple/maple_v3_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/maple/maple_v3_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/maple/maple_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/maple/maple_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/maple/maple_v4_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/maple/maple_v4_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/maple/maple_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/maple/maple_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "id": "poplar",
+      "uk": "Тополя",
+      "evergreen": false,
+      "baseHeight": 19.5,
+      "crownRadius": 2.9,
+      "trunkRadius": 0.38,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/poplar/poplar_v0_lod0.glb",
+            "triangles": 1804
+          },
+          "lod1": {
+            "url": "/environment/vegetation/poplar/poplar_v0_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/poplar/poplar_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/poplar/poplar_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/poplar/poplar_v1_lod0.glb",
+            "triangles": 1804
+          },
+          "lod1": {
+            "url": "/environment/vegetation/poplar/poplar_v1_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/poplar/poplar_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/poplar/poplar_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/poplar/poplar_v2_lod0.glb",
+            "triangles": 1804
+          },
+          "lod1": {
+            "url": "/environment/vegetation/poplar/poplar_v2_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/poplar/poplar_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/poplar/poplar_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/poplar/poplar_v3_lod0.glb",
+            "triangles": 1652
+          },
+          "lod1": {
+            "url": "/environment/vegetation/poplar/poplar_v3_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/poplar/poplar_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/poplar/poplar_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/poplar/poplar_v4_lod0.glb",
+            "triangles": 1652
+          },
+          "lod1": {
+            "url": "/environment/vegetation/poplar/poplar_v4_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/poplar/poplar_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/poplar/poplar_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "id": "birch",
+      "uk": "Береза",
+      "evergreen": false,
+      "baseHeight": 13.5,
+      "crownRadius": 3.8,
+      "trunkRadius": 0.22,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/birch/birch_v0_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/birch/birch_v0_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/birch/birch_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/birch/birch_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/birch/birch_v1_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/birch/birch_v1_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/birch/birch_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/birch/birch_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/birch/birch_v2_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/birch/birch_v2_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/birch/birch_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/birch/birch_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/birch/birch_v3_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/birch/birch_v3_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/birch/birch_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/birch/birch_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/birch/birch_v4_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/birch/birch_v4_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/birch/birch_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/birch/birch_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "id": "oak",
+      "uk": "Дуб",
+      "evergreen": false,
+      "baseHeight": 16.5,
+      "crownRadius": 6.8,
+      "trunkRadius": 0.5,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/oak/oak_v0_lod0.glb",
+            "triangles": 2372
+          },
+          "lod1": {
+            "url": "/environment/vegetation/oak/oak_v0_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/oak/oak_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/oak/oak_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/oak/oak_v1_lod0.glb",
+            "triangles": 2372
+          },
+          "lod1": {
+            "url": "/environment/vegetation/oak/oak_v1_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/oak/oak_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/oak/oak_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/oak/oak_v2_lod0.glb",
+            "triangles": 2372
+          },
+          "lod1": {
+            "url": "/environment/vegetation/oak/oak_v2_lod1.glb",
+            "triangles": 727
+          },
+          "lod2": {
+            "url": "/environment/vegetation/oak/oak_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/oak/oak_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/oak/oak_v3_lod0.glb",
+            "triangles": 2052
+          },
+          "lod1": {
+            "url": "/environment/vegetation/oak/oak_v3_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/oak/oak_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/oak/oak_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/oak/oak_v4_lod0.glb",
+            "triangles": 2052
+          },
+          "lod1": {
+            "url": "/environment/vegetation/oak/oak_v4_lod1.glb",
+            "triangles": 704
+          },
+          "lod2": {
+            "url": "/environment/vegetation/oak/oak_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/oak/oak_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "id": "pine",
+      "uk": "Сосна",
+      "evergreen": true,
+      "baseHeight": 18.0,
+      "crownRadius": 4.2,
+      "trunkRadius": 0.33,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/pine/pine_v0_lod0.glb",
+            "triangles": 1684
+          },
+          "lod1": {
+            "url": "/environment/vegetation/pine/pine_v0_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/pine/pine_v0_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/pine/pine_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/pine/pine_v1_lod0.glb",
+            "triangles": 1684
+          },
+          "lod1": {
+            "url": "/environment/vegetation/pine/pine_v1_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/pine/pine_v1_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/pine/pine_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/pine/pine_v2_lod0.glb",
+            "triangles": 1684
+          },
+          "lod1": {
+            "url": "/environment/vegetation/pine/pine_v2_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/pine/pine_v2_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/pine/pine_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/pine/pine_v3_lod0.glb",
+            "triangles": 1532
+          },
+          "lod1": {
+            "url": "/environment/vegetation/pine/pine_v3_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/pine/pine_v3_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/pine/pine_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/pine/pine_v4_lod0.glb",
+            "triangles": 1532
+          },
+          "lod1": {
+            "url": "/environment/vegetation/pine/pine_v4_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/pine/pine_v4_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/pine/pine_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "id": "spruce",
+      "uk": "Ялина",
+      "evergreen": true,
+      "baseHeight": 15.5,
+      "crownRadius": 3.5,
+      "trunkRadius": 0.3,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/spruce/spruce_v0_lod0.glb",
+            "triangles": 948
+          },
+          "lod1": {
+            "url": "/environment/vegetation/spruce/spruce_v0_lod1.glb",
+            "triangles": 411
+          },
+          "lod2": {
+            "url": "/environment/vegetation/spruce/spruce_v0_lod2.glb",
+            "triangles": 107
+          },
+          "lod3": {
+            "url": "/environment/vegetation/spruce/spruce_v0_lod3.glb",
+            "triangles": 24
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/spruce/spruce_v1_lod0.glb",
+            "triangles": 948
+          },
+          "lod1": {
+            "url": "/environment/vegetation/spruce/spruce_v1_lod1.glb",
+            "triangles": 411
+          },
+          "lod2": {
+            "url": "/environment/vegetation/spruce/spruce_v1_lod2.glb",
+            "triangles": 107
+          },
+          "lod3": {
+            "url": "/environment/vegetation/spruce/spruce_v1_lod3.glb",
+            "triangles": 24
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/spruce/spruce_v2_lod0.glb",
+            "triangles": 948
+          },
+          "lod1": {
+            "url": "/environment/vegetation/spruce/spruce_v2_lod1.glb",
+            "triangles": 411
+          },
+          "lod2": {
+            "url": "/environment/vegetation/spruce/spruce_v2_lod2.glb",
+            "triangles": 107
+          },
+          "lod3": {
+            "url": "/environment/vegetation/spruce/spruce_v2_lod3.glb",
+            "triangles": 24
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/spruce/spruce_v3_lod0.glb",
+            "triangles": 948
+          },
+          "lod1": {
+            "url": "/environment/vegetation/spruce/spruce_v3_lod1.glb",
+            "triangles": 411
+          },
+          "lod2": {
+            "url": "/environment/vegetation/spruce/spruce_v3_lod2.glb",
+            "triangles": 107
+          },
+          "lod3": {
+            "url": "/environment/vegetation/spruce/spruce_v3_lod3.glb",
+            "triangles": 24
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/spruce/spruce_v4_lod0.glb",
+            "triangles": 948
+          },
+          "lod1": {
+            "url": "/environment/vegetation/spruce/spruce_v4_lod1.glb",
+            "triangles": 411
+          },
+          "lod2": {
+            "url": "/environment/vegetation/spruce/spruce_v4_lod2.glb",
+            "triangles": 107
+          },
+          "lod3": {
+            "url": "/environment/vegetation/spruce/spruce_v4_lod3.glb",
+            "triangles": 24
+          }
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "id": "willow",
+      "uk": "Верба",
+      "evergreen": false,
+      "baseHeight": 11.5,
+      "crownRadius": 5.5,
+      "trunkRadius": 0.38,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/willow/willow_v0_lod0.glb",
+            "triangles": 1601
+          },
+          "lod1": {
+            "url": "/environment/vegetation/willow/willow_v0_lod1.glb",
+            "triangles": 615
+          },
+          "lod2": {
+            "url": "/environment/vegetation/willow/willow_v0_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/willow/willow_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/willow/willow_v1_lod0.glb",
+            "triangles": 1601
+          },
+          "lod1": {
+            "url": "/environment/vegetation/willow/willow_v1_lod1.glb",
+            "triangles": 615
+          },
+          "lod2": {
+            "url": "/environment/vegetation/willow/willow_v1_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/willow/willow_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/willow/willow_v2_lod0.glb",
+            "triangles": 1601
+          },
+          "lod1": {
+            "url": "/environment/vegetation/willow/willow_v2_lod1.glb",
+            "triangles": 615
+          },
+          "lod2": {
+            "url": "/environment/vegetation/willow/willow_v2_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/willow/willow_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/willow/willow_v3_lod0.glb",
+            "triangles": 1380
+          },
+          "lod1": {
+            "url": "/environment/vegetation/willow/willow_v3_lod1.glb",
+            "triangles": 592
+          },
+          "lod2": {
+            "url": "/environment/vegetation/willow/willow_v3_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/willow/willow_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/willow/willow_v4_lod0.glb",
+            "triangles": 1380
+          },
+          "lod1": {
+            "url": "/environment/vegetation/willow/willow_v4_lod1.glb",
+            "triangles": 592
+          },
+          "lod2": {
+            "url": "/environment/vegetation/willow/willow_v4_lod2.glb",
+            "triangles": 83
+          },
+          "lod3": {
+            "url": "/environment/vegetation/willow/willow_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "id": "locust",
+      "uk": "Робінія",
+      "evergreen": false,
+      "baseHeight": 12.0,
+      "crownRadius": 4.6,
+      "trunkRadius": 0.28,
+      "variants": [
+        {
+          "lod0": {
+            "url": "/environment/vegetation/locust/locust_v0_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/locust/locust_v0_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/locust/locust_v0_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/locust/locust_v0_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/locust/locust_v1_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/locust/locust_v1_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/locust/locust_v1_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/locust/locust_v1_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/locust/locust_v2_lod0.glb",
+            "triangles": 2044
+          },
+          "lod1": {
+            "url": "/environment/vegetation/locust/locust_v2_lod1.glb",
+            "triangles": 647
+          },
+          "lod2": {
+            "url": "/environment/vegetation/locust/locust_v2_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/locust/locust_v2_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/locust/locust_v3_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/locust/locust_v3_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/locust/locust_v3_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/locust/locust_v3_lod3.glb",
+            "triangles": 20
+          }
+        },
+        {
+          "lod0": {
+            "url": "/environment/vegetation/locust/locust_v4_lod0.glb",
+            "triangles": 1892
+          },
+          "lod1": {
+            "url": "/environment/vegetation/locust/locust_v4_lod1.glb",
+            "triangles": 624
+          },
+          "lod2": {
+            "url": "/environment/vegetation/locust/locust_v4_lod2.glb",
+            "triangles": 103
+          },
+          "lod3": {
+            "url": "/environment/vegetation/locust/locust_v4_lod3.glb",
+            "triangles": 20
+          }
+        }
+      ]
+    }
+  ],
+  "ground": [
+    {
+      "index": 0,
+      "id": "shrub_v0",
+      "kind": "shrub",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/shrub_v0.glb",
+      "triangles": 60
+    },
+    {
+      "index": 1,
+      "id": "shrub_v1",
+      "kind": "shrub",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/shrub_v1.glb",
+      "triangles": 60
+    },
+    {
+      "index": 2,
+      "id": "shrub_v2",
+      "kind": "shrub",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/shrub_v2.glb",
+      "triangles": 60
+    },
+    {
+      "index": 3,
+      "id": "hedge_v0",
+      "kind": "hedge",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/hedge_v0.glb",
+      "triangles": 48
+    },
+    {
+      "index": 4,
+      "id": "hedge_v1",
+      "kind": "hedge",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/hedge_v1.glb",
+      "triangles": 48
+    },
+    {
+      "index": 5,
+      "id": "undergrowth_v0",
+      "kind": "undergrowth",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/undergrowth_v0.glb",
+      "triangles": 80
+    },
+    {
+      "index": 6,
+      "id": "undergrowth_v1",
+      "kind": "undergrowth",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/undergrowth_v1.glb",
+      "triangles": 80
+    },
+    {
+      "index": 7,
+      "id": "reeds_v0",
+      "kind": "reeds",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/reeds_v0.glb",
+      "triangles": 117
+    },
+    {
+      "index": 8,
+      "id": "reeds_v1",
+      "kind": "reeds",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/shrubs/reeds_v1.glb",
+      "triangles": 91
+    },
+    {
+      "index": 9,
+      "id": "grass_v0",
+      "kind": "grass",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/grass/grass_v0.glb",
+      "triangles": 7
+    },
+    {
+      "index": 10,
+      "id": "grass_v1",
+      "kind": "grass",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/grass/grass_v1.glb",
+      "triangles": 7
+    },
+    {
+      "index": 11,
+      "id": "flowers_v0",
+      "kind": "flowers",
+      "hideInWinter": true,
+      "url": "/environment/vegetation/flowers/flowers_v0.glb",
+      "triangles": 140
+    },
+    {
+      "index": 12,
+      "id": "flowers_v1",
+      "kind": "flowers",
+      "hideInWinter": true,
+      "url": "/environment/vegetation/flowers/flowers_v1.glb",
+      "triangles": 140
+    },
+    {
+      "index": 13,
+      "id": "stump_v0",
+      "kind": "stump",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/grass/stump_v0.glb",
+      "triangles": 33
+    },
+    {
+      "index": 14,
+      "id": "fallen_branch_v0",
+      "kind": "fallen_branch",
+      "hideInWinter": false,
+      "url": "/environment/vegetation/grass/fallen_branch_v0.glb",
+      "triangles": 23
+    }
+  ]
+}

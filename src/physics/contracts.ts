@@ -63,6 +63,15 @@ export interface IPhysicsWorld {
     options?: ColliderChunkOptions,
   ): ColliderChunkHandle;
 
+  /** Register a lightweight static cylinder collider (e.g., nearby mature tree trunks, poles). */
+  registerStaticCylinderCollider(
+    id: string,
+    center: Vec3,
+    halfHeight: number,
+    radius: number,
+    options?: ColliderChunkOptions,
+  ): ColliderChunkHandle;
+
   /** General-purpose raycast for ground, wall-run, and camera occlusion */
   raycast(origin: Vec3, direction: Vec3, maxDistance: number): RaycastHit | null;
 

@@ -1,0 +1,89 @@
+{
+  "mode": "capped",
+  "routes": {
+    "A": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 158,
+      "maxCalls": 228,
+      "kTris": 713,
+      "maxKTris": 866.3,
+      "peakMB": 159.4,
+      "lods": 2
+    },
+    "B": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.7,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 181,
+      "maxCalls": 209,
+      "kTris": 672.7,
+      "maxKTris": 855.4,
+      "peakMB": 178.1,
+      "lods": 19
+    },
+    "D": {
+      "fps": 60,
+      "minFps": 59.5,
+      "low1": 59.5,
+      "p95": 16.8,
+      "p99": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 185,
+      "maxCalls": 209,
+      "kTris": 672.7,
+      "maxKTris": 855.4,
+      "peakMB": 190.1,
+      "lods": 20
+    }
+  },
+  "cycles": [
+    {
+      "jsMB": 15.5,
+      "buffersMB": 132.2,
+      "geometries": 316,
+      "textures": 10,
+      "programs": 8,
+      "geometryMB": 80.1
+    },
+    {
+      "jsMB": 15.5,
+      "buffersMB": 132.2,
+      "geometries": 316,
+      "textures": 10,
+      "programs": 8,
+      "geometryMB": 80.1
+    },
+    {
+      "jsMB": 15.5,
+      "buffersMB": 132.2,
+      "geometries": 316,
+      "textures": 10,
+      "programs": 8,
+      "geometryMB": 80.1
+    },
+    {
+      "jsMB": 15.5,
+      "buffersMB": 132.2,
+      "geometries": 316,
+      "textures": 10,
+      "programs": 8,
+      "geometryMB": 80.1
+    }
+  ],
+  "startMs": 434,
+  "landmarkMs": [
+    35,
+    35
+  ]
+}

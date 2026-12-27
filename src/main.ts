@@ -4,13 +4,27 @@ import { SpringCamera } from './camera/SpringCamera';
 import { DEFAULT_CORE_CONFIG, EventBus, GameLoop, ThreeAudioManager } from './core';
 import { InputRig } from './input/InputRig';
 import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
+import { EnvironmentColliders } from './physics/EnvironmentColliders';
 import { SwingController } from './player/SwingController';
 import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
 import { bindGlbMaterials } from './render/materialBinder';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
+import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
+import {
+  QUALITY_ORDER,
+  SEASON_ORDER,
+  type EnvironmentQuality,
+  type Season,
+} from './world/environment/EnvironmentTypes';
+import { EnvironmentStreamer } from './world/environment/EnvironmentStreamer';
+import {
+  VegetationLibraryLoader,
+  fetchEnvironmentManifest,
+  fetchVegetationTile,
+} from './world/environment/VegetationLoader';
 
 interface MutableRenderFrameSnapshot {
   time: number;
@@ -170,6 +184,12 @@ async function bootstrap(): Promise<void> {
   let spawnPoint: Vec3 = DEFAULT_SPAWN;
   let chunkLoader: ChunkLoader | null = null;
   let stream: ChunkStream | null = null;
+  let vegLibLoader: VegetationLibraryLoader | null = null;
+  let envStreamer: EnvironmentStreamer | null = null;
+  let vegetationRenderer: VegetationRenderer | null = null;
+  let envColliders: EnvironmentColliders | null = null;
+  let seasonIdx = SEASON_ORDER.indexOf('summer');
+  let qualityIdx = QUALITY_ORDER.indexOf('high');
 
   try {
     const manifest = await fetchWorldManifest('/world/manifest.json');
@@ -218,11 +238,51 @@ async function bootstrap(): Promise<void> {
 
   const inputRig = new InputRig(canvas, { onReset: resetSession });
 
-  // Update HUD hint text to match swinging controls.
+  // Initialize citywide vegetation asynchronously (fails gracefully in blockout mode).
+  void (async () => {
+    try {
+      const loader = new VegetationLibraryLoader('/draco/');
+      vegLibLoader = loader;
+      const [envManifest, lib] = await Promise.all([
+        fetchEnvironmentManifest('/world/environment/manifest.json'),
+        loader.loadLibrary('/environment/vegetation/catalog.json'),
+      ]);
+      const renderer = new VegetationRenderer(
+        lib,
+        pipeline.sharedUniforms,
+        QUALITY_ORDER[qualityIdx] ?? 'high',
+        SEASON_ORDER[seasonIdx] ?? 'summer',
+      );
+      const colliders = new EnvironmentColliders(physics, lib.catalog);
+      vegetationRenderer = renderer;
+      envColliders = colliders;
+      pipeline.scene.add(renderer.group);
+
+      const streamer = new EnvironmentStreamer(envManifest.tiles, {
+        fetchTile: (entry) => fetchVegetationTile(entry.id, entry.url),
+        onTileLoaded: (tile) => {
+          renderer.addTile(tile);
+          colliders.addTile(tile);
+        },
+        onTileUnloaded: (id) => {
+          renderer.removeTile(id);
+          colliders.removeTile(id);
+        },
+      });
+      envStreamer = streamer;
+      streamer.update(player.getSnapshot().position);
+    } catch (error) {
+      console.warn('Vegetation environment unavailable:', error);
+      vegLibLoader?.dispose();
+      vegLibLoader = null;
+    }
+  })();
+
+  // Update HUD hint to match swinging + environment controls.
   const hudSpan = document.querySelector('#hud span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>R</kbd> reset';
   }
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
@@ -263,6 +323,14 @@ async function bootstrap(): Promise<void> {
     } else if (event.code === 'KeyN') {
       nightMode = !nightMode;
       pipeline.setNight(nightMode ? 1 : 0);
+    } else if (event.code === 'KeyV') {
+      seasonIdx = (seasonIdx + 1) % SEASON_ORDER.length;
+      const nextSeason: Season = SEASON_ORDER[seasonIdx] ?? 'summer';
+      vegetationRenderer?.setSeason(nextSeason);
+    } else if (event.code === 'KeyG') {
+      qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
+      const nextQuality: EnvironmentQuality = QUALITY_ORDER[qualityIdx] ?? 'high';
+      vegetationRenderer?.setQuality(nextQuality);
     }
   });
 
@@ -393,7 +461,10 @@ async function bootstrap(): Promise<void> {
       const playerSnap = player.getSnapshot();
       stream?.update(playerSnap.position);
       chunkLoader?.updateDetails(playerSnap.position);
+      envStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
+      envColliders?.update(playerSnap.position);
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
+      vegetationRenderer?.update(pipeline.camera);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
@@ -407,6 +478,10 @@ async function bootstrap(): Promise<void> {
     loop.stop();
     inputRig.dispose();
     webLineView.dispose();
+    envStreamer?.dispose();
+    envColliders?.dispose();
+    vegetationRenderer?.dispose();
+    vegLibLoader?.dispose();
     stream?.dispose();
     pipeline.dispose();
     audioManager.dispose();
