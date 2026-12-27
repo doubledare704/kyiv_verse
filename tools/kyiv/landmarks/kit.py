@@ -8,13 +8,14 @@ the glTF exporter turns back into game coordinates. Every face corner carries _F
 from functools import lru_cache
 import json
 import math
+import os
 from pathlib import Path
 
 import bpy
 import numpy as np
 
 HERE = Path(__file__).parent
-WORLD = HERE.parents[2] / "public/world"
+WORLD = Path(os.environ.get("KYIV_WORLD") or HERE.parents[2] / "public/world")
 FOOTPRINTS = json.loads((HERE / "footprints.json").read_text())
 
 # Styles 12+ are landmark surfaces in wash.frag.
@@ -49,6 +50,12 @@ PALETTE = dict(
     landmark_lawn="5d8a48",
     landmark_spruce="2f5a40",
     landmark_water="4a86a0",
+    landmark_asphalt="45454b",
+    landmark_marking="e6e3d8",
+    landmark_ballast="7d7468",
+    landmark_steel_white="dfe3e4",
+    landmark_steel_grey="8d969b",
+    landmark_concrete_dark="86837c",
 )
 
 

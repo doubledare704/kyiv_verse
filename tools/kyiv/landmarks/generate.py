@@ -1,8 +1,9 @@
-"""Build every landmark, save the editable .blend and export game GLBs.
+"""Build landmarks, save an editable .blend and export game GLBs.
 
-blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names...]
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names... | bridges]
 """
 
+import importlib
 import json
 from pathlib import Path
 import sys
@@ -12,9 +13,13 @@ import bpy
 sys.path.insert(0, str(Path(__file__).parent))
 import maidan
 import towers
+from bridge_render import surroundings
 from kit import WORLD
 
-MODELS = {**towers.MODELS, **maidan.MODELS}
+BRIDGES = {}
+for file in sorted(Path(__file__).parent.glob("bridges_*.py")):
+    BRIDGES.update(importlib.import_module(file.stem).MODELS)
+MODELS = {**towers.MODELS, **maidan.MODELS, **BRIDGES}
 COLLECTIONS = {"independence_monument": "INDEPENDENCE_MONUMENT", "post_office": "MAIN_POST_OFFICE",
                "maidan_square": "PUBLIC_SPACE"}
 # Maximum distance to the landmark bounds at which each level is requested.
@@ -62,14 +67,15 @@ def run(names, blend):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = collection("KYIV_LANDMARKS", bpy.context.scene.collection)
     groups = {}
-    for name in ("GULLIVER", "PARUS", "MAIDAN"):
+    for name in ("GULLIVER", "PARUS", "MAIDAN", "BRIDGES"):
         groups[name] = collection(name, root)
     colliders = collection("COLLIDERS", groups["MAIDAN"])
     stats = {}
     chunks = []
     for name in names:
         build, build_collider = MODELS[name]
-        tower = groups.get(name.upper())
+        bridge = name in BRIDGES
+        tower = collection(name.upper(), groups["BRIDGES"]) if bridge else groups.get(name.upper())
         home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["MAIDAN"])
         entry = stats[name] = {}
         folder = WORLD / "landmarks" / name
@@ -86,12 +92,12 @@ def run(names, blend):
         entry["collider"] = dict(triangles=triangles(obj),
                                  kB=round((folder / "collider.glb").stat().st_size / 1000, 1))
         chunks.append(dict(
-            id=f"landmark_{name}", name=name.replace("_", " ").title(),
+            id=f"landmark_{name}", name=name.replace("_", " ").title() + " Bridge" * bridge,
             visualUrl=f"/world/landmarks/{name}/visual_lod2.glb",
             colliderUrl=f"/world/landmarks/{name}/collider.glb",
             bounds=dict(min=dict(x=int(min(xs)) - 1, y=int(min(ys)) - 1, z=int(min(zs)) - 1),
                         max=dict(x=int(max(xs)) + 1, y=int(max(ys)) + 1, z=int(max(zs)) + 1)),
-            surfaceTag="building",
+            surfaceTag="bridge" if bridge else "building",
             details=[dict(url=f"/world/landmarks/{name}/visual_lod{lod}.glb", distance=RANGES[lod])
                      for lod in (0, 1)],
         ))
@@ -108,7 +114,10 @@ def run(names, blend):
     if blend:
         reference = collection("REFERENCE_GEOMETRY", bpy.context.scene.collection)
         before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=str(WORLD / "kyiv_center_visual.glb"))
+        if set(names) <= set(BRIDGES):
+            surroundings(names)
+        else:
+            bpy.ops.import_scene.gltf(filepath=str(WORLD / "kyiv_center_visual.glb"))
         for obj in set(bpy.data.objects) - before:
             for owner in obj.users_collection:
                 owner.objects.unlink(obj)
@@ -130,4 +139,4 @@ if __name__ == "__main__":
         i = args.index("--blend")
         blend = args[i + 1]
         del args[i : i + 2]
-    run(args or list(MODELS), blend)
+    run(list(BRIDGES) if args == ["bridges"] else args or list(MODELS), blend)
