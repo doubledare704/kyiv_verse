@@ -1,0 +1,191 @@
+{
+  "gulliver": {
+    "lod0": {
+      "triangles": 20662,
+      "kB": 176.1,
+      "materials": 10
+    },
+    "lod1": {
+      "triangles": 3402,
+      "kB": 54.9,
+      "materials": 10
+    },
+    "lod2": {
+      "triangles": 794,
+      "kB": 21.2,
+      "materials": 7
+    },
+    "collider": {
+      "triangles": 356,
+      "kB": 5.7
+    }
+  },
+  "parus": {
+    "lod0": {
+      "triangles": 9233,
+      "kB": 100.6,
+      "materials": 12
+    },
+    "lod1": {
+      "triangles": 2333,
+      "kB": 41.5,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 388,
+      "kB": 14.8,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 251,
+      "kB": 4.3
+    }
+  },
+  "hotel_ukraine": {
+    "lod0": {
+      "triangles": 53378,
+      "kB": 308.5,
+      "materials": 16
+    },
+    "lod1": {
+      "triangles": 7487,
+      "kB": 94.9,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 258,
+      "kB": 10.6,
+      "materials": 7
+    },
+    "collider": {
+      "triangles": 92,
+      "kB": 2.2
+    }
+  },
+  "independence_monument": {
+    "lod0": {
+      "triangles": 9350,
+      "kB": 65.8,
+      "materials": 6
+    },
+    "lod1": {
+      "triangles": 2908,
+      "kB": 30.2,
+      "materials": 6
+    },
+    "lod2": {
+      "triangles": 769,
+      "kB": 13.0,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 168,
+      "kB": 3.2
+    }
+  },
+  "trade_unions": {
+    "lod0": {
+      "triangles": 12198,
+      "kB": 110.7,
+      "materials": 11
+    },
+    "lod1": {
+      "triangles": 3386,
+      "kB": 53.3,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 334,
+      "kB": 14.5,
+      "materials": 9
+    },
+    "collider": {
+      "triangles": 76,
+      "kB": 1.9
+    }
+  },
+  "post_office": {
+    "lod0": {
+      "triangles": 32014,
+      "kB": 250.2,
+      "materials": 11
+    },
+    "lod1": {
+      "triangles": 6946,
+      "kB": 92.4,
+      "materials": 10
+    },
+    "lod2": {
+      "triangles": 666,
+      "kB": 16.2,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 256,
+      "kB": 4.5
+    }
+  },
+  "conservatory": {
+    "lod0": {
+      "triangles": 17159,
+      "kB": 104.6,
+      "materials": 8
+    },
+    "lod1": {
+      "triangles": 3261,
+      "kB": 41.0,
+      "materials": 6
+    },
+    "lod2": {
+      "triangles": 522,
+      "kB": 9.7,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 48,
+      "kB": 1.5
+    }
+  },
+  "surrounding_buildings": {
+    "lod0": {
+      "triangles": 47079,
+      "kB": 373.7,
+      "materials": 9
+    },
+    "lod1": {
+      "triangles": 12687,
+      "kB": 149.2,
+      "materials": 8
+    },
+    "lod2": {
+      "triangles": 1427,
+      "kB": 26.7,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 385,
+      "kB": 6.3
+    }
+  },
+  "maidan_square": {
+    "lod0": {
+      "triangles": 24319,
+      "kB": 195.4,
+      "materials": 21
+    },
+    "lod1": {
+      "triangles": 5785,
+      "kB": 71.6,
+      "materials": 21
+    },
+    "lod2": {
+      "triangles": 1356,
+      "kB": 27.3,
+      "materials": 14
+    },
+    "collider": {
+      "triangles": 1983,
+      "kB": 29.6
+    }
+  }
+}

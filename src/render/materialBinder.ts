@@ -57,6 +57,47 @@ const SURFACE_SPECS: Readonly<Record<SurfaceType, SurfaceBindingSpec>> = {
   },
 };
 
+const landmarkSpec = (kind: WeaveKind, glow = 0, grip = 1): SurfaceBindingSpec => ({
+  kind,
+  glow,
+  grip,
+  defaultColor: [0.7, 0.7, 0.7],
+});
+
+/**
+ * Slots written by `tools/kyiv/landmarks`. Negative glow follows the day/night switch,
+ * so masonry reads as floodlit and signs light up without any point lights.
+ */
+const LANDMARK_SPECS: ReadonlyMap<string, SurfaceBindingSpec> = new Map([
+  ['landmark_glass_blue', landmarkSpec(WeaveKind.Plain)],
+  ['landmark_glass_green', landmarkSpec(WeaveKind.Plain)],
+  ['landmark_glass_dark', landmarkSpec(WeaveKind.Plain)],
+  ['landmark_window', landmarkSpec(WeaveKind.Plain)],
+  ['landmark_screen', landmarkSpec(WeaveKind.Plain, -0.3)],
+  ['landmark_stone_light', landmarkSpec(WeaveKind.Paint, -0.72)],
+  ['landmark_stone_warm', landmarkSpec(WeaveKind.Stone, -0.85)],
+  ['landmark_stone_shade', landmarkSpec(WeaveKind.Stone, -0.25, 0.72)],
+  ['landmark_plaster', landmarkSpec(WeaveKind.Paint, -0.5)],
+  ['landmark_concrete', landmarkSpec(WeaveKind.Paint, -0.2)],
+  ['landmark_loggia', landmarkSpec(WeaveKind.Paint, -0.5, 0.85)],
+  ['landmark_granite', landmarkSpec(WeaveKind.Stone)],
+  ['landmark_paving', landmarkSpec(WeaveKind.Stone, 0, 0.96)],
+  ['landmark_metal', landmarkSpec(WeaveKind.Zinc)],
+  ['landmark_metal_dark', landmarkSpec(WeaveKind.Iron)],
+  ['landmark_bronze', landmarkSpec(WeaveKind.Paint, -0.4)],
+  ['landmark_gold', landmarkSpec(WeaveKind.Paint, -0.8)],
+  ['landmark_roof', landmarkSpec(WeaveKind.Tar)],
+  ['landmark_roof_tile', landmarkSpec(WeaveKind.Zinc)],
+  ['landmark_lawn', landmarkSpec(WeaveKind.Leaf)],
+  ['landmark_spruce', landmarkSpec(WeaveKind.Leaf)],
+  ['landmark_water', landmarkSpec(WeaveKind.Glass)],
+  ['landmark_emissive', landmarkSpec(WeaveKind.Plain, -2)],
+  ['landmark_emissive_blue', landmarkSpec(WeaveKind.Plain, -1.6)],
+  ['landmark_emissive_green', landmarkSpec(WeaveKind.Plain, -1.6)],
+  ['landmark_signage', landmarkSpec(WeaveKind.Plain, -1.9)],
+  ['landmark_signage_blue', landmarkSpec(WeaveKind.Plain, -1.7)],
+]);
+
 const scratchColor = new THREE.Color();
 
 function createMulberry32(seed: number): () => number {
@@ -532,7 +573,7 @@ export function bindGlbMaterials(
     if (!primarySource) return;
 
     const surfaceType = resolveSurfaceType(primarySource.name || obj.name, fallback);
-    const spec = getSurfaceSpec(surfaceType);
+    const spec = LANDMARK_SPECS.get(primarySource.name) ?? getSurfaceSpec(surfaceType);
 
     let tint: THREE.Color | undefined;
     let emissiveStrength = 0;

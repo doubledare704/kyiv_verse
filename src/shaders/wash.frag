@@ -329,6 +329,55 @@ void facade(inout vec3 base, out vec3 lamp, inout float glass, float dist, float
   lamp = glazing * light * fade * (.74+.28*shade+.08*grain) *
          mix(vec3(2.2,1.12,.42),vec3(.94,1.22,1.78),step(.92,room));
 }
+
+// Modeled landmarks: 12 curtain glass, 13 one window pane per cell,
+// 14 plain surface, 15 masonry whose distant windows are painted on.
+void landmark(inout vec3 base, out vec3 lamp, inout float glass, float grain, int style) {
+  lamp = vec3(0.0);
+  if (style == 14) return;
+  vec2 uv = vFacade.xy;
+  vec2 aa = max(fwidth(uv) * 0.58, vec2(0.001));
+  float seed = mod(floor(vFacade.w + 0.5), 256.0);
+  vec2 cell = floor(uv);
+  vec2 f = fract(uv);
+  vec2 q = f - 0.5;
+  float room = roomNoise(cell, seed);
+  float sharp = 1.0 - smoothstep(0.14, 0.55, max(aa.x, aa.y));
+  if (style == 12) {
+    float story = roomNoise(vec2(3.0, cell.y), seed);
+    float office = roomNoise(vec2(floor(cell.x * 0.25), cell.y), seed);
+    float mullion = stripe(abs(q.x), 0.5, 0.035, aa.x);
+    float slab = stripe(f.y, 0.2, 0.018, aa.y);
+    float spandrel = 1.0 - smoothstep(0.2 - aa.y, 0.2 + aa.y, f.y);
+    float line = max(mullion, slab) * sharp;
+    float rise = clamp(uv.y / vFacade.z, 0.0, 1.0);
+    vec3 pane = base * (0.6 + 0.5 * rise) * (0.92 + 0.16 * story);
+    pane *= 1.0 + sharp * ((room - 0.5) * 0.34 - 0.2 * spandrel);
+    pane = mix(pane, base * 0.75 + 0.16, sharp * 0.55 * step(0.93, room) * step(0.45, f.y));
+    base = mix(pane, base * 0.45 + 0.07, line * 0.75);
+    glass = 1.0 - 0.75 * line;
+    float lit = step(0.6, office) * step(0.22, room) * (1.0 - spandrel) * (1.0 - mullion);
+    lit = mix(0.22, lit, sharp);
+    lamp = night * lit * (0.3 + 0.45 * room + 0.1 * grain) *
+           mix(vec3(0.72, 1.02, 1.32), vec3(1.5, 0.98, 0.46), step(0.62, story));
+    return;
+  }
+  vec2 size = style == 13 ? vec2(0.5) : vec2(0.25, 0.31);
+  float opening = style == 13 ? 1.0 : insetBox(q, size, aa);
+  vec2 w = q / (2.0 * size);
+  vec2 wa = aa / (2.0 * size);
+  float frame = max(stripe(abs(w.x), 0.5, 0.055, wa.x), stripe(abs(w.y), 0.5, 0.035, wa.y));
+  frame = max(frame, max(stripe(w.x, 0.0, 0.028, wa.x), stripe(w.y, 0.2, 0.02, wa.y))) * sharp;
+  vec3 pane = style == 13 ? base : vec3(0.17, 0.21, 0.27);
+  pane *= 0.55 + 0.75 * room + 0.35 * w.y;
+  float blind = step(0.58, room) * smoothstep(-0.02, 0.02, w.y + 0.55 - room * 0.75);
+  pane = mix(pane, vec3(0.52, 0.47, 0.41), blind * 0.6);
+  pane = mix(pane, vec3(0.44, 0.38, 0.32), frame);
+  base = mix(base, pane, opening * mix(0.55, 1.0, sharp));
+  glass = style == 13 ? 0.45 * (1.0 - frame) : 0.0;
+  lamp = night * step(0.66, room) * opening * (1.0 - frame) * (0.45 + 0.5 * roomNoise(cell + 7.0, seed)) *
+         mix(vec3(1.9, 1.05, 0.42), vec3(0.95, 1.15, 1.5), step(0.93, room));
+}
 #endif
 
 void main() {
@@ -339,7 +388,7 @@ void main() {
   int k = clamp(int(vSurface.x + 0.5), 0, 15);
   #ifdef FACADE
     int style = int(floor((vFacade.w + 0.5) / 256.0));
-    k = (style == 3 || style == 8) ? 1 : (style == 2 || style == 10) ? 2 : 3;
+    if (style < 12) k = (style == 3 || style == 8) ? 1 : (style == 2 || style == 10) ? 2 : 3;
   #endif
   vec3 base = vTint;
   float alpha = coverage;
@@ -391,7 +440,8 @@ void main() {
   float grip = vSurface.z;
   float glow = vSurface.y;
   if (k == 15 && glow == 0.0) glow = 1.0;
-  if (glow < 0.0) glow = -glow * mix(0.35, 1.0, night);
+  // Down to -1 is floodlit masonry, below that a sign that stays visible by day.
+  if (glow < 0.0) glow = -glow * mix(glow < -1.0 ? 0.35 : 0.12, 1.0, night);
 
   float spec = finish[k] * (w.a * 1.58 + 0.21);
   float glass = k == 8 ? 1.0 : 0.0;
@@ -417,7 +467,8 @@ void main() {
 
   #ifdef FACADE
     vec3 windowLight;
-    facade(base, windowLight, glass, dist, wash, style);
+    if (style < 12) facade(base, windowLight, glass, dist, wash, style);
+    else landmark(base, windowLight, glass, wash, style);
     spec = mix(spec, 0.57, glass);
   #endif
   float strength = mix(1.0, 0.45, glass);

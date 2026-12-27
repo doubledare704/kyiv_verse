@@ -1,0 +1,60 @@
+"""Extract the replaced buildings' footprints from the cached OSM file.
+
+python footprints.py ~/Desktop/kyiv_map/blosm_cache/osm/kyiv.osm footprints.json
+Coordinates are game metres (x east, z south) through the shared projection.
+"""
+
+import json
+from pathlib import Path
+import sys
+
+import osmium as osm
+import shapely as sh
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+from extract import factory, projected
+
+# Everything listed here is removed from the generic center meshes by exclude.py.
+REPLACED = {
+    "gulliver": "272607734 153776629 153776632 272607735 300347477 300347479 300356986 300356987",
+    "parus": "23648473 300328720 300328721 300328722 300328723 691393298",
+    "hotel_ukraine": "30643028 548105346 870674213 1030908503",
+    "trade_unions": "260794544 661509373 661509374 661509375",
+    "post_office": "173607149 495706090 498836078 1032688849",
+    "conservatory": "31823030 1030908462",
+    "maidan_north": "30643032 498836077 38922497 498836076 36917678 36917679 36917680 36889095 36889094 114586730",
+    # 1420181699 is an underground restaurant that Blosm extruded above the square.
+    "maidan_square": "171599273 171599275 402645305 402645306 402645307 402645308 402645310 402645311 "
+    "402645312 402645313 402645314 402645315 402645316 402645317 402645318 402645319 402645320 "
+    "402645321 402645322 402645323 402645324 402645326 402645327 402645328 101164909 171509715 "
+    "13799020 402895409 667916635 667916665 11662765 1420181699 667916640 171501735",
+}
+# Mapped ground surfaces that the modeled square follows; paving keeps its lawn holes.
+EXTRA = {
+    "paving": "13799018 9288894",
+    "fountains": "144234298 144234300 171599934 171599935 667916659 667916660 667916661 667916662 "
+    "667916663 667916664",
+    "bridge": "1458912162",
+}
+
+
+def run(source, target):
+    wanted = {
+        int(i): name for name, ids in {**REPLACED, **EXTRA}.items() for i in ids.split()
+    }
+    out = {name: {} for name in {**REPLACED, **EXTRA}}
+    for area in osm.FileProcessor(source).with_locations().with_areas():
+        if not area.is_area() or area.orig_id() not in wanted:
+            continue
+        shape = projected(factory.create_multipolygon(area))
+        out[wanted.pop(area.orig_id())][area.orig_id()] = [
+            [[round(x, 2), round(z, 2)] for x, z in ring.coords[:-1]]
+            for part in sh.get_parts(shape)
+            for ring in [part.exterior, *part.interiors]
+        ]
+    assert not wanted, wanted
+    Path(target).write_text(json.dumps(out, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    run(*sys.argv[1:])

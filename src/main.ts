@@ -392,6 +392,7 @@ async function bootstrap(): Promise<void> {
 
       const playerSnap = player.getSnapshot();
       stream?.update(playerSnap.position);
+      chunkLoader?.updateDetails(playerSnap.position);
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);

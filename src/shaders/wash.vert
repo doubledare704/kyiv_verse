@@ -51,7 +51,8 @@ void main() {
   #ifdef FACADE
     // Bay and floor coordinates in 1/128 units, floor count, family/seed.
     vFacade = vec4((_facade.xy - vec2(0.0, 8192.0)) / 128.0, _facade.zw);
-    pigment = pow(pigment, vec3(0.75));
+    // Landmark families (12+) carry final display colors.
+    if (_facade.w < 3071.5) pigment = pow(pigment, vec3(0.75));
   #endif
   vTint = pigment;
   vSurface = surface;

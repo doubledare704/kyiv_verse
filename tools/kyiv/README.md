@@ -85,6 +85,22 @@ center and grid. It also tests grid terrain triangle orientation and area,
 compares shared boundary elevations and checks the square union against the city
 polygon. The original center uses the known Blosm 95 × 67 sample footprint.
 
+## Landmarks
+
+Hand-modeled landmarks replace generic shells inside the center chunk. `exclude.py` must read
+center files that still contain every generic building, so keep its input outside public/world.
+
+```sh
+python tools/kyiv/landmarks/footprints.py kyiv.osm tools/kyiv/landmarks/footprints.json
+python tools/kyiv/landmarks/exclude.py ORIGINAL_CENTER_FOLDER staging
+cp staging/kyiv_center_*.glb public/world/
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- --blend ~/Desktop/kyiv_map/kyiv_landmarks.blend
+```
+
+The last step writes public/world/landmarks and the manifest entries. The unmodified center
+files are those produced by center.py, also in git at fd33972. Results are in
+[docs/landmarks](../../docs/landmarks/README.md).
+
 ## Browser profiling
 
 Run `npm run dev`, then `node tools/kyiv/profile.cjs` with Playwright available to
@@ -101,3 +117,6 @@ The tile writer pre-rounds positions to 1/512 m before Draco encoding and extend
 the grid around the center roughly 25 mm under the existing Blosm terrain.
 Verification checks that both decoded surfaces cover that perimeter and that
 building vertex sets match across visual and collider layers.
+
+`node tools/kyiv/routes.cjs [capped|uncapped] [out.json]` flies fixed routes past the landmarks and
+then streams the district out and in. `node tools/kyiv/landing.cjs` checks landing on every landmark.

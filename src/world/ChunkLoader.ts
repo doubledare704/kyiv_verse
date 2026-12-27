@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { ColliderChunkHandle, IPhysicsWorld } from '../physics/contracts';
+import type { ColliderChunkHandle, IPhysicsWorld, Vec3 } from '../physics/contracts';
+import { DetailSet } from './DetailSet';
 import type { DistrictChunkDescriptor } from './manifest';
 
 const identity = new THREE.Matrix4();
@@ -16,6 +17,7 @@ export interface LoadedChunk {
   readonly descriptor: DistrictChunkDescriptor;
   readonly visualRoot: THREE.Group;
   readonly colliderHandle: ColliderChunkHandle;
+  readonly details: DetailSet<THREE.Object3D> | null;
   dispose(): void;
 }
 
@@ -173,7 +175,9 @@ export class ChunkLoader {
       throw new Error('Chunk loader disposed');
     }
 
-    const visualRoot = visual.value.scene;
+    const farModel = visual.value.scene;
+    const visualRoot = new THREE.Group();
+    visualRoot.add(farModel);
     const colliderRoot = collider.value.scene;
     const handles: ColliderChunkHandle[] = [];
     try {
@@ -204,8 +208,25 @@ export class ChunkLoader {
       },
     };
 
+    const details = descriptor.details
+      ? new DetailSet<THREE.Object3D>(descriptor.details, farModel, {
+        load: async url => {
+          const model = (await this.gltfLoader.loadAsync(url)).scene;
+          onVisualLoaded?.(model, descriptor);
+          visualRoot.add(model);
+          return model;
+        },
+        show: (model, visible) => { model.visible = visible; },
+        dispose: model => {
+          model.removeFromParent();
+          disposeObject3D(model);
+        },
+      })
+      : null;
+
     let disposed = false;
     const chunk: LoadedChunk = {
+      details,
       id: descriptor.id,
       descriptor,
       visualRoot,
@@ -216,6 +237,7 @@ export class ChunkLoader {
         }
         disposed = true;
         this.loadedChunks.delete(descriptor.id);
+        details?.dispose();
         visualRoot.removeFromParent();
         colliderHandle.dispose();
         disposeObject3D(visualRoot);
@@ -224,6 +246,19 @@ export class ChunkLoader {
 
     this.loadedChunks.set(descriptor.id, chunk);
     return chunk;
+  }
+
+  /** Swaps landmark detail levels by straight-line distance to their bounds. */
+  public updateDetails(position: Vec3): void {
+    for (const chunk of this.loadedChunks.values()) {
+      if (!chunk.details) continue;
+      const { min, max } = chunk.descriptor.bounds;
+      chunk.details.update(Math.hypot(
+        Math.max(min.x - position.x, 0, position.x - max.x),
+        Math.max(min.y - position.y, 0, position.y - max.y),
+        Math.max(min.z - position.z, 0, position.z - max.z),
+      ));
+    }
   }
 
   public getLoadedChunk(chunkId: string): LoadedChunk | undefined {

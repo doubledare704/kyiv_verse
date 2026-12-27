@@ -5,6 +5,12 @@ export interface ChunkBounds {
   readonly max: Vec3;
 }
 
+/** Finer visual shown once the player is within `distance` metres of the chunk bounds. */
+export interface DetailLevel {
+  readonly url: string;
+  readonly distance: number;
+}
+
 /**
  * District chunk entry following AGENTS.md Blender-to-Shader naming:
  * `kyiv_<district>_visual.glb` and `kyiv_<district>_collider.glb`.
@@ -16,6 +22,8 @@ export interface DistrictChunkDescriptor {
   readonly colliderUrl: string;
   readonly bounds: ChunkBounds;
   readonly surfaceTag?: SurfaceTag;
+  /** Finest first. `visualUrl` remains the far silhouette. */
+  readonly details?: readonly DetailLevel[];
 }
 
 export interface WorldManifest {
@@ -49,11 +57,16 @@ function isChunkBounds(value: unknown): value is ChunkBounds {
   return isRecord(value) && isVec3(value['min']) && isVec3(value['max']);
 }
 
+function isDetailLevel(value: unknown): value is DetailLevel {
+  return isRecord(value) && typeof value['url'] === 'string' && typeof value['distance'] === 'number';
+}
+
 function isDistrictChunkDescriptor(value: unknown): value is DistrictChunkDescriptor {
   if (!isRecord(value)) {
     return false;
   }
   const tag = value['surfaceTag'];
+  const details = value['details'];
   const validTag = tag === undefined || (typeof tag === 'string' && VALID_SURFACE_TAGS.has(tag));
   return (
     typeof value['id'] === 'string' &&
@@ -61,6 +74,7 @@ function isDistrictChunkDescriptor(value: unknown): value is DistrictChunkDescri
     typeof value['visualUrl'] === 'string' &&
     typeof value['colliderUrl'] === 'string' &&
     isChunkBounds(value['bounds']) &&
+    (details === undefined || (Array.isArray(details) && details.every(isDetailLevel))) &&
     validTag
   );
 }

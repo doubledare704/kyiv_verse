@@ -62,6 +62,10 @@ def verify(folder, relation):
             }
             assert {"wall", "roof"} <= names
             continue
+        if chunk["id"].startswith("landmark_"):
+            for level in [chunk["visualUrl"], *(d["url"] for d in chunk["details"])]:
+                assert list(decode(folder / level.removeprefix("/world/")))
+            continue
         _, i, j = chunk["id"].split("_")
         x, z = int(i) * SIZE, int(j) * SIZE
         squares.append(sh.box(x - HALF, z - HALF, x + HALF, z + HALF))

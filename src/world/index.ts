@@ -10,6 +10,7 @@ export {
   fetchWorldManifest,
   isWorldManifest,
   type ChunkBounds,
+  type DetailLevel,
   type DistrictChunkDescriptor,
   type WorldManifest,
 } from './manifest';
