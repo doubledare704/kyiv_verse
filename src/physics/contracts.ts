@@ -51,6 +51,10 @@ export interface ColliderChunkHandle {
   dispose(): void;
 }
 
+export interface KinematicColliderHandle extends ColliderChunkHandle {
+  setPose(x: number, y: number, z: number, yaw: number): void;
+}
+
 export interface IPhysicsWorld {
   init(): Promise<void>;
   step(fixedDt: number): void;
@@ -80,6 +84,15 @@ export interface IPhysicsWorld {
     yaw: number,
     options?: ColliderChunkOptions,
   ): ColliderChunkHandle;
+
+  /** Register a kinematic position-based cuboid collider (e.g., nearby moving traffic). */
+  registerKinematicCuboidCollider(
+    id: string,
+    center: Vec3,
+    halfExtents: Vec3,
+    yaw: number,
+    options?: ColliderChunkOptions,
+  ): KinematicColliderHandle;
 
   /** General-purpose raycast for ground, wall-run, and camera occlusion */
   raycast(origin: Vec3, direction: Vec3, maxDistance: number): RaycastHit | null;

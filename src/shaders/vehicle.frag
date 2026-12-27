@@ -103,18 +103,28 @@ void main() {
     }
   }
 
-  // Emissive lights: taxi sign stays subtly visible; ~3% of parked cars have soft night marker lights
+  // Emissive lights:
+  // nightMarker <= 1.2: parked (0 = dark, 1 = soft night marker)
+  // nightMarker 1.5..2.5: moving normal (headlights + taillights at night)
+  // nightMarker >= 2.5: moving braking (headlights at night + bright red brake lights day & night)
   if (part > 2.5 && part < 3.5) {
     // Headlight
-    float glow = night * nightMarker * 1.15;
+    float moving = nightMarker > 1.5 ? 1.0 : 0.0;
+    float glow = moving > 0.5 ? night * 1.95 : night * nightMarker * 1.15;
     lit = mix(lit, vec3(1.0, 0.95, 0.80) * (1.0 + glow), clamp(glow * 0.9, 0.0, 1.0));
   } else if (part > 3.5 && part < 4.5) {
-    // Taillight
-    float glow = night * (0.14 + nightMarker * 0.95);
-    lit = mix(lit, vec3(0.95, 0.16, 0.12) * (1.0 + glow), clamp(glow * 0.85, 0.0, 1.0));
+    // Taillight / brake light
+    float braking = nightMarker >= 2.5 ? 1.0 : 0.0;
+    float moving = nightMarker > 1.5 ? 1.0 : 0.0;
+    float glow = braking > 0.5
+      ? mix(1.45, 2.25, night)
+      : moving > 0.5
+        ? night * 1.35
+        : night * (0.14 + nightMarker * 0.95);
+    lit = mix(lit, vec3(0.98, 0.12, 0.10) * (1.0 + glow), clamp(glow * 0.9, 0.0, 1.0));
   } else if (part > 4.5) {
     // Taxi roof sign / amber corner
-    float glow = night * 0.72;
+    float glow = night * 0.82;
     lit = mix(lit, vec3(1.0, 0.80, 0.20) * (1.0 + glow * 0.6), clamp(glow * 0.8, 0.0, 1.0));
   }
 

@@ -35,9 +35,13 @@ async function main() {
             setSeason: s => { if (vegetationRenderer) vegetationRenderer.setSeason(s); },
             waitEnvIdle: async () => {
               const deadline = performance.now() + 20000;
-              while ((!envStreamer || !envStreamer.isIdle() || (propStreamer && !propStreamer.isIdle()) || (parkedStreamer && !parkedStreamer.isIdle())) && performance.now() < deadline) {
+              while ((!envStreamer || !envStreamer.isIdle() || (propStreamer && !propStreamer.isIdle()) || (parkedStreamer && !parkedStreamer.isIdle()) || (trafficStreamer && !trafficStreamer.isIdle())) && performance.now() < deadline) {
                 await new Promise(r => setTimeout(r, 50));
               }
+            },
+            stepTraffic: (pos) => {
+              if (!trafficSim) return;
+              for (let k = 0; k < 25; k++) trafficSim.step(0.05, pos);
             },
             pose: null,
           };
@@ -90,6 +94,7 @@ async function main() {
           await new Promise(r => requestAnimationFrame(r));
         }
         await window.probe.waitEnvIdle();
+        window.probe.stepTraffic(pos);
         for (let i = 0; i < 6; i++) {
           await new Promise(r => requestAnimationFrame(r));
         }

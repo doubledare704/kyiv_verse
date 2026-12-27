@@ -4,6 +4,7 @@ import type {
   ColliderChunkHandle,
   ColliderChunkOptions,
   IPhysicsWorld,
+  KinematicColliderHandle,
   MutableAnchorCandidate,
   MutableRaycastHit,
   MutableVec3,
@@ -283,6 +284,66 @@ export class RapierWorld implements IPhysicsWorld {
         this.colliderSurfaceTags.delete(collider.handle);
         if (this.world !== null) {
           this.world.removeCollider(collider, false);
+        }
+      },
+    };
+  }
+
+  public registerKinematicCuboidCollider(
+    id: string,
+    center: Vec3,
+    halfExtents: Vec3,
+    yaw: number,
+    options?: ColliderChunkOptions,
+  ): KinematicColliderHandle {
+    const world = this.requireWorld();
+    const existing = this.chunkColliders.get(id);
+    if (existing) {
+      this.colliderSurfaceTags.delete(existing.handle);
+      world.removeCollider(existing, false);
+      this.chunkColliders.delete(id);
+    }
+
+    const halfYaw = yaw * 0.5;
+    const bodyDesc = RAPIER.RigidBodyDesc.kinematicPositionBased()
+      .setTranslation(center.x, center.y, center.z)
+      .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) });
+    const body = world.createRigidBody(bodyDesc);
+
+    const desc = RAPIER.ColliderDesc.cuboid(
+      Math.max(0.2, halfExtents.x),
+      Math.max(0.2, halfExtents.y),
+      Math.max(0.2, halfExtents.z),
+    );
+    if (options?.friction !== undefined) {
+      desc.setFriction(options.friction);
+    }
+    if (options?.restitution !== undefined) {
+      desc.setRestitution(options.restitution);
+    }
+    const collider = world.createCollider(desc, body);
+    const surfaceTag: SurfaceTag = options?.surfaceTag ?? 'prop';
+    this.chunkColliders.set(id, collider);
+    this.colliderSurfaceTags.set(collider.handle, surfaceTag);
+
+    let disposed = false;
+    return {
+      chunkId: id,
+      setPose: (x: number, y: number, z: number, nextYaw: number) => {
+        if (disposed || this.world === null) return;
+        const hy = nextYaw * 0.5;
+        body.setNextKinematicTranslation({ x, y, z });
+        body.setNextKinematicRotation({ x: 0, y: Math.sin(hy), z: 0, w: Math.cos(hy) });
+      },
+      dispose: () => {
+        if (disposed) return;
+        disposed = true;
+        if (this.chunkColliders.get(id) === collider) {
+          this.chunkColliders.delete(id);
+        }
+        this.colliderSurfaceTags.delete(collider.handle);
+        if (this.world !== null) {
+          this.world.removeRigidBody(body);
         }
       },
     };
