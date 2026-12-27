@@ -69,7 +69,9 @@ void main() {
   vec3 lit = base * irradiance + bright * (base + 0.04) * sunColor;
 
   // Emissive street lamps, traffic lights, metro signs, shelter lightboxes & kiosks
-  if (emissiveNight > 0.01) {
+  if (emissiveNight < 0.0) {
+    lit = base * (emissiveNight < -1.5 ? 1.65 : 0.075);
+  } else if (emissiveNight > 0.01) {
     float dayKeep = emissiveNight > 1.9 ? 0.42 : 0.12;
     float glowAmt = emissiveNight * mix(dayKeep, 1.0, night);
     lit = mix(lit, base * (1.2 + glowAmt * 0.95), clamp(glowAmt * 0.75, 0.0, 1.0));

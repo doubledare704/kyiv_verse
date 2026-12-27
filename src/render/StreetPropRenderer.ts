@@ -8,8 +8,11 @@ import {
   type QualityPresetConfig,
 } from '../world/environment/EnvironmentTypes.ts';
 import type { PropGeometrySet } from '../world/environment/StreetPropLoader.ts';
+import type { LaneRef, RoadGraph } from '../world/traffic/RoadGraph.ts';
+import { laneSignal } from '../world/traffic/TrafficSignals.ts';
 import type { SharedWashUniforms } from './types.ts';
 
+const SIGNAL_KIND = 5;
 const POOL_CAPS = {
   lighting: 2600,
   traffic: 1200,
@@ -70,6 +73,8 @@ export class StreetPropRenderer {
   private lastZ = Infinity;
   private lastYaw = Infinity;
   private dirty = true;
+  private signalRevision = -1;
+  private readonly signalRefs: (LaneRef | null)[] = [];
   private visibleProps = 0;
 
   private readonly scratchMat = new THREE.Matrix4();
@@ -159,7 +164,23 @@ export class StreetPropRenderer {
     return { tiles: this.tiles.size, visibleProps: this.visibleProps };
   }
 
-  public update(camera: THREE.PerspectiveCamera): void {
+  private refreshSignals(time: number): void {
+    const pool = this.pools[SIGNAL_KIND];
+    if (!pool) return;
+    for (let i = 0; i < pool.count; i++) {
+      const ref = this.signalRefs[i];
+      const state = ref && laneSignal(time, ref);
+      const lens = !state ? -1 : state === 'green' ? 3 : state === 'yellow' ? 2 : 1;
+      const walk = ref && laneSignal(time, ref, true) === 'green' ? 1 : 0;
+      const j = i * 4 + 2;
+      if (pool.meta[j] === lens && pool.meta[j + 1] === walk) continue;
+      pool.meta[j] = lens;
+      pool.meta[j + 1] = walk;
+      pool.metaAttr.needsUpdate = true;
+    }
+  }
+
+  public update(camera: THREE.PerspectiveCamera, graph: RoadGraph | null, time: number): void {
     camera.getWorldDirection(this.scratchForward);
     const camX = camera.position.x;
     const camZ = camera.position.z;
@@ -170,7 +191,13 @@ export class StreetPropRenderer {
       Math.abs(camZ - this.lastZ) > 4 ||
       Math.abs(yaw - this.lastYaw) > 0.08;
 
-    if (!this.dirty && !moved) return;
+    const revision = graph?.signalRevision ?? -1;
+    if (!this.dirty && !moved && revision === this.signalRevision) {
+      this.refreshSignals(time);
+      return;
+    }
+    this.signalRevision = revision;
+    this.signalRefs.length = 0;
     this.dirty = false;
     this.lastX = camX;
     this.lastZ = camZ;
@@ -212,7 +239,7 @@ export class StreetPropRenderer {
           if (!pool || pool.count >= pool.capacity) continue;
 
           // Keep all lamps/metro/signals; thin small urban props on lower presets
-          if (!pool.isLamp && densityStep > 1 && (i % densityStep) !== 0 && kind !== 15 && kind !== 5) {
+          if (!pool.isLamp && densityStep > 1 && (i % densityStep) !== 0 && kind !== 15 && kind !== SIGNAL_KIND) {
             continue;
           }
 
@@ -228,7 +255,13 @@ export class StreetPropRenderer {
           const idx = pool.count++;
           const scale = tile.propScale[i]!;
           this.scratchPos.set(x, y, z);
-          this.scratchQuat.setFromAxisAngle(this.scratchUp, tile.propYaw[i]!);
+          let facing = tile.propYaw[i]!;
+          if (kind === SIGNAL_KIND) {
+            const approach = graph?.matchSignal(x, z, facing);
+            this.signalRefs[idx] = approach?.ref ?? null;
+            facing = approach?.yaw ?? facing;
+          }
+          this.scratchQuat.setFromAxisAngle(this.scratchUp, facing);
           this.scratchScale.set(scale, scale, scale);
           this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
           pool.mesh.setMatrixAt(idx, this.scratchMat);
@@ -252,6 +285,7 @@ export class StreetPropRenderer {
         pool.metaAttr.needsUpdate = true;
       }
     }
+    this.refreshSignals(time);
     this.visibleProps = total;
   }
 

@@ -44,6 +44,7 @@ import {
   TransitLibraryLoader,
   fetchTransitRoutes,
 } from './world/traffic/PublicTransport';
+import { PlatformClearance, tramPlatforms } from './world/traffic/TramPlatforms';
 import { TrafficSimulation } from './world/traffic/TrafficSimulation';
 import {
   PropLibraryLoader,
@@ -317,6 +318,7 @@ async function bootstrap(): Promise<void> {
       envStreamer = streamer;
       streamer.update(player.getSnapshot().position);
 
+      const clearance = new PlatformClearance();
       // Initialize citywide street furniture & nighttime lamp lighting
       try {
         const pLoader = new PropLibraryLoader('/draco/');
@@ -340,11 +342,13 @@ async function bootstrap(): Promise<void> {
         const pStreamer = new PropStreamer(propManifest.tiles, {
           fetchTile: (entry) => fetchPropTile(entry.id, entry.url),
           onTileLoaded: (tile) => {
+            clearance.addTile(tile);
             pRenderer.addTile(tile);
             lighting.addTile(tile);
             colliders.addPropTile(tile);
           },
           onTileUnloaded: (id) => {
+            clearance.removeTile(id);
             pRenderer.removeTile(id);
             lighting.removeTile(id);
             colliders.removePropTile(id);
@@ -433,6 +437,9 @@ async function bootstrap(): Promise<void> {
             );
             const trRenderer = new PublicTransportRenderer(
               transitLib,
+              transitRoutes,
+              tramPlatforms(transitRoutes),
+              clearance,
               pipeline.sharedUniforms,
               QUALITY_ORDER[qualityIdx] ?? 'high',
             );
@@ -664,7 +671,7 @@ async function bootstrap(): Promise<void> {
       }
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
       vegetationRenderer?.update(pipeline.camera);
-      streetPropRenderer?.update(pipeline.camera);
+      streetPropRenderer?.update(pipeline.camera, roadGraph, trafficSim?.getSimTime() ?? 0);
       parkedVehicleRenderer?.update(pipeline.camera);
       if (trafficSim) {
         trafficRenderer?.update(trafficSim, pipeline.camera, nightMode ? 1 : 0);
