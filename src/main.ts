@@ -5,6 +5,7 @@ import { DEFAULT_CORE_CONFIG, EventBus, GameLoop, ThreeAudioManager } from './co
 import { InputRig } from './input/InputRig';
 import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
 import { EnvironmentColliders } from './physics/EnvironmentColliders';
+import { VehicleColliders } from './physics/VehicleColliders';
 import { SwingController } from './player/SwingController';
 import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
 import { bindGlbMaterials } from './render/materialBinder';
@@ -12,6 +13,7 @@ import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
 import { ParkedVehicleRenderer } from './render/ParkedVehicleRenderer';
 import { StreetPropRenderer } from './render/StreetPropRenderer';
+import { TrafficRenderer } from './render/TrafficRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
@@ -30,6 +32,13 @@ import {
 } from './world/environment/ParkedVehicleLoader';
 import { ParkedVehicleStreamer } from './world/environment/ParkedVehicleStreamer';
 import { PropStreamer } from './world/environment/PropStreamer';
+import {
+  RoadGraph,
+  TrafficStreamer,
+  fetchRoadGraphTile,
+  fetchTrafficManifest,
+} from './world/traffic/RoadGraph';
+import { TrafficSimulation } from './world/traffic/TrafficSimulation';
 import {
   PropLibraryLoader,
   fetchPropManifest,
@@ -209,6 +218,11 @@ async function bootstrap(): Promise<void> {
   let vehLibLoader: VehicleLibraryLoader | null = null;
   let parkedStreamer: ParkedVehicleStreamer | null = null;
   let parkedVehicleRenderer: ParkedVehicleRenderer | null = null;
+  let roadGraph: RoadGraph | null = null;
+  let trafficStreamer: TrafficStreamer | null = null;
+  let trafficSim: TrafficSimulation | null = null;
+  let trafficRenderer: TrafficRenderer | null = null;
+  let vehicleColliders: VehicleColliders | null = null;
   let envLighting: EnvironmentLighting | null = null;
   let seasonIdx = SEASON_ORDER.indexOf('summer');
   let qualityIdx = QUALITY_ORDER.indexOf('high');
@@ -365,6 +379,38 @@ async function bootstrap(): Promise<void> {
         });
         parkedStreamer = vStreamer;
         vStreamer.update(player.getSnapshot().position);
+
+        // Initialize citywide moving traffic sharing the already-loaded VehicleGeometrySet
+        try {
+          const trafficManifest = await fetchTrafficManifest('/world/traffic/manifest.json');
+          const graph = new RoadGraph();
+          const sim = new TrafficSimulation(graph, QUALITY_ORDER[qualityIdx] ?? 'high');
+          const tRenderer = new TrafficRenderer(
+            vehLib,
+            pipeline.sharedUniforms,
+            QUALITY_ORDER[qualityIdx] ?? 'high',
+          );
+          const vColliders = new VehicleColliders(physics, vehLib.catalog);
+          roadGraph = graph;
+          trafficSim = sim;
+          trafficRenderer = tRenderer;
+          vehicleColliders = vColliders;
+          pipeline.scene.add(tRenderer.group);
+
+          const tStreamer = new TrafficStreamer(trafficManifest.tiles, {
+            fetchTile: (entry) => fetchRoadGraphTile(entry.id, entry.url),
+            onTileLoaded: (tile) => {
+              graph.addTile(tile);
+            },
+            onTileUnloaded: (id) => {
+              graph.removeTile(id);
+            },
+          });
+          trafficStreamer = tStreamer;
+          tStreamer.update(player.getSnapshot().position);
+        } catch (trafficError) {
+          console.warn('Moving traffic unavailable:', trafficError);
+        }
       } catch (vehError) {
         console.warn('Parked vehicles environment unavailable:', vehError);
         vehLibLoader?.dispose();
@@ -432,6 +478,8 @@ async function bootstrap(): Promise<void> {
       vegetationRenderer?.setQuality(nextQuality);
       streetPropRenderer?.setQuality(nextQuality);
       parkedVehicleRenderer?.setQuality(nextQuality);
+      trafficSim?.setQuality(nextQuality);
+      trafficRenderer?.setQuality(nextQuality);
     }
   });
 
@@ -565,11 +613,19 @@ async function bootstrap(): Promise<void> {
       envStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       propStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       parkedStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
+      trafficStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       envColliders?.update(playerSnap.position);
+      trafficSim?.step(frameDt, playerSnap.position);
+      if (trafficSim) {
+        vehicleColliders?.update(trafficSim, playerSnap.position);
+      }
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
       vegetationRenderer?.update(pipeline.camera);
       streetPropRenderer?.update(pipeline.camera);
       parkedVehicleRenderer?.update(pipeline.camera);
+      if (trafficSim) {
+        trafficRenderer?.update(trafficSim, pipeline.camera, nightMode ? 1 : 0);
+      }
       envLighting?.update(playerSnap.position.x, playerSnap.position.z);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
@@ -587,10 +643,14 @@ async function bootstrap(): Promise<void> {
     envStreamer?.dispose();
     propStreamer?.dispose();
     parkedStreamer?.dispose();
+    trafficStreamer?.dispose();
     envColliders?.dispose();
+    vehicleColliders?.dispose();
     vegetationRenderer?.dispose();
     streetPropRenderer?.dispose();
+    trafficRenderer?.dispose();
     parkedVehicleRenderer?.dispose();
+    roadGraph?.dispose();
     envLighting?.dispose();
     vegLibLoader?.dispose();
     propLibLoader?.dispose();

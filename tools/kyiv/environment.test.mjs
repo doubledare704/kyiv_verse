@@ -7,6 +7,8 @@ import {
   KPRK_VERSION,
   KPRP_MAGIC,
   KPRP_VERSION,
+  KRGD_MAGIC,
+  KRGD_VERSION,
   KVEG_MAGIC,
   KVEG_VERSION,
   QUALITY_ORDER,
@@ -19,6 +21,14 @@ import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStre
 import { PropStreamer } from '../../src/world/environment/PropStreamer.ts';
 import { ParkedVehicleStreamer } from '../../src/world/environment/ParkedVehicleStreamer.ts';
 import { EnvironmentColliders } from '../../src/physics/EnvironmentColliders.ts';
+import { VehicleColliders } from '../../src/physics/VehicleColliders.ts';
+import {
+  FLAG_SIGNAL_END,
+  RoadGraph,
+  parseRoadGraphBinary,
+} from '../../src/world/traffic/RoadGraph.ts';
+import { getSignalState } from '../../src/world/traffic/TrafficSignals.ts';
+import { TrafficSimulation } from '../../src/world/traffic/TrafficSimulation.ts';
 
 function buildSampleKveg(originX = -1050, originZ = -1050) {
   const cellGrid = 10;
@@ -394,4 +404,116 @@ test('parses KPRK v1 binary, streams parked vehicles, and activates nearby cuboi
   colliders.removeParkedTile('center');
   assert.equal(colliders.activeVehicleCount, 0);
   colliders.dispose();
+});
+
+function buildSampleKrgd(originX = -1050, originZ = -1050) {
+  const laneCount = 2;
+  const pointCount = 4;
+  const buf = new ArrayBuffer(32 + laneCount * 28 + pointCount * 12);
+  const view = new DataView(buf);
+  view.setUint32(0, KRGD_MAGIC, true);
+  view.setUint16(4, KRGD_VERSION, true);
+  view.setUint16(6, 0, true);
+  view.setInt32(8, originX, true);
+  view.setInt32(12, originZ, true);
+  view.setUint32(16, laneCount, true);
+  view.setUint32(20, pointCount, true);
+  view.setUint32(24, 1, true); // signalCount
+
+  // Lane 0: node 10 -> node 20 (signalized at end), 150 m along +X
+  let o = 32;
+  view.setUint32(o, 10, true);
+  view.setUint32(o + 4, 20, true);
+  view.setUint32(o + 8, 0, true);
+  view.setUint16(o + 12, 2, true);
+  view.setUint16(o + 14, 1500, true);
+  view.setUint8(o + 16, 1); // primary
+  view.setUint8(o + 17, 50); // 50 km/h
+  view.setUint8(o + 18, FLAG_SIGNAL_END);
+  view.setUint8(o + 19, 0);
+  view.setFloat32(o + 20, 175, true);
+  view.setFloat32(o + 24, 0, true);
+
+  // Lane 1: node 20 -> node 10 (loop back for continuous handoff)
+  o = 32 + 28;
+  view.setUint32(o, 20, true);
+  view.setUint32(o + 4, 10, true);
+  view.setUint32(o + 8, 2, true);
+  view.setUint16(o + 12, 2, true);
+  view.setUint16(o + 14, 1500, true);
+  view.setUint8(o + 16, 1);
+  view.setUint8(o + 17, 50);
+  view.setUint8(o + 18, 0);
+  view.setUint8(o + 19, 0);
+  view.setFloat32(o + 20, 325, true);
+  view.setFloat32(o + 24, 0, true);
+
+  const pBase = 32 + laneCount * 28;
+  const coords = [
+    [100, 10, 0],
+    [250, 10, 0],
+    [250, 10, 0],
+    [400, 10, 0],
+  ];
+  for (let i = 0; i < coords.length; i += 1) {
+    const [x, y, z] = coords[i];
+    view.setFloat32(pBase + i * 12, x, true);
+    view.setFloat32(pBase + i * 12 + 4, y, true);
+    view.setFloat32(pBase + i * 12 + 8, z, true);
+  }
+  return buf;
+}
+
+test('parses KRGD v1 road graph, cycles signals, simulates traffic and kinematic colliders', () => {
+  const tile = parseRoadGraphBinary('center', buildSampleKrgd());
+  assert.equal(tile.laneCount, 2);
+  assert.equal(tile.pointCount, 4);
+  assert.equal(tile.signalCount, 1);
+  assert(Math.abs(tile.lengthMeters[0] - 150) < 0.01);
+
+  // Signal phases are deterministic and cycle through green/yellow/red
+  assert.equal(getSignalState(0, 0, 0), 'green');
+  assert.equal(getSignalState(21, 0, 0), 'yellow');
+  assert.equal(getSignalState(23.5, 0, 0), 'red');
+  assert.equal(getSignalState(24, 1, 0), 'green');
+
+  const graph = new RoadGraph();
+  graph.addTile(tile);
+  const sim = new TrafficSimulation(graph, 'high');
+  // Player at (0, 10, 0): lane midpoints are 175m and 325m away (inside 90..520m spawn band)
+  sim.step(1.5, { x: 0, y: 10, z: 0 }, 8);
+  assert(sim.getActiveCount() > 0, 'traffic simulation should spawn agents');
+
+  // VehicleColliders activates kinematic cuboids near moving agents and disposes when far
+  let poseUpdates = 0;
+  const active = new Map();
+  const fakePhysics = {
+    registerKinematicCuboidCollider(id) {
+      active.set(id, true);
+      return {
+        chunkId: id,
+        setPose() { poseUpdates += 1; },
+        dispose() { active.delete(id); },
+      };
+    },
+  };
+  const vColliders = new VehicleColliders(fakePhysics, {
+    version: 1,
+    vehicles: Array.from({ length: 10 }, (_, i) => ({
+      index: i, id: `v${i}`, category: 'passenger', length: 4.5, width: 1.8, height: 1.5, weight: 0.1, isTaxi: false,
+      lod0: { url: '', triangles: 10 }, lod1: { url: '', triangles: 10 },
+    })),
+  });
+
+  const firstActive = sim.getAgents().find((a) => a.active);
+  assert(firstActive);
+  vColliders.update(sim, { x: firstActive.currPos.x, y: firstActive.currPos.y, z: firstActive.currPos.z });
+  assert(vColliders.activeCount >= 1);
+  vColliders.update(sim, { x: firstActive.currPos.x, y: firstActive.currPos.y, z: firstActive.currPos.z });
+  assert(poseUpdates >= 1);
+  // Move far away (> 70m) -> dispose
+  vColliders.update(sim, { x: 5000, y: 10, z: 5000 });
+  assert.equal(vColliders.activeCount, 0);
+  vColliders.dispose();
+  graph.dispose();
 });

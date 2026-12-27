@@ -69,12 +69,20 @@ async function open(browser) {
             const v = vegetationRenderer ? vegetationRenderer.getStats() : null;
             const p = streetPropRenderer ? streetPropRenderer.getStats() : null;
             const c = parkedVehicleRenderer ? parkedVehicleRenderer.getStats() : null;
-            return v ? { ...v, visibleProps: p ? p.visibleProps : 0, visibleVehicles: c ? c.visibleVehicles : 0 } : null;
+            const t = trafficRenderer ? trafficRenderer.getStats() : null;
+            return v ? {
+              ...v,
+              visibleProps: p ? p.visibleProps : 0,
+              visibleVehicles: c ? c.visibleVehicles : 0,
+              visibleTraffic: t ? t.visibleVehicles : 0,
+            } : null;
           },
-          getColliderCount: () => envColliders ? envColliders.activeCount + envColliders.activePropCount + envColliders.activeVehicleCount : 0,
+          getColliderCount: () =>
+            (envColliders ? envColliders.activeCount + envColliders.activePropCount + envColliders.activeVehicleCount : 0) +
+            (vehicleColliders ? vehicleColliders.activeCount : 0),
           waitEnvIdle: async () => {
             const deadline = performance.now() + 20000;
-            while (((envStreamer && !envStreamer.isIdle()) || (propStreamer && !propStreamer.isIdle()) || (parkedStreamer && !parkedStreamer.isIdle())) && performance.now() < deadline) {
+            while (((envStreamer && !envStreamer.isIdle()) || (propStreamer && !propStreamer.isIdle()) || (parkedStreamer && !parkedStreamer.isIdle()) || (trafficStreamer && !trafficStreamer.isIdle())) && performance.now() < deadline) {
               await new Promise(r => setTimeout(r, 50));
             }
           },`
@@ -136,6 +144,7 @@ function summary(frames, envStats, colliderCount) {
       visClusters: envStats.visibleClusters,
       visProps: envStats.visibleProps ?? 0,
       visVehicles: envStats.visibleVehicles ?? 0,
+      visTraffic: envStats.visibleTraffic ?? 0,
       envTiles: envStats.tiles,
       trunkCols: colliderCount,
     } : {}),

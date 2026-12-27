@@ -18,6 +18,8 @@ export interface QualityPresetConfig {
   readonly vehicleLod0Dist: number;
   readonly vehicleMaxDist: number;
   readonly vehicleDensity: number;
+  readonly trafficMaxVehicles: number;
+  readonly trafficMaxDist: number;
 }
 
 export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
@@ -37,6 +39,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleLod0Dist: 70,
     vehicleMaxDist: 260,
     vehicleDensity: 0.45,
+    trafficMaxVehicles: 90,
+    trafficMaxDist: 360,
   },
   medium: {
     id: 'medium',
@@ -54,6 +58,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleLod0Dist: 110,
     vehicleMaxDist: 360,
     vehicleDensity: 0.75,
+    trafficMaxVehicles: 150,
+    trafficMaxDist: 460,
   },
   high: {
     id: 'high',
@@ -71,6 +77,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleLod0Dist: 150,
     vehicleMaxDist: 460,
     vehicleDensity: 1.0,
+    trafficMaxVehicles: 220,
+    trafficMaxDist: 560,
   },
   ultra: {
     id: 'ultra',
@@ -88,6 +96,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleLod0Dist: 190,
     vehicleMaxDist: 600,
     vehicleDensity: 1.0,
+    trafficMaxVehicles: 260,
+    trafficMaxDist: 680,
   },
 };
 
@@ -209,6 +219,8 @@ export const KPRP_MAGIC = 0x5052504b; // "KPRP" little-endian
 export const KPRP_VERSION = 1;
 export const KPRK_MAGIC = 0x4b52504b; // "KPRK" little-endian
 export const KPRK_VERSION = 1;
+export const KRGD_MAGIC = 0x4447524b; // "KRGD" little-endian
+export const KRGD_VERSION = 1;
 export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 export const QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high', 'ultra'];
 

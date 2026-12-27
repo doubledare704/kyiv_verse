@@ -1,0 +1,469 @@
+import type { MutableVec3, Vec3 } from '../../physics/contracts.ts';
+import { KRGD_MAGIC, KRGD_VERSION } from '../environment/EnvironmentTypes.ts';
+
+export const FLAG_SIGNAL_END = 1 << 0;
+export const FLAG_PHASE_EW = 1 << 1;
+export const FLAG_BRIDGE = 1 << 2;
+export const FLAG_ROUNDABOUT = 1 << 3;
+
+export interface TrafficTileEntry {
+  readonly id: string;
+  readonly minX: number;
+  readonly minZ: number;
+  readonly maxX: number;
+  readonly maxZ: number;
+  readonly url: string;
+  readonly bytes: number;
+  readonly laneCount: number;
+  readonly pointCount: number;
+  readonly signalCount: number;
+}
+
+export interface TrafficManifest {
+  readonly version: number;
+  readonly tileSize: number;
+  readonly totalLanes: number;
+  readonly totalPoints: number;
+  readonly totalSignals: number;
+  readonly totalBridgeLanes: number;
+  readonly totalBytes: number;
+  readonly classCounts: Readonly<Record<string, number>>;
+  readonly tiles: readonly TrafficTileEntry[];
+}
+
+export interface ParsedRoadTile {
+  readonly id: string;
+  readonly originX: number;
+  readonly originZ: number;
+  readonly laneCount: number;
+  readonly pointCount: number;
+  readonly signalCount: number;
+  readonly startHash: Uint32Array;
+  readonly endHash: Uint32Array;
+  readonly pointOffset: Uint32Array;
+  readonly pointCountPerLane: Uint16Array;
+  readonly lengthMeters: Float32Array;
+  readonly roadClass: Uint8Array;
+  readonly speedMs: Float32Array;
+  readonly flags: Uint8Array;
+  readonly laneIndex: Uint8Array;
+  readonly midX: Float32Array;
+  readonly midZ: Float32Array;
+  readonly points: Float32Array; // length = pointCount * 3 (x, y, z)
+  /** Cumulative arc length from lane start for each point index (length = pointCount). */
+  readonly cumDist: Float32Array;
+}
+
+export interface LaneRef {
+  readonly tileId: string;
+  readonly tile: ParsedRoadTile;
+  readonly laneIdx: number;
+  readonly key: string;
+}
+
+export function parseRoadGraphBinary(id: string, buffer: ArrayBuffer): ParsedRoadTile {
+  const view = new DataView(buffer);
+  if (buffer.byteLength < 32) {
+    throw new Error(`KRGD tile ${id} too short (${buffer.byteLength} bytes)`);
+  }
+  const magic = view.getUint32(0, true);
+  if (magic !== KRGD_MAGIC) {
+    throw new Error(`KRGD tile ${id} bad magic: 0x${magic.toString(16)}`);
+  }
+  const version = view.getUint16(4, true);
+  if (version !== KRGD_VERSION) {
+    throw new Error(`KRGD tile ${id} unsupported version: ${version}`);
+  }
+  const originX = view.getInt32(8, true);
+  const originZ = view.getInt32(12, true);
+  const laneCount = view.getUint32(16, true);
+  const pointCount = view.getUint32(20, true);
+  const signalCount = view.getUint32(24, true);
+
+  const laneBase = 32;
+  const ptBase = laneBase + laneCount * 28;
+  const expected = ptBase + pointCount * 12;
+  if (buffer.byteLength < expected) {
+    throw new Error(`KRGD tile ${id} truncated: expected ${expected}, got ${buffer.byteLength}`);
+  }
+
+  const startHash = new Uint32Array(laneCount);
+  const endHash = new Uint32Array(laneCount);
+  const pointOffset = new Uint32Array(laneCount);
+  const pointCountPerLane = new Uint16Array(laneCount);
+  const lengthMeters = new Float32Array(laneCount);
+  const roadClass = new Uint8Array(laneCount);
+  const speedMs = new Float32Array(laneCount);
+  const flags = new Uint8Array(laneCount);
+  const laneIndex = new Uint8Array(laneCount);
+  const midX = new Float32Array(laneCount);
+  const midZ = new Float32Array(laneCount);
+
+  for (let i = 0; i < laneCount; i += 1) {
+    const o = laneBase + i * 28;
+    startHash[i] = view.getUint32(o, true);
+    endHash[i] = view.getUint32(o + 4, true);
+    pointOffset[i] = view.getUint32(o + 8, true);
+    pointCountPerLane[i] = view.getUint16(o + 12, true);
+    lengthMeters[i] = view.getUint16(o + 14, true) * 0.1;
+    roadClass[i] = view.getUint8(o + 16);
+    speedMs[i] = view.getUint8(o + 17) / 3.6;
+    flags[i] = view.getUint8(o + 18);
+    laneIndex[i] = view.getUint8(o + 19);
+    midX[i] = view.getFloat32(o + 20, true);
+    midZ[i] = view.getFloat32(o + 24, true);
+  }
+
+  const points = new Float32Array(pointCount * 3);
+  for (let i = 0; i < pointCount; i += 1) {
+    const o = ptBase + i * 12;
+    const p3 = i * 3;
+    points[p3] = view.getFloat32(o, true);
+    points[p3 + 1] = view.getFloat32(o + 4, true);
+    points[p3 + 2] = view.getFloat32(o + 8, true);
+  }
+
+  // Precompute cumulative arc length along each lane for O(log N) / linear pose sampling.
+  const cumDist = new Float32Array(pointCount);
+  for (let i = 0; i < laneCount; i += 1) {
+    const off = pointOffset[i]!;
+    const cnt = pointCountPerLane[i]!;
+    if (cnt === 0) continue;
+    let acc = 0;
+    cumDist[off] = 0;
+    for (let k = 1; k < cnt; k += 1) {
+      const a3 = (off + k - 1) * 3;
+      const b3 = (off + k) * 3;
+      const dx = points[b3]! - points[a3]!;
+      const dy = points[b3 + 1]! - points[a3 + 1]!;
+      const dz = points[b3 + 2]! - points[a3 + 2]!;
+      acc += Math.sqrt(dx * dx + dy * dy + dz * dz);
+      cumDist[off + k] = acc;
+    }
+    lengthMeters[i] = Math.max(acc, 0.1);
+  }
+
+  return {
+    id,
+    originX,
+    originZ,
+    laneCount,
+    pointCount,
+    signalCount,
+    startHash,
+    endHash,
+    pointOffset,
+    pointCountPerLane,
+    lengthMeters,
+    roadClass,
+    speedMs,
+    flags,
+    laneIndex,
+    midX,
+    midZ,
+    points,
+    cumDist,
+  };
+}
+
+export async function fetchTrafficManifest(url: string): Promise<TrafficManifest> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch traffic manifest: ${res.status}`);
+  }
+  return (await res.json()) as TrafficManifest;
+}
+
+export async function fetchRoadGraphTile(id: string, url: string): Promise<ParsedRoadTile> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch road graph tile ${id}: ${res.status}`);
+  }
+  const buf = await res.arrayBuffer();
+  return parseRoadGraphBinary(id, buf);
+}
+
+/**
+ * Zero-allocation pose sampler along a directed lane polyline.
+ */
+export function sampleLanePose(
+  tile: ParsedRoadTile,
+  laneIdx: number,
+  dist: number,
+  outPos: MutableVec3,
+  outDir: MutableVec3,
+): void {
+  const off = tile.pointOffset[laneIdx]!;
+  const cnt = tile.pointCountPerLane[laneIdx]!;
+  const pts = tile.points;
+  const cum = tile.cumDist;
+  const total = tile.lengthMeters[laneIdx]!;
+  const d = dist <= 0 ? 0 : dist >= total ? total : dist;
+
+  let seg = off;
+  const last = off + cnt - 1;
+  while (seg < last - 1 && cum[seg + 1]! < d) {
+    seg += 1;
+  }
+
+  const d0 = cum[seg]!;
+  const d1 = cum[seg + 1]!;
+  const span = Math.max(1e-4, d1 - d0);
+  const t = Math.max(0, Math.min(1, (d - d0) / span));
+
+  const a3 = seg * 3;
+  const b3 = (seg + 1) * 3;
+  const ax = pts[a3]!;
+  const ay = pts[a3 + 1]!;
+  const az = pts[a3 + 2]!;
+  const bx = pts[b3]!;
+  const by = pts[b3 + 1]!;
+  const bz = pts[b3 + 2]!;
+
+  outPos.x = ax + (bx - ax) * t;
+  outPos.y = ay + (by - ay) * t;
+  outPos.z = az + (bz - az) * t;
+
+  const dx = bx - ax;
+  const dy = by - ay;
+  const dz = bz - az;
+  const inv = 1 / Math.max(1e-4, Math.sqrt(dx * dx + dy * dy + dz * dz));
+  outDir.x = dx * inv;
+  outDir.y = dy * inv;
+  outDir.z = dz * inv;
+}
+
+/**
+ * Resident road graph across streamed tiles with cross-tile adjacency lookup.
+ */
+export class RoadGraph {
+  private readonly tiles = new Map<string, ParsedRoadTile>();
+  private readonly outgoing = new Map<number, LaneRef[]>();
+  private readonly refsByTile = new Map<string, LaneRef[]>();
+
+  public get tileCount(): number {
+    return this.tiles.size;
+  }
+
+  public hasTile(tileId: string): boolean {
+    return this.tiles.has(tileId);
+  }
+
+  public getTiles(): IterableIterator<ParsedRoadTile> {
+    return this.tiles.values();
+  }
+
+  public getOutgoing(nodeHash: number): readonly LaneRef[] | undefined {
+    return this.outgoing.get(nodeHash);
+  }
+
+  public getTileRefs(tileId: string): readonly LaneRef[] | undefined {
+    return this.refsByTile.get(tileId);
+  }
+
+  public addTile(tile: ParsedRoadTile): void {
+    if (this.tiles.has(tile.id)) {
+      this.removeTile(tile.id);
+    }
+    this.tiles.set(tile.id, tile);
+    const refs: LaneRef[] = new Array<LaneRef>(tile.laneCount);
+    for (let i = 0; i < tile.laneCount; i += 1) {
+      const ref: LaneRef = {
+        tileId: tile.id,
+        tile,
+        laneIdx: i,
+        key: `${tile.id}:${i}`,
+      };
+      refs[i] = ref;
+      const sh = tile.startHash[i]!;
+      let list = this.outgoing.get(sh);
+      if (!list) {
+        list = [];
+        this.outgoing.set(sh, list);
+      }
+      list.push(ref);
+    }
+    this.refsByTile.set(tile.id, refs);
+  }
+
+  public removeTile(tileId: string): void {
+    const refs = this.refsByTile.get(tileId);
+    if (refs) {
+      for (let i = 0; i < refs.length; i += 1) {
+        const ref = refs[i]!;
+        const sh = ref.tile.startHash[ref.laneIdx]!;
+        const list = this.outgoing.get(sh);
+        if (!list) continue;
+        const idx = list.indexOf(ref);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          if (list.length === 0) {
+            this.outgoing.delete(sh);
+          }
+        }
+      }
+      this.refsByTile.delete(tileId);
+    }
+    this.tiles.delete(tileId);
+  }
+
+  public dispose(): void {
+    this.tiles.clear();
+    this.outgoing.clear();
+    this.refsByTile.clear();
+  }
+}
+
+const DEFAULT_LOAD_RADIUS = 900;
+const DEFAULT_UNLOAD_RADIUS = 1400;
+const DEFAULT_MAX_PENDING = 2;
+
+export interface TrafficStreamActions {
+  fetchTile(entry: TrafficTileEntry): Promise<ParsedRoadTile>;
+  onTileLoaded(tile: ParsedRoadTile, entry: TrafficTileEntry): void;
+  onTileUnloaded(id: string): void;
+}
+
+function tileDistance(entry: TrafficTileEntry, x: number, z: number): number {
+  return Math.hypot(
+    Math.max(entry.minX - x, 0, x - entry.maxX),
+    Math.max(entry.minZ - z, 0, z - entry.maxZ),
+  );
+}
+
+/**
+ * Streams per-tile road graph binary files (`road_<id>.bin`) with velocity prefetch and hysteresis.
+ */
+export class TrafficStreamer {
+  private readonly tiles: readonly TrafficTileEntry[];
+  private readonly actions: TrafficStreamActions;
+  private readonly loadRadius: number;
+  private readonly unloadRadius: number;
+  private readonly maxPending: number;
+
+  private readonly resident = new Set<TrafficTileEntry>();
+  private readonly pending = new Set<TrafficTileEntry>();
+  private readonly retryAt = new Map<TrafficTileEntry, number>();
+
+  private lastX = Infinity;
+  private lastZ = Infinity;
+  private prefX = 0;
+  private prefZ = 0;
+  private nextCheck = 0;
+  private stopped = false;
+
+  public constructor(
+    tiles: readonly TrafficTileEntry[],
+    actions: TrafficStreamActions,
+    options?: { loadRadius?: number; unloadRadius?: number; maxPending?: number },
+  ) {
+    this.tiles = tiles;
+    this.actions = actions;
+    this.loadRadius = options?.loadRadius ?? DEFAULT_LOAD_RADIUS;
+    this.unloadRadius = options?.unloadRadius ?? DEFAULT_UNLOAD_RADIUS;
+    this.maxPending = options?.maxPending ?? DEFAULT_MAX_PENDING;
+  }
+
+  public isIdle(): boolean {
+    return this.pending.size === 0;
+  }
+
+  public get residentCount(): number {
+    return this.resident.size;
+  }
+
+  public update(position: Vec3, velocityX = 0, velocityZ = 0): void {
+    if (this.stopped) return;
+    const now = performance.now();
+    if (
+      Math.abs(position.x - this.lastX) < 60 &&
+      Math.abs(position.z - this.lastZ) < 60 &&
+      now < this.nextCheck
+    ) {
+      return;
+    }
+    this.lastX = position.x;
+    this.lastZ = position.z;
+    const speed = Math.hypot(velocityX, velocityZ);
+    if (speed > 2) {
+      const lookAhead = Math.min(240, speed * 3.8);
+      this.prefX = position.x + (velocityX / speed) * lookAhead;
+      this.prefZ = position.z + (velocityZ / speed) * lookAhead;
+    } else {
+      this.prefX = position.x;
+      this.prefZ = position.z;
+    }
+    this.nextCheck = now + 1000;
+
+    for (const entry of this.resident) {
+      if (
+        tileDistance(entry, this.lastX, this.lastZ) > this.unloadRadius &&
+        tileDistance(entry, this.prefX, this.prefZ) > this.unloadRadius
+      ) {
+        this.resident.delete(entry);
+        this.actions.onTileUnloaded(entry.id);
+      }
+    }
+    this.fill();
+  }
+
+  private fill(): void {
+    const now = performance.now();
+    while (!this.stopped && this.pending.size < this.maxPending) {
+      let nearest: TrafficTileEntry | undefined;
+      let best = this.loadRadius;
+      for (const entry of this.tiles) {
+        if (
+          this.resident.has(entry) ||
+          this.pending.has(entry) ||
+          (this.retryAt.get(entry) ?? 0) > now
+        ) {
+          continue;
+        }
+        const d = Math.min(
+          tileDistance(entry, this.lastX, this.lastZ),
+          tileDistance(entry, this.prefX, this.prefZ),
+        );
+        if (d < best) {
+          best = d;
+          nearest = entry;
+        }
+      }
+      if (!nearest) return;
+      this.pending.add(nearest);
+      void this.load(nearest);
+    }
+  }
+
+  private async load(entry: TrafficTileEntry): Promise<void> {
+    try {
+      const tile = await this.actions.fetchTile(entry);
+      this.retryAt.delete(entry);
+      if (
+        this.stopped ||
+        (tileDistance(entry, this.lastX, this.lastZ) > this.unloadRadius &&
+          tileDistance(entry, this.prefX, this.prefZ) > this.unloadRadius)
+      ) {
+        return;
+      }
+      this.resident.add(entry);
+      this.actions.onTileLoaded(tile, entry);
+    } catch (error) {
+      if (!this.stopped) {
+        console.warn('Failed to stream road graph tile', entry.id, error);
+        this.retryAt.set(entry, performance.now() + 10000);
+      }
+    } finally {
+      this.pending.delete(entry);
+      this.fill();
+    }
+  }
+
+  public dispose(): void {
+    this.stopped = true;
+    for (const entry of this.resident) {
+      this.actions.onTileUnloaded(entry.id);
+    }
+    this.resident.clear();
+  }
+}
