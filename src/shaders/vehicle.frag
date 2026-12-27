@@ -122,10 +122,15 @@ void main() {
         ? night * 1.35
         : night * (0.14 + nightMarker * 0.95);
     lit = mix(lit, vec3(0.98, 0.12, 0.10) * (1.0 + glow), clamp(glow * 0.9, 0.0, 1.0));
-  } else if (part > 4.5) {
-    // Taxi roof sign / amber corner
-    float glow = night * 0.82;
-    lit = mix(lit, vec3(1.0, 0.80, 0.20) * (1.0 + glow * 0.6), clamp(glow * 0.8, 0.0, 1.0));
+  } else if (part > 4.5 && part < 5.5) {
+    // Taxi roof sign / amber corner / transit route LED matrix
+    float glow = night * 0.85 + 0.18;
+    lit = mix(lit, vec3(1.0, 0.78, 0.18) * (1.0 + glow * 0.7), clamp(glow * 0.82, 0.0, 1.0));
+  } else if (part > 5.5) {
+    // Transit passenger cabin windows: cool dark glass by day, warm lit interiors at night
+    vec3 darkGlass = mix(vec3(0.11, 0.16, 0.25), vec3(0.36, 0.48, 0.62), pow(1.0 - max(0.0, dot(N, V)), 2.2));
+    vec3 warmInterior = vec3(1.0, 0.84, 0.52) * 1.35;
+    lit = mix(darkGlass, warmInterior, night * 0.90);
   }
 
   vec3 finalCol = vehAir(max(lit, vec3(0.002)), p);

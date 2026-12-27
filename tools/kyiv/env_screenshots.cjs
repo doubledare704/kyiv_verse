@@ -40,8 +40,12 @@ async function main() {
               }
             },
             stepTraffic: (pos) => {
-              if (!trafficSim) return;
-              for (let k = 0; k < 25; k++) trafficSim.step(0.05, pos);
+              if (trafficSim) {
+                for (let k = 0; k < 25; k++) trafficSim.step(0.05, pos);
+              }
+              if (transitSim) {
+                for (let k = 0; k < 25; k++) transitSim.step(0.05, pos);
+              }
             },
             pose: null,
           };

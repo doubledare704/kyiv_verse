@@ -20,6 +20,7 @@ export interface QualityPresetConfig {
   readonly vehicleDensity: number;
   readonly trafficMaxVehicles: number;
   readonly trafficMaxDist: number;
+  readonly transitMaxVehicles: number;
 }
 
 export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
@@ -41,6 +42,7 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleDensity: 0.45,
     trafficMaxVehicles: 90,
     trafficMaxDist: 360,
+    transitMaxVehicles: 30,
   },
   medium: {
     id: 'medium',
@@ -60,6 +62,7 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleDensity: 0.75,
     trafficMaxVehicles: 150,
     trafficMaxDist: 460,
+    transitMaxVehicles: 50,
   },
   high: {
     id: 'high',
@@ -79,6 +82,7 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleDensity: 1.0,
     trafficMaxVehicles: 220,
     trafficMaxDist: 560,
+    transitMaxVehicles: 70,
   },
   ultra: {
     id: 'ultra',
@@ -98,6 +102,7 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     vehicleDensity: 1.0,
     trafficMaxVehicles: 260,
     trafficMaxDist: 680,
+    transitMaxVehicles: 80,
   },
 };
 
@@ -221,6 +226,8 @@ export const KPRK_MAGIC = 0x4b52504b; // "KPRK" little-endian
 export const KPRK_VERSION = 1;
 export const KRGD_MAGIC = 0x4447524b; // "KRGD" little-endian
 export const KRGD_VERSION = 1;
+export const KTRN_MAGIC = 0x4e52544b; // "KTRN" little-endian
+export const KTRN_VERSION = 1;
 export const SEASON_ORDER: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 export const QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high', 'ultra'];
 
@@ -363,4 +370,21 @@ export interface ParsedParkedTile {
   readonly kind: Uint8Array;       // 0..9
   readonly colorIdx: Uint8Array;   // 0..15
   readonly flags: Uint8Array;      // bit 0 = subtle night marker
+}
+
+export interface TransitCatalogEntry {
+  readonly index: number;
+  readonly id: string;
+  readonly mode: 'bus' | 'trolleybus' | 'marshrutka' | 'tram';
+  readonly length: number;
+  readonly width: number;
+  readonly height: number;
+  readonly cruiseMs: number;
+  readonly lod0: VehicleLodEntry;
+  readonly lod1: VehicleLodEntry;
+}
+
+export interface TransitCatalog {
+  readonly version: number;
+  readonly transit: readonly TransitCatalogEntry[];
 }
