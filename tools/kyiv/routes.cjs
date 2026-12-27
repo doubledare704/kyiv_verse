@@ -1,4 +1,4 @@
-// Landmark routes against Vite dev: BASE_URL=... node routes.cjs [capped|uncapped] [out.json]
+// Landmark routes against Vite dev: BASE_URL=... node routes.cjs [capped|uncapped] [out.json] [routes, e.g. EF]
 // Every frame places the player on a fixed path, so two builds see identical work.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,8 +12,15 @@ const ROUTES = {
     [105, 14, 775], [70, 60, 850], [150, -200, 900], [165, -196, 829], [240, 60, 800], [230, 6, 815]] },
   B: { path: HOTEL },
   D: { path: HOTEL, night: true },
+  // Bridges: Parkovyi, Metro, Paton, Darnytskyi, then Pivnichnyi, railway, Podilskyi, Havanskyi.
+  E: { speed: 90, path: [[500, -50, -1080], [600, -38, -1240], [700, -45, -1400], [900, -60, -1300], [1500, -70, -500],
+    [2200, -60, 200], [2480, -40, 380], [2800, -38, 250], [3150, -45, 100], [3400, -60, 600], [3400, -50, 1500],
+    [3300, -45, 2240], [3600, -34, 2190], [4000, -34, 2000], [4150, -60, 2300], [4200, -60, 2900], [4300, -50, 3230]] },
+  F: { speed: 90, path: [[300, -60, -4850], [600, -35, -5000], [1000, -60, -5190], [1200, -90, -4700], [1600, -50, -4310],
+    [1200, -90, -3700], [900, -60, -3050], [600, -60, -3130], [250, -50, -2800], [47, -30, -2556]] },
 };
 const SPEED = 60;
+const chosen = Object.entries(ROUTES).filter(([name]) => (process.argv[4] ?? 'ABD').includes(name));
 const uncapped = process.argv[2] === 'uncapped';
 
 async function open(browser) {
@@ -74,7 +81,7 @@ function summary(frames) {
   };
 }
 
-async function fly(page, { path, night }) {
+async function fly(page, { path, night, speed = SPEED }) {
   await page.evaluate(async ({ path, night, speed }) => {
     const { player, springCamera, stream, physics, pipeline } = probe;
     pipeline.setNight(night ? 1 : 0);
@@ -132,7 +139,7 @@ async function fly(page, { path, night }) {
         if (d >= length) { probe.pose = null; probe.done = probe.frames.slice(); resolve(); } else pose(d);
       };
     });
-  }, { path, night, speed: SPEED });
+  }, { path, night, speed });
   const { frames, lods } = await page.evaluate(() => ({ frames: probe.done, lods: probe.lods }));
   return { ...summary(frames), lods };
 }
@@ -164,8 +171,8 @@ async function resources(page, session) {
     const { page, errors } = await open(browser);
     const session = await page.context().newCDPSession(page);
     out.startMs = Math.round(await page.evaluate(() => probe.ready));
-    for (const [name, route] of Object.entries(ROUTES)) out.routes[name] = await fly(page, route);
-    if (!uncapped) {
+    for (const [name, route] of chosen) out.routes[name] = await fly(page, route);
+    if (!uncapped && !process.argv[4]) {
       // Route C: leave the landmark district and return, watching for retained buffers.
       for (let i = 0; i < 4; i++) {
         for (const [x, z] of [[-9000, 0], [0, -200]]) {

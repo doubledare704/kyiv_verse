@@ -104,6 +104,10 @@ const LANDMARK_SPECS: ReadonlyMap<string, SurfaceBindingSpec> = new Map([
   ['landmark_signage_blue', landmarkSpec(WeaveKind.Plain, -1.7)],
 ]);
 
+/** `landmark_paint_<bridge>` slots differ only in color, which the GLB carries. */
+const PAINT_PREFIX = 'landmark_paint_';
+const PAINT_SPEC = landmarkSpec(WeaveKind.Paint, -0.2);
+
 const scratchColor = new THREE.Color();
 
 function createMulberry32(seed: number): () => number {
@@ -579,7 +583,8 @@ export function bindGlbMaterials(
     if (!primarySource) return;
 
     const surfaceType = resolveSurfaceType(primarySource.name || obj.name, fallback);
-    const spec = LANDMARK_SPECS.get(primarySource.name) ?? getSurfaceSpec(surfaceType);
+    const spec = LANDMARK_SPECS.get(primarySource.name) ??
+      (primarySource.name.startsWith(PAINT_PREFIX) ? PAINT_SPEC : getSurfaceSpec(surfaceType));
 
     let tint: THREE.Color | undefined;
     let emissiveStrength = 0;

@@ -10,8 +10,9 @@ The streaming bounds also include protruding geometry.
 The game requests up to two pairs concurrently within 2,400 m of a tile's bounds,
 unloads beyond 3,100 m and retains spawn for resets. Generated pairs use Draco
 compression for both files. The collider contains terrain and building surfaces.
-The terrain includes water surfaces. The road ribbons are decorative. Bridges,
-tunnels, individual trees and precise roofs outside the original center are not modeled.
+The terrain includes water surfaces. The road ribbons are decorative. Thirteen bridges are
+modeled by hand (see Bridges). Smaller bridges and overpasses, tunnels, individual trees and
+precise roofs outside the original center are not modeled.
 
 ## Data and accuracy
 
@@ -101,6 +102,26 @@ The last step writes public/world/landmarks and the manifest entries. The unmodi
 files are those produced by center.py, also in git at fd33972. Results are in
 [docs/landmarks](../../docs/landmarks/README.md).
 
+## Bridges
+
+Hand-modeled bridges are landmark chunks with `surfaceTag: "bridge"`. `survey.py` collects their mapped
+outlines, ways and nearby terrain from an Overpass JSON export. `bridge_tiles.py` levels the river near
+them, removes the flat road ribbons and the generic boxes that stood in for pylons, cuts ground that
+would cover a deck and lowers bank walls to the new ground. It must read the tiles as `build.py` writes them, also in git at fd33972,
+because leveling twice would shift the banks again.
+
+```sh
+python tools/kyiv/landmarks/survey.py overpass.json N50E030.hgt.gz tools/kyiv/landmarks/survey.json
+python tools/kyiv/landmarks/bridge_tiles.py ORIGINAL_WORLD staging
+cp staging/kyiv_grid_*.glb public/world/
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- --blend ~/Desktop/kyiv_map/kyiv_bridges.blend bridges
+```
+
+`bridge_tiles.py` also levels survey.json, so run `survey.py` again before repeating it. Preview a bridge with
+`blender -b --factory-startup -P tools/kyiv/landmarks/bridge_render.py -- NAME LOD SHOTS.json OUT [--final]`;
+LOD -1 shows the collider and `--backs` paints reversed faces red. Results are in
+[docs/bridges](../../docs/bridges/README.md).
+
 ## Browser profiling
 
 Run `npm run dev`, then `node tools/kyiv/profile.cjs` with Playwright available to
@@ -119,4 +140,5 @@ Verification checks that both decoded surfaces cover that perimeter and that
 building vertex sets match across visual and collider layers.
 
 `node tools/kyiv/routes.cjs [capped|uncapped] [out.json]` flies fixed routes past the landmarks and
-then streams the district out and in. `node tools/kyiv/landing.cjs` checks landing on every landmark.
+then streams the district out and in; a third argument such as `EF` flies only the bridge routes.
+`node tools/kyiv/landing.cjs` checks landing on every landmark and bridge.

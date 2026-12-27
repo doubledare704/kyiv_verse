@@ -187,5 +187,278 @@
       "triangles": 1983,
       "kB": 29.6
     }
+  },
+  "parkovyi": {
+    "lod0": {
+      "triangles": 49684,
+      "kB": 304.4,
+      "materials": 15
+    },
+    "lod1": {
+      "triangles": 4128,
+      "kB": 46.5,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 1576,
+      "kB": 20.4,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 1916,
+      "kB": 24.8
+    }
+  },
+  "glass": {
+    "lod0": {
+      "triangles": 32292,
+      "kB": 270.6,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 5422,
+      "kB": 62.7,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1000,
+      "kB": 20.0,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 876,
+      "kB": 11.6
+    }
+  },
+  "venetian": {
+    "lod0": {
+      "triangles": 18310,
+      "kB": 135.2,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 2746,
+      "kB": 35.1,
+      "materials": 9
+    },
+    "lod2": {
+      "triangles": 1174,
+      "kB": 16.8,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 1538,
+      "kB": 21.0
+    }
+  },
+  "metro": {
+    "lod0": {
+      "triangles": 74497,
+      "kB": 437.4,
+      "materials": 20
+    },
+    "lod1": {
+      "triangles": 11301,
+      "kB": 98.8,
+      "materials": 17
+    },
+    "lod2": {
+      "triangles": 2457,
+      "kB": 30.7,
+      "materials": 10
+    },
+    "collider": {
+      "triangles": 1632,
+      "kB": 23.7
+    }
+  },
+  "rusanivka_metro": {
+    "lod0": {
+      "triangles": 28704,
+      "kB": 185.7,
+      "materials": 15
+    },
+    "lod1": {
+      "triangles": 1868,
+      "kB": 30.6,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 758,
+      "kB": 15.8,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 582,
+      "kB": 8.8
+    }
+  },
+  "paton": {
+    "lod0": {
+      "triangles": 71510,
+      "kB": 412.4,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 10470,
+      "kB": 82.9,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 2218,
+      "kB": 25.2,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 1376,
+      "kB": 20.1
+    }
+  },
+  "darnytskyi": {
+    "lod0": {
+      "triangles": 62884,
+      "kB": 326.5,
+      "materials": 12
+    },
+    "lod1": {
+      "triangles": 7462,
+      "kB": 70.4,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 1480,
+      "kB": 23.5,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 1772,
+      "kB": 23.8
+    }
+  },
+  "darnytsia_rail": {
+    "lod0": {
+      "triangles": 53086,
+      "kB": 329.0,
+      "materials": 11
+    },
+    "lod1": {
+      "triangles": 8256,
+      "kB": 70.3,
+      "materials": 10
+    },
+    "lod2": {
+      "triangles": 2008,
+      "kB": 24.4,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 2044,
+      "kB": 29.1
+    }
+  },
+  "podilskyi": {
+    "lod0": {
+      "triangles": 47322,
+      "kB": 339.3,
+      "materials": 12
+    },
+    "lod1": {
+      "triangles": 11382,
+      "kB": 110.1,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 2112,
+      "kB": 29.5,
+      "materials": 9
+    },
+    "collider": {
+      "triangles": 2428,
+      "kB": 34.0
+    }
+  },
+  "rybalskyi_rail": {
+    "lod0": {
+      "triangles": 38712,
+      "kB": 182.9,
+      "materials": 9
+    },
+    "lod1": {
+      "triangles": 12258,
+      "kB": 62.5,
+      "materials": 7
+    },
+    "lod2": {
+      "triangles": 2072,
+      "kB": 22.8,
+      "materials": 7
+    },
+    "collider": {
+      "triangles": 1628,
+      "kB": 25.0
+    }
+  },
+  "pivnichnyi": {
+    "lod0": {
+      "triangles": 36578,
+      "kB": 241.3,
+      "materials": 17
+    },
+    "lod1": {
+      "triangles": 4881,
+      "kB": 55.6,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 1168,
+      "kB": 23.7,
+      "materials": 12
+    },
+    "collider": {
+      "triangles": 2326,
+      "kB": 29.5
+    }
+  },
+  "pivdennyi": {
+    "lod0": {
+      "triangles": 67335,
+      "kB": 424.2,
+      "materials": 15
+    },
+    "lod1": {
+      "triangles": 9714,
+      "kB": 94.7,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 2091,
+      "kB": 31.6,
+      "materials": 10
+    },
+    "collider": {
+      "triangles": 3603,
+      "kB": 48.5
+    }
+  },
+  "havanskyi": {
+    "lod0": {
+      "triangles": 32748,
+      "kB": 218.2,
+      "materials": 15
+    },
+    "lod1": {
+      "triangles": 3976,
+      "kB": 46.8,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 812,
+      "kB": 12.9,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 1400,
+      "kB": 17.9
+    }
   }
 }

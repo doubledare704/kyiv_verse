@@ -27,6 +27,383 @@
       "surfaceTag": "building"
     },
     {
+      "id": "landmark_darnytskyi",
+      "name": "Darnytskyi Bridge",
+      "visualUrl": "/world/landmarks/darnytskyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/darnytskyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3343,
+          "y": -6,
+          "z": 2777
+        },
+        "max": {
+          "x": 5412,
+          "y": 39,
+          "z": 3655
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/darnytskyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/darnytskyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_darnytsia_rail",
+      "name": "Darnytsia Rail Bridge",
+      "visualUrl": "/world/landmarks/darnytsia_rail/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/darnytsia_rail/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3644,
+          "y": -6,
+          "z": 2889
+        },
+        "max": {
+          "x": 5115,
+          "y": 41,
+          "z": 3476
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/darnytsia_rail/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/darnytsia_rail/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_podilskyi",
+      "name": "Podilskyi Bridge",
+      "visualUrl": "/world/landmarks/podilskyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/podilskyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -279,
+          "y": -9,
+          "z": -3521
+        },
+        "max": {
+          "x": 2770,
+          "y": 76,
+          "z": -2901
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/podilskyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/podilskyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_rybalskyi_rail",
+      "name": "Rybalskyi Rail Bridge",
+      "visualUrl": "/world/landmarks/rybalskyi_rail/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/rybalskyi_rail/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 637,
+          "y": -6,
+          "z": -4327
+        },
+        "max": {
+          "x": 2539,
+          "y": 34,
+          "z": -4286
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/rybalskyi_rail/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/rybalskyi_rail/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_metro",
+      "name": "Metro Bridge",
+      "visualUrl": "/world/landmarks/metro/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/metro/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 2377,
+          "y": -6,
+          "z": 64
+        },
+        "max": {
+          "x": 3304,
+          "y": 32,
+          "z": 457
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/metro/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/metro/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_rusanivka_metro",
+      "name": "Rusanivka Metro Bridge",
+      "visualUrl": "/world/landmarks/rusanivka_metro/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/rusanivka_metro/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 4042,
+          "y": -5,
+          "z": -442
+        },
+        "max": {
+          "x": 4383,
+          "y": 20,
+          "z": -270
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/rusanivka_metro/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/rusanivka_metro/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_paton",
+      "name": "Paton Bridge",
+      "visualUrl": "/world/landmarks/paton/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/paton/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3329,
+          "y": -5,
+          "z": 1633
+        },
+        "max": {
+          "x": 4752,
+          "y": 33,
+          "z": 2312
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/paton/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/paton/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_parkovyi",
+      "name": "Parkovyi Bridge",
+      "visualUrl": "/world/landmarks/parkovyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/parkovyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 516,
+          "y": -5,
+          "z": -1506
+        },
+        "max": {
+          "x": 783,
+          "y": 52,
+          "z": -1104
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/parkovyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/parkovyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_glass",
+      "name": "Glass Bridge",
+      "visualUrl": "/world/landmarks/glass/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/glass/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 141,
+          "y": 45,
+          "z": -1160
+        },
+        "max": {
+          "x": 347,
+          "y": 79,
+          "z": -1090
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/glass/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/glass/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_venetian",
+      "name": "Venetian Bridge",
+      "visualUrl": "/world/landmarks/venetian/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/venetian/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 3511,
+          "y": -5,
+          "z": -484
+        },
+        "max": {
+          "x": 3635,
+          "y": 22,
+          "z": -226
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/venetian/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/venetian/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_havanskyi",
+      "name": "Havanskyi Bridge",
+      "visualUrl": "/world/landmarks/havanskyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/havanskyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -12,
+          "y": -6,
+          "z": -2888
+        },
+        "max": {
+          "x": 325,
+          "y": 26,
+          "z": -2502
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/havanskyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/havanskyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pivdennyi",
+      "name": "Pivdennyi Bridge",
+      "visualUrl": "/world/landmarks/pivdennyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pivdennyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 2783,
+          "y": -6,
+          "z": 5047
+        },
+        "max": {
+          "x": 5180,
+          "y": 141,
+          "z": 5642
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/pivdennyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pivdennyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pivnichnyi",
+      "name": "Pivnichnyi Bridge",
+      "visualUrl": "/world/landmarks/pivnichnyi/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pivnichnyi/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 333,
+          "y": -6,
+          "z": -5307
+        },
+        "max": {
+          "x": 1209,
+          "y": 124,
+          "z": -4865
+        }
+      },
+      "surfaceTag": "bridge",
+      "details": [
+        {
+          "url": "/world/landmarks/pivnichnyi/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pivnichnyi/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
       "id": "landmark_gulliver",
       "name": "Gulliver",
       "visualUrl": "/world/landmarks/gulliver/visual_lod2.glb",

@@ -11,13 +11,14 @@ import math
 
 import numpy as np
 
-from bridge_kit import (WATER, Axis, bar, block, column, dashes, lamp, middle, pill, rail, slab,
-                        strip, way)
+from bridge_kit import (WATER, Axis, block, column, dashes, lamp, middle, pill, slab, strip,
+                        way)
 from kit import PALETTE, Part, body, oriented, sheet
 
 PALETTE.update(
     landmark_paint_metro_rail="5fb0cc",
     landmark_paint_metro_train="2467b0",
+    landmark_paint_metro_post="7da878",
     landmark_paint_rusanivka_rust="5e4032",
     landmark_paint_paton_pier="c0a67c",
     landmark_paint_paton_girder="55564e",
@@ -78,6 +79,22 @@ def upright(part, pos, u0, u1, y0, y1, w, mat, sides=(-1, 1)):
         at = w + 0.008 * side
         ring = [pos(u0, at, y0), pos(u1, at, y0), pos(u1, at, y1), pos(u0, at, y1)]
         part.face(ring[::side], mat)
+
+
+def two_sided(part, ring, mat, thick=0.004):
+    """A flat piece seen from both sides; the faces stand apart or the final weld drops one."""
+    a = np.array(ring, float)
+    normal = np.cross(a, np.roll(a, -1, axis=0)).sum(axis=0)
+    shift = normal / np.linalg.norm(normal) * thick / 2
+    part.face([tuple(v) for v in a + shift], mat)
+    part.face([tuple(v) for v in (a - shift)[::-1]], mat)
+
+
+def slant(part, pos, u, y0, y1, w, mat, wide=0.11):
+    """Flat bar turned 45 degrees, so it shows both from the side and along the deck."""
+    half = wide / 2.8
+    two_sided(part, [pos(u - half, w - half, y0), pos(u + half, w + half, y0), pos(u + half, w + half, y1),
+                     pos(u - half, w - half, y1)], mat)
 
 
 def fence(part, pos, us, w, y, height, post, mat, pickets=0.0):
@@ -168,6 +185,7 @@ def spin(part, axis, u, w, profile, n, mat, base=None, **kw):
 M_PIERS = (41.1, 125.6, 228.5, 347.6, 466.7, 569.6, 654.1)
 M_SPRING = (2.0, 2.5, 3.5, 4.0, 3.5, 2.5, 2.0)  # absolute underside of the ribs at each pier
 M_END = 695.3
+M_WEST = -14.0  # where the road deck meets the embankment
 M_SUPPORTS = (0.0, *M_PIERS, M_END)
 M_RIB = 7.0  # rib centres
 M_HALF = 14.4
@@ -204,11 +222,11 @@ def rib(u):
     if i in (0, len(M_SUPPORTS) - 2):
         crown, spring, low = (a, b, M_SPRING[0]) if i == 0 else (b, a, M_SPRING[-1])
         t = abs(u - spring) / (b - a)
-        return low + (road(crown) - 2.75 - low) * (1 - (1 - t) ** 2), 1.5 + 1.2 * (1 - t) ** 2
+        return low + (road(crown) - 2.75 - low) * (1 - (1 - t) ** 2), 1.5 + 1.7 * (1 - t) ** 2
     s0, s1 = M_SPRING[i - 1], M_SPRING[i]
     t = (u - a) / (b - a)
     y = s0 + (s1 - s0) * t + (road((a + b) / 2) - 2.75 - (s0 + s1) / 2) * 4 * t * (1 - t)
-    return y, 1.5 + 1.2 * (2 * t - 1) ** 2
+    return y, 1.5 + 1.7 * (2 * t - 1) ** 2
 
 
 def metro_bays(step):
@@ -220,7 +238,7 @@ def metro_bays(step):
 def metro_arches(p):
     f = METRO_AXIS
     lod = p.lod
-    for a, b, us in metro_bays((4.0, 9.0, 20.0)[lod]):
+    for a, b, us in metro_bays((4.0, 9.0, 26.0)[lod]):
         for side in (-1, 1):
             c = side * M_RIB
 
@@ -230,21 +248,25 @@ def metro_arches(p):
                     return rect(c - 1.6, c + 1.6, y, y + d)
                 # A recess along each face splits the rib into its two flanges.
                 g0, g1 = y + d * 0.38, y + d * 0.6
-                return [(c - 1.6, y), (c + 1.6, y), (c + 1.6, g0), (c + 1.25, g0), (c + 1.25, g1), (c + 1.6, g1),
+                return [(c - 1.6, y, DARK_CONCRETE), (c - 0.45, y, DARK_CONCRETE), (c - 0.45, y + 0.5, DARK_CONCRETE),
+                        (c + 0.45, y + 0.5, DARK_CONCRETE), (c + 0.45, y, DARK_CONCRETE), (c + 1.6, y), (c + 1.6, g0), (c + 1.25, g0), (c + 1.25, g1), (c + 1.6, g1),
                         (c + 1.6, y + d), (c - 1.6, y + d), (c - 1.6, g1), (c - 1.25, g1), (c - 1.25, g0), (c - 1.6, g0)]
 
-            sweep(p, on(f.flat), us, ring, CONCRETE)
-    for a, b, us in metro_bays((5.2, 10.4, 21.0)[lod]):
+            sweep(p, on(f.flat), us, ring, DARK_CONCRETE)
+    for a, b, us in metro_bays((5.2, 10.4, 26.0)[lod]):
         for u in us[1:-1]:
             y, d = rib(u)
             road = f.deck(u)
             assert y + d <= road - 1.0, ("rib breaks through the road deck", u)
+            if lod == 0:  # ties across the slot
+                for c in (-M_RIB, M_RIB):
+                    p.box(f.flat, u - 0.3, u + 0.3, y, y + 0.5, c - 0.47, c + 0.47, DARK_CONCRETE, "tfb")
             if road - 1.25 - (y + d) > 0.2:
                 for side in (-1, 1):
                     c = side * M_RIB
                     wide = (0.38, 0.45, 0.6)[lod]
                     p.box(f.flat, u - wide, u + wide, y + d - 0.15, road - 1.2, c - wide - 0.05, c + wide + 0.05,
-                          CONCRETE, "tu")
+                          DARK_CONCRETE, "tu")
 
 
 def metro_piers(p):
@@ -252,12 +274,15 @@ def metro_piers(p):
     for u in M_PIERS:
         road = f.deck(u)
         foot = f.ground(u) - 4
-        column(p, f, pill(u, -11, 11, 7.0, (6, 3, 2)[p.lod]), foot, 3.0, CONCRETE)
+        column(p, f, pill(u, -11, 11, 7.0, (6, 3, 2)[p.lod]), foot, 3.0, DARK_CONCRETE)
         for side in (-1, 1):
-            p.box(f.flat, u - 1.6, u + 1.6, 3.0, road - 1.2, side * M_RIB - 1.75, side * M_RIB + 1.75, CONCRETE, "tu")
-        p.box(f.flat, u - 0.7, u + 0.7, 3.0, road - 1.2, -5.3, 5.3, CONCRETE, "tulr" if p.lod == 2 else "tu")
-        p.box(f.flat, u - 2.7, u + 2.7, road - 2.45, road - 1.15, -14.1, 14.1, CONCRETE)
-    for u0, u1 in ((-1.5, 1.5), (M_END - 1.5, M_END + 1.0)):
+            p.box(f.flat, u - 1.6, u + 1.6, 3.0, road - 1.2, side * M_RIB - 1.75, side * M_RIB + 1.75, DARK_CONCRETE, "tu")
+            if p.lod < 2:
+                column(p, f, pill(u, *sorted((side * 8.0, side * 10.2)), 2.0, 3), 3.0, 6.2, DARK_CONCRETE, taper=0.8)
+                p.box(f.flat, u - 1.0, u + 1.0, 6.2, road - 1.2, side * 8.7 - 0.6, side * 8.7 + 0.6, DARK_CONCRETE, "tu")
+        p.box(f.flat, u - 0.7, u + 0.7, 3.0, road - 1.2, -5.3, 5.3, DARK_CONCRETE, "tulr" if p.lod == 2 else "tu")
+        p.box(f.flat, u - 2.7, u + 2.7, road - 2.45, road - 1.15, -14.1, 14.1, DARK_CONCRETE)
+    for u0, u1 in ((M_WEST, 1.5), (M_END - 1.5, M_END + 1.0)):
         p.box(f.flat, u0, u1, min(f.ground(u0), f.ground(u1)) - 3, f.deck((u0 + u1) / 2) - 0.3,
               -M_HALF + 0.3, M_HALF - 0.3, DARK_CONCRETE)
 
@@ -265,41 +290,49 @@ def metro_piers(p):
 def metro_road(p):
     f = METRO_AXIS
     lod = p.lod
-    slab(p, f, 0, M_END, -M_HALF, M_HALF, -0.4, 0, CONCRETE)
+    slab(p, f, M_WEST, M_END, -M_HALF, M_HALF, -0.4, 0, CONCRETE)
     for side in (-1, 1):
-        ribbon(p, f, 0, M_END, side * 5.25, side * 12.2, 0.03, ASPHALT)
-        slab(p, f, 0, M_END, side * 12.2, side * M_HALF + side * 0.1, -0.05, 0.16, CONCRETE, top=PAVING)
+        ribbon(p, f, M_WEST, M_END, side * 5.25, side * 12.2, 0.03, ASPHALT)
+        slab(p, f, M_WEST, M_END, side * 12.2, side * M_HALF + side * 0.1, -0.05, 0.16, CONCRETE, top=PAVING)
         if lod < 2:
-            slab(p, f, 0, M_END, side * 4.95, side * 5.25, -0.02, 0.35, CONCRETE)
+            slab(p, f, M_WEST, M_END, side * 4.95, side * 5.25, -0.02, 0.35, CONCRETE)
             # Red-brown edge beams show between the cantilever ends.
             slab(p, f, 0, M_END, side * 12.9, side * 13.35, -0.95, -0.35, RED_BROWN)
-        fence(p, on(f), f.cuts(0, M_END, lod), side * 14.3, 0.16, 1.15, 2.6, BLUE_RAIL, 0.65)
-        dashes(p, f, 4, M_END - 4, side * 8.7, gap=6.0, y=0.045)
+        fence(p, on(f), f.cuts(M_WEST, M_END, lod), side * 14.3, 0.16, 1.15, 2.6, BLUE_RAIL, 0.65)
+        if lod == 0:  # the fat top rail
+            sweep(p, on(f), f.cuts(M_WEST, M_END, lod), rect(side * 14.2, side * 14.4, 1.3, 1.46), BLUE_RAIL, "se")
+        dashes(p, f, M_WEST + 4, M_END - 4, side * 8.7, gap=6.0, y=0.045)
         if lod == 0:
             for w in (5.55, 11.9):
                 ribbon(p, f, 0, M_END, side * w - 0.08, side * w + 0.08, 0.045, "landmark_marking")
         if lod < 2:
-            for u in range(18, int(M_END) - 10, 30):
-                lamp(p, f, u, side * 13.8, -side * 2.6, 9.0, GREY, y=0.16)
+            for u in range(60, int(M_END) - 10, 45):
+                lamp(p, f, u, side * 14.1, -side * 2.2, 8.0, GREY, y=0.16)
     if lod == 2:
         return
+    beam = [(-13.7, -0.38), (13.7, -0.38), (13.7, -0.95), (8.8, -1.55), (-8.8, -1.55), (-13.7, -0.95)]
     for _, _, us in metro_bays((5.2, 10.4)[lod]):
         for u in us[:-1]:
-            p.box(f, u - 0.32, u + 0.32, -1.27, -0.38, -13.7, 13.7, DARK_CONCRETE, "t")
+            sweep(p, on(f), [u - 0.32, u + 0.32], beam, DARK_CONCRETE, "se")
 
 
 def metro_deck(p):
     f, lod = METRO_AXIS, p.lod
     start, end = M_STATION[0], M_VIADUCT_END
-    us = stations(start, end, (8.0, 16.0, 36.0)[lod])
-    sweep(p, metro_pos, us, rect(-4.7, 4.7, -1.1, -0.2, BALLAST), CONCRETE, caps="se")
-    for side in (-1, 1):
-        sweep(p, metro_pos, us, rect(side * 4.64, side * 4.88, -1.22, 0.14), CREAM, caps="se")
-        track(p, metro_pos, start, end, side * 1.85, 8.0, third=side)
+    us = stations(start, end, (8.0, 16.0, 48.0)[lod])
+    if lod == 2:
+        sweep(p, metro_pos, us, rect(-4.88, 4.88, -1.22, 0.14), CREAM, caps="se")
+    else:
+        sweep(p, metro_pos, us, rect(-4.7, 4.7, -1.1, -0.2, BALLAST), CONCRETE, caps="se")
+        for side in (-1, 1):
+            sweep(p, metro_pos, us, rect(side * 4.64, side * 4.88, -1.22, 0.14), CREAM, caps="se")
+            track(p, metro_pos, start, end, side * 1.85, 8.0, third=side)
+    if lod < 2:
+        sweep(p, metro_pos, us, rect(-4.82, 4.82, -2.5, -1.9), DARK_CONCRETE, caps="se")
     # Columns that stand on the road deck, then the open viaduct beyond the river.
-    for _, _, bay in metro_bays((5.2, 10.4, 26.0)[lod]):
+    for _, _, bay in metro_bays((5.2, 10.4, 52.0)[lod]):
         for u in bay[:-1]:
-            road, soffit = f.deck(u), rail_y(u) - 1.05
+            road, soffit = f.deck(u), rail_y(u) - (1.05 if lod == 2 else 2.45)
             if soffit - road < 0.25 or u < 3:
                 continue
             for side in (-1, 1):
@@ -307,24 +340,25 @@ def metro_deck(p):
                 p.box(f.flat, u - wide, u + wide, road - 0.05, soffit, side * 4.25 - wide, side * 4.25 + wide,
                       CONCRETE, "tu")
     for u in range(706, 880, 22):
-        top = rail_y(u) - 1.1
+        top = rail_y(u) - (1.1 if lod == 2 else 2.45)
         for side in (-1, 1):
             w = swing(u) + side * 3.0
             foot = f.ground(u, w) - 3
             spin(p, f, u, w, [(0.75, foot - top), (0.75, -0.6), (0, -0.6)], (10, 6, 4)[lod], CONCRETE, base=top)
-        sweep(p, metro_pos, [u - 0.7, u + 0.7], rect(-4.2, 4.2, -1.9, -1.1), CONCRETE, caps="se")
+        sweep(p, metro_pos, [u - 0.7, u + 0.7], rect(-4.2, 4.2, -3.2, -2.45 if lod < 2 else -1.1), CONCRETE, caps="se")
     if lod == 2:
         return
-    for u0, u1, post, mat in ((start, M_END, 2.6, "landmark_lawn"), (M_END, end, 2.6, GOLD)):
+    for u0, u1, mat in ((start, M_END, "landmark_paint_metro_post"), (M_END, end, GOLD)):
         cuts = stations(u0, u1, 8.0 if lod == 0 else 24.0)
         for side in (-1, 1):
             sweep(p, metro_pos, cuts, rect(side * 4.76 - 0.07, side * 4.76 + 0.07, 1.08, 1.2), GREY)
             if lod:
                 continue
             sweep(p, metro_pos, cuts, rect(side * 4.76 - 0.05, side * 4.76 + 0.05, -1.95, -1.85), mat)
-            for u in stations(u0, u1, post)[:-1]:
-                p.beam(metro_pos(u, side * 4.76, 0.12), metro_pos(u, side * 4.76, 1.1), 0.13, mat, 3)
-                p.beam(metro_pos(u, side * 4.76, -1.9), metro_pos(u, side * 4.76, -1.2), 0.15, mat, 3)
+            for u in stations(u0, u1, 1.7)[:-1]:
+                p.beam(metro_pos(u, side * 4.76, 0.12), metro_pos(u, side * 4.76, 1.1), 0.14, mat, 3)
+            for u in stations(u0, u1, 2.6)[:-1]:
+                upright(p, metro_pos, u, u + 0.2, -1.9, -1.2, side * 4.76, mat)
 
 
 def metro_station(p):
@@ -348,52 +382,75 @@ def metro_station(p):
                 p.box(f.flat, u - 0.45, u + 0.45, foot, deck - (1.05 if abs(w) < 5 else 0.15),
                       w - 0.45, w + 0.45, CONCRETE, "tu")
 
-    # Portal: a white concrete front with a shallow arch, then the vaulted hall.
+    # Portal: a white concrete front with a shallow arch and a raised parapet, then the vaulted hall.
     n = (14, 8, 4)[lod]
-    arc = [(-10.2 * math.cos(math.pi * i / n), platform + 3.2 + 4.6 * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    base = platform - 2.0
-    front = [(-13.5, base), (-10.2, base), *arc, (10.2, base), (13.5, base), (13.5, platform + 10.6),
-             (-13.5, platform + 10.6)]
+    arc = [(-10.2 * math.cos(math.pi * i / n), platform + 3.8 + 3.0 * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    base = min(f.ground(-90, w) for w in (-14, 0, 14)) - 1
+    front = [(-13.5, base), (-10.2, base), *arc, (10.2, base), (13.5, base), (13.5, platform + 7.6),
+             (-13.5, platform + 7.6)]
     sweep(p, on(f.flat), [-91.2, -89.6], front, CREAM, caps="se")
+    p.box(f.flat, -91.6, -89.9, platform + 7.6, platform + 10.2, -11.8, 11.8, CREAM, "u")
+    p.box(f.flat, -102.0, -91.2, base, deck - 0.2, -10.2, 10.2, DARK_CONCRETE, "u")
     inner = [(-10.2, platform - 0.3, GLASS), *((w, y, CREAM) for w, y in arc), (10.2, platform - 0.3)]
     outer = [(10.9, platform - 0.3), *((w * 1.07, y + 0.6) for w, y in arc[::-1]), (-10.9, platform - 0.3)]
     inner[-2] = (arc[-1][0], arc[-1][1], GLASS)
     sweep(p, on(f.flat), [-102.0, -91.2], inner + outer, CREAM, caps="s")
     back = [f.flat(-101.5, y, w) for w, y in [(-10.3, base), *arc, (10.3, base)]]
     p.face(back, "landmark_screen")
+    for side in (-1, 1):
+        # Glazed side wings with a concrete roof slab.
+        p.box(f.flat, -96.0, -90.4, base, platform + 5.8, side * 16.4 - 2.9, side * 16.4 + 2.9, GLASS, "tu")
+        p.box(f.flat, -96.3, -89.9, platform + 5.8, platform + 6.6, side * 16.6 - 3.3, side * 16.6 + 3.3, CREAM)
+        if lod:
+            continue
+        for k in range(9):
+            w = side * (13.9 + 0.62 * k)
+            p.box(f.flat, -90.42, -90.3, platform - 1, platform + 5.8, w - 0.05, w + 0.05, GREY, "tu")
+        # The bunches of tall curved lamps beside the portal.
+        for k in range(5):
+            lamp(p, f.flat, -88.6 + 1.1 * k, side * (9.3 + 0.25 * k), -side * 1.3, 7.6, "landmark_steel_white",
+                 y=platform, size=0.16)
     if lod == 0:
         for u in (-99.0, -96.0, -93.0):
             ribs = [(w * 0.985, y - 0.15) for w, y in arc]
             sweep(p, on(f.flat), [u - 0.2, u + 0.2], ribs + [(w, y - 0.02) for w, y in arc[::-1]], CREAM, caps="se")
             upright(p, on(f.flat), u + 0.4, u + 1.6, platform + 2.9, platform + 3.1, -9.9, LIGHT, (1,))
             upright(p, on(f.flat), u + 0.4, u + 1.6, platform + 2.9, platform + 3.1, 9.9, LIGHT, (-1,))
-    p.box(f.flat, -91.4, -89.3, platform + 8.6, platform + 9.9, -8.0, 8.0, CONCRETE)
 
     for side in (-1, 1):
         metro_tower(p, side, deck)
 
 
 def metro_tower(p, side, deck):
-    """Glazed stair tower at the west abutment, its footbridge, the pylon and the statue on it."""
+    """Glazed stair tower at the west abutment, its footbridge, the slender pylon and the statue on it."""
     f, lod = METRO_AXIS, p.lod
     w = side * 17.6
     foot = f.ground(0, w) - 3
     base, top = 12.4, deck + 3.6
-    p.box(f.flat, -3.2, 3.2, foot, base, w - 2.6, w + 2.6, DARK_CONCRETE, "u")
-    storey = (top - base) / 3
-    for k in range(3):
-        y = base + k * storey
-        p.box(f.flat, -3.0, 3.0, y, y + storey - 0.7, w - 2.4, w + 2.4, GLASS, "tu")
-        p.box(f.flat, -3.3, 3.3, y + storey - 0.7, y + storey, w - 2.7, w + 2.7, CONCRETE)
-        if lod == 0:
-            for u in (-2.0, -1.0, 0.0, 1.0, 2.0):
-                for edge in (w - 2.45, w + 2.45):
-                    p.box(f.flat, u - 0.05, u + 0.05, y, y + storey - 0.7, edge - 0.04, edge + 0.04, GREY, "tu")
-    p.box(f.flat, -4.0, -1.0, deck + 0.4, deck + 1.1, min(side * 8.6, w - side * 2.4),
-          max(side * 8.6, w - side * 2.4), CONCRETE)
-    head = top + 5.4
-    p.box(f.flat, -1.6, 1.6, top, head, w - 0.95, w + 0.95, CONCRETE, "u")
-    (worker if side > 0 else dove_bearer)(p, f.flat, 0.0, head, w)
+    p.box(f.flat, -2.4, 2.4, foot, base, w - 2.2, w + 2.2, DARK_CONCRETE, "u")
+    if lod == 2:
+        p.box(f.flat, -2.4, 2.4, base, top, w - 2.2, w + 2.2, GLASS, "u")
+    else:
+        storey = (top - base) / 3
+        for k in range(3):
+            y = base + k * storey
+            p.box(f.flat, -2.2, 2.2, y, y + storey - 0.6, w - 2.0, w + 2.0, GLASS, "tu")
+            p.box(f.flat, -2.5, 2.5, y + storey - 0.6, y + storey, w - 2.3, w + 2.3, CONCRETE)
+            if lod == 0:
+                for u in (-1.3, 0.0, 1.3):
+                    for edge in (w - 2.05, w + 2.05):
+                        p.box(f.flat, u - 0.05, u + 0.05, y, y + storey - 0.6, edge - 0.04, edge + 0.04, GREY, "tu")
+                for v in (w - 0.7, w + 0.7):
+                    for end in (-2.25, 2.25):
+                        p.box(f.flat, end - 0.04, end + 0.04, y, y + storey - 0.6, v - 0.05, v + 0.05, GREY, "tu")
+    p.box(f.flat, -4.0, -1.0, deck + 0.4, deck + 1.1, min(side * 8.6, w - side * 2.0),
+          max(side * 8.6, w - side * 2.0), CONCRETE)
+    head = top + 2.9
+    p.box(f.flat, -1.35, 1.35, top, head, w - 0.6, w + 0.6, CONCRETE, "u")
+    if lod == 2:
+        figure(p, f.flat, 0.0, head, w, [(0, 0, 0, 0.6, 0.6), (0.2, 3.6, 0, 0.5, 0.9), (0.3, 5.4, 0, 0.1, 0.1)], BRONZE)
+    else:
+        (worker if side > 0 else dove_bearer)(p, f.flat, 0.0, head, w)
 
 
 def limb(part, axis, points, size, mat):
@@ -408,50 +465,50 @@ def figure(part, axis, u, y, w, sections, mat):
 
 
 def worker(part, axis, u, y, w):
-    """'Labour': a striding man, coat flying, holding a satellite aloft. Faces east."""
+    """'Labour': a man lunging east, coat flying behind, holding a satellite aloft."""
     def at(du, dy, dw):
         return (u + du, y + dy, w + dw)
 
-    for foot, knee, hip in (((0.45, 0.6), (0.25, 0.42), 0.27), ((-0.6, -0.55), (-0.3, -0.38), -0.27)):
-        figure(part, axis, u, y, w, [(foot[0], 0, foot[1], 0.3, 0.22), (knee[0], 1.2, knee[1], 0.26, 0.24),
-                                     (0, 2.35, hip, 0.34, 0.3)], BRONZE)
-    figure(part, axis, u, y, w, [(0, 2.2, 0, 0.42, 0.52), (0.1, 2.9, 0, 0.36, 0.5), (0.2, 3.65, 0, 0.42, 0.7),
-                                 (0.25, 3.95, 0, 0.18, 0.25)], BRONZE)
-    figure(part, axis, u, y, w, [(0.3, 3.9, 0, 0.13, 0.13), (0.35, 4.2, 0, 0.3, 0.27), (0.35, 4.55, 0, 0.2, 0.2),
-                                 (0.35, 4.62, 0, 0.03, 0.03)], BRONZE)
-    hand = at(0.4, 5.3, -0.85)
-    limb(part, axis, [at(0.2, 3.7, -0.6), at(0.35, 4.45, -1.05), hand], 0.3, BRONZE)
-    limb(part, axis, [at(0.2, 3.7, 0.6), at(0.3, 3.55, 1.35), at(0.55, 3.95, 2.0)], 0.28, BRONZE)
-    sheet(part, axis, [at(-0.2, 3.65, -0.4), at(-1.2, 2.5, 0.0), at(-1.7, 1.9, 1.3), at(-0.9, 2.6, 1.55),
-                       at(0.0, 3.7, 0.55)], BRONZE)
-    centre = (u + 0.45, y + 5.55, w - 0.85)
+    for foot, knee, hip in (((0.95, 0.45), (0.65, 0.35), 0.27), ((-1.05, -0.5), (-0.55, -0.4), -0.27)):
+        figure(part, axis, u, y, w, [(foot[0], 0, foot[1], 0.32, 0.22), (knee[0], 1.15, knee[1], 0.28, 0.24),
+                                     (0, 2.3, hip, 0.36, 0.3)], BRONZE)
+    figure(part, axis, u, y, w, [(0, 2.15, 0, 0.45, 0.55), (0.15, 2.9, 0, 0.4, 0.52), (0.35, 3.6, 0, 0.46, 0.75),
+                                 (0.42, 3.9, 0, 0.2, 0.27)], BRONZE)
+    figure(part, axis, u, y, w, [(0.47, 3.85, 0, 0.13, 0.13), (0.55, 4.15, 0, 0.3, 0.27), (0.55, 4.5, 0, 0.2, 0.2),
+                                 (0.55, 4.57, 0, 0.03, 0.03)], BRONZE)
+    limb(part, axis, [at(0.35, 3.65, -0.65), at(0.85, 4.4, -0.9), at(1.05, 5.25, -0.75)], 0.34, BRONZE)
+    limb(part, axis, [at(0.3, 3.65, 0.65), at(-0.45, 3.55, 1.35), at(-1.25, 3.85, 1.7)], 0.3, BRONZE)
+    sheet(part, axis, [at(0.1, 3.6, -0.35), at(-1.0, 3.05, 0.3), at(-2.3, 2.85, 0.9), at(-2.05, 2.15, 1.0),
+                       at(-1.0, 2.15, 0.5), at(-0.2, 2.35, 0.2)], BRONZE)
+    centre = (u + 1.1, y + 5.5, w - 0.75)
     spin(part, METRO_AXIS, centre[0], centre[2], [(0, -0.25), (0.25, 0), (0, 0.25)], 6, BRONZE,
          base=centre[1], smooth=False)
     if part.lod < 2:
-        for du, dy, dw in ((0.6, 0.9, 0.5), (-0.6, -0.9, 0.6), (0.3, -1.4, 1.1), (-0.3, 0.5, -0.9),
-                           (0.1, -0.2, -1.0), (-0.2, 0.9, 0.3)):
-            part.beam(axis(*centre), axis(centre[0] + du, centre[1] + dy, centre[2] + dw), 0.07, BRONZE, 3)
+        for du, dy, dw in ((0.6, 0.9, 0.5), (-1.3, -1.8, 0.6), (0.3, -1.0, 1.0), (-0.6, 0.6, -0.8),
+                           (0.8, -0.2, -0.7), (-0.2, 0.9, 0.3)):
+            part.beam(axis(*centre), axis(centre[0] + du, centre[1] + dy, centre[2] + dw), 0.08, BRONZE, 3)
 
 
 def dove_bearer(part, axis, u, y, w):
-    """'Peace': a woman in a long dress blown back, releasing doves. Faces east."""
+    """'Peace': a woman facing east, her long dress blown back, releasing doves."""
     def at(du, dy, dw):
         return (u + du, y + dy, w + dw)
 
-    figure(part, axis, u, y, w, [(-0.15, 0, 0, 0.95, 0.75), (0, 0.7, 0.05, 0.62, 0.6), (0.08, 1.8, 0, 0.4, 0.44),
-                                 (0.18, 2.7, 0, 0.25, 0.3), (0.24, 3.3, 0, 0.32, 0.46), (0.3, 3.65, 0, 0.2, 0.4),
-                                 (0.3, 3.8, 0, 0.1, 0.13)], BRONZE)
-    figure(part, axis, u, y, w, [(0.33, 3.78, 0, 0.12, 0.12), (0.38, 4.02, 0, 0.27, 0.25), (0.36, 4.36, 0, 0.18, 0.2),
-                                 (0.36, 4.43, 0, 0.03, 0.03)], BRONZE)
-    limb(part, axis, [at(0.25, 3.55, 0.42), at(0.5, 4.3, 0.7), at(0.65, 5.1, 0.45)], 0.24, BRONZE)
-    limb(part, axis, [at(0.25, 3.55, -0.42), at(0.6, 4.0, -0.75), at(0.75, 4.65, -0.4)], 0.24, BRONZE)
-    sheet(part, axis, [at(-0.1, 2.6, 0), at(-1.5, 1.2, 0.15), at(-1.2, 0.4, 0.1), at(-0.4, 0.3, 0)], BRONZE)
-    for du, dy, dw in ((0.8, 5.55, 0.5), (0.95, 5.15, -0.35), (0.6, 5.9, -0.05)):
+    figure(part, axis, u, y, w, [(-0.35, 0, 0, 1.2, 0.95), (-0.2, 0.75, 0.05, 0.75, 0.72), (0, 1.8, 0, 0.46, 0.52),
+                                 (0.2, 2.7, 0, 0.28, 0.33), (0.3, 3.3, 0, 0.36, 0.5), (0.34, 3.65, 0, 0.22, 0.42),
+                                 (0.34, 3.8, 0, 0.1, 0.13)], BRONZE)
+    figure(part, axis, u, y, w, [(0.37, 3.78, 0, 0.12, 0.12), (0.42, 4.02, 0, 0.27, 0.25), (0.4, 4.36, 0, 0.18, 0.2),
+                                 (0.4, 4.43, 0, 0.03, 0.03)], BRONZE)
+    limb(part, axis, [at(0.3, 3.55, 0.45), at(0.75, 4.3, 0.55), at(0.95, 5.15, 0.3)], 0.26, BRONZE)
+    limb(part, axis, [at(0.3, 3.55, -0.45), at(0.85, 3.95, -0.65), at(1.2, 4.6, -0.4)], 0.26, BRONZE)
+    sheet(part, axis, [at(0.0, 2.7, 0), at(-0.95, 2.05, 0.12), at(-2.0, 0.95, 0.25), at(-1.75, 0.3, 0.2),
+                       at(-0.9, 0.3, 0.05), at(-0.3, 1.4, 0)], BRONZE)
+    for du, dy, dw in ((1.0, 5.55, 0.4), (1.35, 5.1, -0.4), (0.75, 6.0, -0.1), (1.65, 5.75, 0.05)):
         a, b, c = at(du, dy, dw)
-        part.beam(axis(a - 0.25, b, c), axis(a + 0.3, b + 0.1, c), 0.16, BRONZE, 4)
-        for tip in (-0.55, 0.55):
-            sheet(part, axis, [(a - 0.12, b + 0.05, c), (a + 0.15, b + 0.08, c), (a - 0.1, b + 0.45, c + tip)],
-                  BRONZE, 0.04)
+        part.beam(axis(a - 0.3, b, c), axis(a + 0.35, b + 0.1, c), 0.18, BRONZE, 4)
+        for tip in (-0.65, 0.65):
+            sheet(part, axis, [(a - 0.18, b + 0.05, c), (a + 0.18, b + 0.08, c), (a - 0.2, b + 0.55, c + tip)],
+                  BRONZE, 0.05)
 
 
 def metro(lod):
@@ -468,38 +525,43 @@ def metro(lod):
 
 def metro_collider():
     f, p = METRO_AXIS, Part("metro_collider", 2)
-    slab(p, f, 0, M_END, -M_HALF, M_HALF, -1.25, 0, CONCRETE)
+    slab(p, f, M_WEST, M_END, -M_HALF, M_HALF, -1.25, 0, CONCRETE)
+    for u0, u1 in ((M_WEST, 1.5), (M_END - 1.5, M_END + 1.0)):
+        p.box(f.flat, u0, u1, min(f.ground(u0), f.ground(u1)) - 3, f.deck((u0 + u1) / 2) - 1.2,
+              -M_HALF + 0.3, M_HALF - 0.3, CONCRETE, "tu")
     for side in (-1, 1):
-        slab(p, f, 0, M_END, side * 12.2, side * M_HALF + side * 0.1, -0.1, 0.16, CONCRETE)
-    sweep(p, metro_pos, stations(M_STATION[0], M_VIADUCT_END, 36.0), rect(-4.88, 4.88, -1.2, 0.0), CONCRETE, "se")
+        slab(p, f, M_WEST, M_END, side * 12.2, side * M_HALF + side * 0.1, -0.1, 0.16, CONCRETE)
+    sweep(p, metro_pos, stations(M_STATION[0], M_VIADUCT_END, 36.0), rect(-4.88, 4.88, -2.45, 0.0), CONCRETE, "se")
     for a, b, us in metro_bays(21.0):
         for side in (-1, 1):
             def ring(u, c=side * M_RIB):
                 y, d = rib(u)
                 return rect(c - 1.6, c + 1.6, y, y + d)
 
-            sweep(p, on(f.flat), us, ring, CONCRETE, "se")
+            # Neighbouring spans meet at the piers, so only the outer ends are capped.
+            sweep(p, on(f.flat), us, ring, CONCRETE, ("s" if a == 0 else "") + ("e" if b == M_END else ""))
     for u in M_PIERS:
         column(p, f, pill(u, -11, 11, 7.0, 2), f.ground(u) - 4, 3.0, CONCRETE)
         p.box(f.flat, u - 1.6, u + 1.6, 3.0, f.deck(u) - 1.2, -8.75, 8.75, CONCRETE, "tu")
     for u in range(20, int(M_END), 22):
-        if rail_y(u) - 1.05 - f.deck(u) > 2.5:
+        if rail_y(u) - 2.45 - f.deck(u) > 1.0:
             for side in (-1, 1):
-                p.box(f.flat, u - 0.3, u + 0.3, f.deck(u), rail_y(u) - 1.1, side * 4.25 - 0.3, side * 4.25 + 0.3,
+                p.box(f.flat, u - 0.3, u + 0.3, f.deck(u), rail_y(u) - 2.45, side * 4.25 - 0.3, side * 4.25 + 0.3,
                       CONCRETE, "tu")
     for u in range(706, 880, 22):
         for side in (-1, 1):
             w = swing(u) + side * 3.0
-            column(p, f, block(u - 0.65, u + 0.65, w - 0.65, w + 0.65), f.ground(u, w) - 3, rail_y(u) - 1.15, CONCRETE)
+            column(p, f, block(u - 0.65, u + 0.65, w - 0.65, w + 0.65), f.ground(u, w) - 3, rail_y(u) - 2.4, CONCRETE)
     deck, platform = 18.5, 19.6
     for side in (-1, 1):
         p.box(f.flat, *M_STATION, deck - 0.2, platform, side * 6.1 - 2.75, side * 6.1 + 2.75, CONCRETE)
-        p.box(f.flat, -102.0, -89.6, platform - 2, platform + 10.6, side * 11.85 - 1.65, side * 11.85 + 1.65, CONCRETE)
+        p.box(f.flat, -102.0, -89.6, platform - 2, platform + 7.6, side * 11.85 - 1.65, side * 11.85 + 1.65, CONCRETE)
+        p.box(f.flat, -96.3, -89.9, platform - 2, platform + 6.6, side * 16.7 - 3.2, side * 16.7 + 3.2, CONCRETE)
         w = side * 17.6
-        p.box(f.flat, -3.2, 3.2, f.ground(0, w) - 3, deck + 3.6, w - 2.6, w + 2.6, CONCRETE, "u")
-        p.box(f.flat, -1.6, 1.6, deck + 3.6, deck + 9.0, w - 0.95, w + 0.95, CONCRETE, "u")
-        p.box(f.flat, -0.6, 0.6, deck + 9.0, deck + 13.5, w - 0.6, w + 0.6, BRONZE, "u")
-    p.box(f.flat, -102.0, -89.6, platform + 7.8, platform + 10.6, -10.2, 10.2, CONCRETE)
+        p.box(f.flat, -2.4, 2.4, f.ground(0, w) - 3, deck + 3.6, w - 2.2, w + 2.2, CONCRETE, "u")
+        p.box(f.flat, -1.35, 1.35, deck + 3.6, deck + 6.5, w - 0.6, w + 0.6, CONCRETE, "u")
+        p.box(f.flat, -0.5, 0.5, deck + 6.5, deck + 11.0, w - 0.5, w + 0.5, BRONZE, "u")
+    p.box(f.flat, -102.0, -89.6, platform + 6.8, platform + 10.2, -10.2, 10.2, CONCRETE)
     for u0, w in ((190.0, -1.85), (455.0, 1.85)):
         train_solid(p, metro_pos, u0, w)
     return p
@@ -526,11 +588,11 @@ def rusanivka_deck(p):
     slab(p, f, 0, end, R_NORTH, R_SOUTH, -0.7, 0, CONCRETE)
     faces = (R_NORTH + 0.55, R_SOUTH - 0.55)
     if lod:
-        slab(p, f, 0, end, faces[0] - 0.25, faces[1] + 0.25, R_SOFFIT, -0.65, CONCRETE)
+        slab(p, f, 0, end, faces[0] - 0.25, faces[1] + 0.25, R_SOFFIT, -0.65, DARK_CONCRETE)
     else:
         for i in range(11):
             w = faces[0] + (faces[1] - faces[0]) * i / 10
-            slab(p, f, 0, end, w - 0.25, w + 0.25, R_SOFFIT, -0.65, CONCRETE if i in (0, 10) else DARK_CONCRETE)
+            slab(p, f, 0, end, w - 0.25, w + 0.25, R_SOFFIT, -0.65, DARK_CONCRETE)
         for u in stations(21.6, 335.4, 13.1):
             p.box(f, u - 0.2, u + 0.2, -3.2, -0.65, faces[0], faces[1], DARK_CONCRETE, "t")
         for u in stations(1.5, end - 1.5, 3.0):
@@ -553,7 +615,7 @@ def rusanivka_road(p):
     fence(p, on(f), f.cuts(0, end, lod), R_NORTH + 0.2, 0.22, 1.1, 2.5, GREY, 0.35)
     ribbon(p, f, 0, end, 8.25, R_SOUTH, 0.03, BALLAST)
     for w in (8.45, R_SOUTH - 0.15):
-        fence(p, on(f), f.cuts(0, end, lod), w, 0.03, 1.15, 2.5, RUST, 0.3)
+        fence(p, on(f), f.cuts(0, end, lod), w, 0.03, 1.15, 2.5, RUST, 0.37)
     dashes(p, f, 3, end - 3, -3.5, gap=6.0, y=0.045)
     dashes(p, f, 3, end - 3, 3.5, gap=6.0, y=0.045)
     for i, w in enumerate(R_TRACKS):
@@ -575,31 +637,30 @@ def rusanivka_road(p):
 
 
 def rusanivka_piers(p):
-    """Portals of two flared columns: the inner face is upright, the outer one leans out to the cap."""
+    """Portals of two round-nosed columns: upright inside, flaring outward up to a straight cap."""
     f, lod = RUSANIVKA_AXIS, p.lod
+    n = (10, 4, 2)[lod]
     for u in R_PIERS:
         top = f.deck(u) + R_SOFFIT - 0.3
         under = top - 2.8
         for side in (-1, 1):
             inner = R_MID + side * 4.25
 
-            def ring(width, inner=inner, side=side):
-                lo, hi = sorted((inner, inner + side * width))
-                c = 0.5 if lod < 2 else 0.0
-                points = [(u - 1.5 + c, lo), (u + 1.5 - c, lo), (u + 1.5, lo + c), (u + 1.5, hi - c),
-                          (u + 1.5 - c, hi), (u - 1.5 + c, hi), (u - 1.5, hi - c), (u - 1.5, lo + c)]
-                return points if c else block(u - 1.5, u + 1.5, lo, hi)
+            def ring(half, width, inner=inner, side=side):
+                nose = [(u + half * math.cos(math.pi * i / n),
+                         inner + side * (width - half + half * math.sin(math.pi * i / n))) for i in range(n + 1)]
+                return [(u + half, inner), *nose, (u - half, inner)]
 
-            frustum(p, f, ring(4.5), f.ground(u, inner) - 3.5, ring(6.0), under + 0.05, CONCRETE)
-        profile = [(R_MID - 12.5, top), (R_MID + 12.5, top), (R_MID + 12.5, top - 1.4), (R_MID + 11.5, top - 1.4),
-                   (R_MID + 10.4, under), (R_MID - 10.4, under), (R_MID - 11.5, top - 1.4), (R_MID - 12.5, top - 1.4)]
+            frustum(p, f, ring(1.8, 4.4), f.ground(u, inner) - 3.5, ring(2.5, 6.0), under + 0.05, CONCRETE)
+        profile = [(R_MID - 13.8, top), (R_MID + 13.8, top), (R_MID + 13.8, top - 1.4), (R_MID + 12.2, top - 1.4),
+                   (R_MID + 10.6, under), (R_MID - 10.6, under), (R_MID - 12.2, top - 1.4), (R_MID - 13.8, top - 1.4)]
         sweep(p, on(f.flat), [u - 2.0, u + 2.0], profile, CONCRETE, "se")
         for side in (-1, 1):
-            w = R_MID + side * 12.55
+            w = R_MID + side * 13.85
             p.box(f.flat, u - 1.1, u + 1.1, top - 1.4, top + 0.25, w - 0.3, w + 0.3, CREAM)
         if lod == 0:
             for i in range(11):
-                w = R_NORTH + 0.55 + (R_SOUTH - R_NORTH - 1.1) * i / 10
+                w = R_MID - 13.4 + 2.68 * i
                 p.box(f.flat, u - 0.8, u + 0.8, top - 0.02, top + 0.32, w - 0.3, w + 0.3, IRON, "tu")
 
 
@@ -613,6 +674,9 @@ def rusanivka_abutments(p):
             return rect(R_NORTH + 0.3, R_SOUTH - 0.3, low, f.deck(u) + R_SOFFIT)
 
         sweep(p, on(f.flat), us, fill, DARK_CONCRETE, "se")
+        end_wall = sorted((u0, u0 + (1.5 if u1 > u0 else -1.5)))
+        sweep(p, on(f.flat), end_wall, lambda u, low=low: rect(R_NORTH + 0.1, R_SOUTH - 0.1, low, f.deck(u) - 0.68),
+              CONCRETE, "se")
 
         def bank(u, u1=u1, toe=toe):
             t = (u - u1) / (toe - u1)
@@ -649,6 +713,7 @@ HAUNCHED = (655.5, 742.5, 829.5, 916.5, 1003.5)
 T_PIERS = [*(75.5 + 58 * i for i in range(10)), *HAUNCHED, *(1061.5 + 58 * i for i in range(8))]
 T_GIRDERS = (-9.0, -3.0, 3.0, 9.0)
 T_HALF = 13.5
+T_WEST = -9.0  # where the deck meets the embankment
 T_PIER_PAINT, T_GIRDER = "landmark_paint_paton_pier", "landmark_paint_paton_girder"
 
 PATON_AXIS = Axis("paton", middle(way("paton", "9451696"), way("paton", "45985363")),
@@ -673,17 +738,17 @@ def girder_stations(step):
 def paton_deck(p):
     f, lod = PATON_AXIS, p.lod
     end = f.length
-    slab(p, f, 0, end, -T_HALF, T_HALF, -0.45, 0, DARK_CONCRETE)
-    ribbon(p, f, 0, end, -10.5, 10.5, 0.03, ASPHALT)
+    slab(p, f, T_WEST, end, -T_HALF, T_HALF, -0.45, 0, DARK_CONCRETE)
+    ribbon(p, f, T_WEST, end, -10.5, 10.5, 0.03, ASPHALT)
     for side in (-1, 1):
-        slab(p, f, 0, end, side * 10.5, side * (T_HALF + 0.12), -0.3, 0.16, DARK_CONCRETE, top=PAVING)
+        slab(p, f, T_WEST, end, side * 10.5, side * (T_HALF + 0.12), -0.3, 0.16, DARK_CONCRETE, top=ASPHALT)
         if lod == 2:
             continue
         for w in (1.5, 4.5, 7.5):
             dashes(p, f, 4, end - 4, side * w, gap=6.0, y=0.045)
         sweep(p, on(f), f.cuts(0, end, lod), rect(side * 10.7 - 0.08, side * 10.7 + 0.08, 0.6, 0.85), GREY)
         if lod == 0:
-            for u in stations(2, end - 2, 3.0):
+            for u in stations(2, end - 2, 6.0):
                 upright(p, on(f), u, u + 0.18, 0.1, 0.6, side * 10.72, GREY)
         # A string of small lights along the fascia, as at night.
         for u in stations(3, end - 3, 4.0 if lod == 0 else 12.0):
@@ -710,22 +775,19 @@ def paton_girders(p):
         return
     for side in (-1, 1):
         face = side * 9.1
-        # Vertical stiffeners, two horizontal ribs and the cantilever brackets under the footways.
+        # One plate every 2.9 m is both the web stiffener and the footway bracket.
         for u in stations(1.45, end - 1.45, 2.9):
-            fin = [f(u, girder_bottom(u) + 0.12, face), f(u, girder_bottom(u) + 0.12, face + side * 0.24),
-                   f(u, -0.45, face + side * 0.24), f(u, -0.45, face)]
-            p.face(fin, T_GIRDER)
-            p.face(fin[::-1], T_GIRDER)
-            arm = [f(u, -0.46, face), f(u, -0.46, side * 13.3), f(u, -0.75, side * 13.3), f(u, -1.7, face)]
-            p.face(arm, T_GIRDER)
-            p.face(arm[::-1], T_GIRDER)
+            low = girder_bottom(u) + 0.12
+            plate = [f(u, y, w) for w, y in ((face, -0.46), (side * 13.3, -0.46), (side * 13.3, -0.75),
+                                             (face + side * 0.24, -1.65), (face + side * 0.24, low), (face, low))]
+            two_sided(p, plate, T_GIRDER)
         for y in (-1.6, -2.9):
             sweep(p, on(f), us, rect(face + side * 0.02, face + side * 0.16, y, y + 0.09), T_GIRDER)
         for u0, u1 in ((203, 232), (357, 372), (1244, 1282)):
             upright(p, on(f), u0, u1, -2.75, -1.65, face + side * 0.012, RED_BROWN, (side,))
-    for u in stations(2.9, end - 2.9, 5.8):
+    for u in stations(2.9, end - 2.9, 11.6):
         p.box(f, u - 0.16, u + 0.16, -1.35, -0.42, -9.0, 9.0, T_GIRDER, "t")
-    braces = stations(2.9, end - 2.9, 11.6)
+    braces = stations(2.9, end - 2.9, 23.2)
     for i, (a, b) in enumerate(zip(braces, braces[1:])):
         for w0, w1 in ((-9.0, -3.0), (-3.0, 3.0), (3.0, 9.0)):
             if i % 2:
@@ -744,24 +806,26 @@ def paton_piers(p):
             w = side * 5.25
             foot = f.ground(u, w) - 3.5
             if lod == 2:
-                column(p, f, block(u - 2.2, u + 2.2, w - 2.2, w + 2.2), foot, under + 0.05, T_PIER_PAINT)
+                column(p, f, block(u - 2.6, u + 2.6, w - 2.6, w + 2.6), foot, under + 0.05, T_PIER_PAINT)
                 continue
             n = (16, 8)[lod]
-            spin(p, f, u, w, [(2.75, foot), (2.75, drum - 0.45), (2.95, drum - 0.35), (2.95, drum - 0.1),
-                              (2.4, drum)], n, GRANITE, base=0.0, smooth=False)
-            spin(p, f, u, w, [(2.35, drum), (2.18, under + 0.05)], n, T_PIER_PAINT, base=0.0)
+            coping = [(3.15, drum - 0.45), (3.35, drum - 0.35), (3.35, drum - 0.1)] if lod == 0 else []
+            spin(p, f, u, w, [(3.15, foot), *coping, (2.8, drum)], n, "landmark_stone_shade", base=0.0, smooth=False)
+            spin(p, f, u, w, [(2.75, drum), (2.55, under + 0.05)], n, T_PIER_PAINT, base=0.0)
             if lod == 0:
-                for y in np.arange(drum + 1.6, under - 0.4, 1.7):
-                    r = 2.35 - 0.17 * (y - drum) / (under - drum) + 0.012
+                for y in np.arange(drum + 1.7, under - 0.4, 3.4):
+                    r = 2.75 - 0.2 * (y - drum) / (under - drum) + 0.012
                     spin(p, f, u, w, [(r, y), (r, y + 0.07)], n, DARK_CONCRETE, base=0.0)
-        ends = [(7.6, under), (8.7, under + 0.7), (9.7, under + 1.4), (11.0, under + 1.8), (11.0, top)]
-        profile = [(-w, y) for w, y in ends[::-1]] + ends
-        sweep(p, on(f.flat), [u - 2.0, u + 2.0], profile, T_PIER_PAINT, "se")
-        if lod < 2:
+        ends = [(8.2, under), (9.2, under + 0.7), (10.1, under + 1.4), (11.0, under + 1.8), (11.0, top)]
+        if lod == 2:
+            p.box(f.flat, u - 2.0, u + 2.0, under, top, -10.0, 10.0, T_PIER_PAINT)
+        else:
+            profile = [(-w, y) for w, y in ends[::-1]] + ends
+            sweep(p, on(f.flat), [u - 2.0, u + 2.0], profile, T_PIER_PAINT, "se")
+        if lod == 0:
             for w in T_GIRDERS:
                 p.box(f.flat, u - 0.7, u + 0.7, top - 0.02, top + 0.55, w - 0.35, w + 0.35, IRON, "tu")
-            if lod == 0:
-                for side in (-1, 1):
+            for side in (-1, 1):
                     upright(p, on(f.flat), u - 0.35, u + 0.35, top - 0.55, top - 0.3, side * 11.02, LIGHT, (side,))
 
 
@@ -775,29 +839,24 @@ def paton_railing(p):
         w = side * T_HALF
         cuts = f.cuts(0, end, lod)
         for y, size in ((1.32, 0.11), (1.1, 0.07), (0.24, 0.09)) if lod == 0 else ((1.32, 0.16),):
-            sweep(p, on(f), cuts, rect(w - size / 2, w + size / 2, y, y + size), GREY)
-        posts = stations(0.3, end - 0.3, 4.5)
+            sweep(p, on(f), cuts, rect(w - size / 2, w + size / 2, y, y + size), IRON)
+        posts = stations(0.3, end - 0.3, 5.8)
         if lod:
             for u in posts[::3]:
-                p.beam(f(u, 0.16, w), f(u, 1.4, w), 0.16, GREY, 3)
+                p.beam(f(u, 0.16, w), f(u, 1.4, w), 0.16, IRON, 3)
             continue
         for i, (a, b) in enumerate(zip(posts, posts[1:])):
-            p.beam(f(a, 0.16, w), f(a, 1.5, w), 0.2, GREY, 4)
-            step = (b - a) / 4
-            for k in (1, 2, 3):
-                upright(p, on(f), a + k * step - 0.04, a + k * step + 0.04, 0.3, 1.1, w, GREY)
-            swag = [(a + 0.2, 1.0), (a + step * 1.2, 0.55), (b - step * 1.2, 0.55), (b - 0.2, 1.0)]
+            p.beam(f(a, 0.16, w), f(a, 1.5, w), 0.3, IRON, 3)
+            step = (b - a) / 6
+            for k in (1, 3, 5) if i % 3 else (1, 5):
+                slant(p, on(f), a + k * step, 0.3, 1.1, w, IRON, 0.14)
+            swag = [(a + 0.2, 1.0), (a + step * 1.8, 0.55), (b - step * 1.8, 0.55), (b - 0.2, 1.0)]
             for (u0, y0), (u1, y1) in zip(swag, swag[1:]):
-                for face in (-1, 1):
-                    ring = [f(u0, y0 - 0.12, w + face * 0.06), f(u1, y1 - 0.12, w + face * 0.06),
-                            f(u1, y1 + 0.12, w + face * 0.06), f(u0, y0 + 0.12, w + face * 0.06)]
-                    p.face(ring[::face], GREY)
+                two_sided(p, [f(u0, y0 - 0.15, w), f(u1, y1 - 0.15, w), f(u1, y1 + 0.15, w), f(u0, y0 + 0.15, w)], IRON)
             if i % 3 == 0:
                 c = (a + b) / 2
-                for face in (-1, 1):
-                    star = [f(c + r * math.sin(t), 0.72 + r * math.cos(t), w + face * 0.09) for t, r in
-                            ((math.pi * k / 5, 0.36 if k % 2 == 0 else 0.15) for k in range(10))]
-                    p.face(star[::-face], GOLD)
+                turns = ((math.pi * k / 5, 0.36 if k % 2 == 0 else 0.15) for k in range(10))
+                two_sided(p, [f(c + r * math.sin(t), 0.72 + r * math.cos(t), w) for t, r in turns], GOLD, 0.03)
 
 
 def paton_lamps(p):
@@ -810,13 +869,12 @@ def paton_lamps(p):
             w = side * 12.9
             if lod == 0:
                 p.box(f, u - 0.3, u + 0.3, 0.14, 1.5, w - 0.3, w + 0.3, GREY, "u")
-                p.beam(f(u, 1.5, w), f(u, 4.2, w), 0.38, GREY, 6)
-            p.beam(f(u, 1.5 if lod else 4.2, w), f(u, 9.6, w), 0.22, GREY, 6 if lod == 0 else 3)
+                p.beam(f(u, 1.5, w), f(u, 4.2, w), 0.38, GREY, 4)
+            p.beam(f(u, 1.5 if lod else 4.2, w), f(u, 9.6, w), 0.22, GREY, 4 if lod == 0 else 3)
             if lod == 0:
                 p.beam(f(u, 9.0, w - 0.55), f(u, 9.0, w + 0.55), 0.1, GREY)
                 for d in (-0.55, 0.55):
-                    spin(p, f, u, w + d, [(0, 9.0), (0.22, 9.2), (0.26, 9.55), (0, 9.8)], 6, LIGHT, smooth=False)
-                    spin(p, f, u, w + d, [(0.3, 9.62), (0, 9.95)], 6, GREY, smooth=False)
+                    spin(p, f, u, w + d, [(0, 9.0), (0.3, 9.5), (0, 9.85)], 4, LIGHT, smooth=False)
             else:
                 p.box(f, u - 0.25, u + 0.25, 9.3, 9.8, w - 0.6, w + 0.6, LIGHT)
         if lod == 0:
@@ -831,7 +889,7 @@ def paton_lamps(p):
 def globe_lamp(p, u, w):
     """Granite pillar with four white globes on curling arms."""
     f, lod = PATON_AXIS, p.lod
-    spin(p, f, u, w, [(0.75, 0), (0.75, 1.1), (0.45, 1.2), (0.38, 4.4), (0.55, 4.6), (0, 4.9)],
+    spin(p, f, u, w, [(0.95, 0), (0.95, 1.6), (0.65, 1.75), (0.52, 4.4), (0.7, 4.65), (0, 4.95)],
          (10, 6, 4)[lod], DARK_CONCRETE)
     for du, dw in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         head = f(u + du * 0.85, 5.25, w + dw * 0.85)
@@ -869,7 +927,7 @@ def pavilion(p, side):
                    f.flat(1.9, y + 6.2 + 0.75 * math.sin(b), mid + 0.6 * math.cos(b)), 0.24, BRONZE)
         p.box(f.flat, 1.88, 2.02, y + 3.5, y + 4.8, mid - 0.95, mid + 0.95, GOLD, "r")
         p.box(f.flat, 1.9, 2.02, y + 5.7, y + 6.7, mid - 0.3, mid + 0.3, GOLD, "r")
-    globe_lamp(p, 18.6, side * 14.4)
+    globe_lamp(p, -2.5, side * 14.6)
 
 
 def triumph_column(p, side):
@@ -912,7 +970,7 @@ def triumph_column(p, side):
 
 def paton_abutments(p):
     f = PATON_AXIS
-    for u0, u1 in ((0.0, 17.5), (1525.5, f.length)):
+    for u0, u1 in ((T_WEST, 17.5), (1525.5, f.length)):
         us = stations(u0, u1, 6.0)
         low = min(f.ground(u) for u in us) - 3
 
@@ -939,9 +997,9 @@ def paton(lod):
 def paton_collider():
     f, p = PATON_AXIS, Part("paton_collider", 2)
     end = f.length
-    slab(p, f, 0, end, -T_HALF, T_HALF, -0.45, 0.03, CONCRETE)
+    slab(p, f, T_WEST, end, -T_HALF, T_HALF, -0.45, 0.03, CONCRETE)
     for side in (-1, 1):
-        slab(p, f, 0, end, side * 10.5, side * (T_HALF + 0.12), 0.0, 0.16, CONCRETE)
+        slab(p, f, T_WEST, end, side * 10.5, side * (T_HALF + 0.12), 0.0, 0.16, CONCRETE)
     sweep(p, on(f), girder_stations(90.0), lambda u: rect(-9.2, 9.2, girder_bottom(u), -0.4), CONCRETE, "se")
     paton_piers(p)
     paton_abutments(p)

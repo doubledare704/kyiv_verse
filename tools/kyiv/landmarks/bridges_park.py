@@ -38,7 +38,7 @@ def rod(part, axis, a, b, size, mat, caps=False):
 def card(part, axis, u0, u1, y0, y1, w, mat, sides=(-1, 1)):
     """Thin upright plate along the axis, seen from the listed sides."""
     for side in sides:
-        at = w + 0.008 * side
+        at = w + 0.001 * side  # the edges are open: a wider gap shows the back face through them
         ring = [axis(u0, y0, at), axis(u1, y0, at), axis(u1, y1, at), axis(u0, y1, at)]
         part.face(ring[::side], mat)
 
@@ -719,7 +719,7 @@ PALE, FACING = "landmark_paint_venetian", "landmark_paint_venetian_slab"
 V_HALF = 5.5  # 7 m carriageway and two footways
 V_RIB = 3.3
 V_ENDS = (-40, 230)  # embankment ramps reach the ground
-V_CROWN = WATER + 14.0  # deck top at midspan (photo estimate from side_2014)
+V_CROWN = WATER + 14.6  # deck top at midspan: 14 m on side_2014, plus what clears the west bank
 V_LEDGE = WATER + 4.0  # flat top of the skewbacks
 V_SPRING = (44, 116)
 V_APPROACH = (7, 14.4, 21.8, 29.2, 36.6, 123.4, 130.8, 138.2, 145.6, 153)
@@ -731,7 +731,7 @@ def venetian_axis():
     outline = SURVEY["venetian"]["lines"]["995913744"]
     ends = [tuple(np.mean(outline[2:4], axis=0)), tuple(np.mean(outline[:2], axis=0))]
     camber = [(u, V_CROWN - 3 * ((u - 80) / 80) ** 2) for u in range(0, 161, 10)]
-    return Axis("venetian", ends, [(V_ENDS[0], 9.1), *camber, (V_ENDS[1], 6.4)], soften=8)
+    return Axis("venetian", ends, [(V_ENDS[0], 9.35), *camber, (V_ENDS[1], 6.4)], soften=8)
 
 
 def rib_top(u):
@@ -883,7 +883,9 @@ def ven_stairs(p, f):
         y0 = f.deck(u) + 0.18
         for side in (-1, 1):
             reach = 5.5 + 1.5 * (y0 - f.ground(u, side * 18))
-            flight(p, f, u, 2.4, (side * 5.4, y0), (side * reach, f.ground(u, side * reach)), STONE)
+            foot = f.ground(u, side * reach)
+            if y0 - foot > 1:  # elsewhere the bank already reaches the deck
+                flight(p, f, u, 2.4, (side * 5.4, y0), (side * reach, foot), STONE)
 
 
 def venetian(lod):

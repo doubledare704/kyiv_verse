@@ -42,7 +42,8 @@ def paint(name, rgb=None, rough=0.9):
 
 
 def river():
-    mat, node = paint("env_water", "2a5a70", 0.08)
+    mat, node = paint("env_water", "1d4657", 0.12)
+    node.inputs["Specular IOR Level"].default_value = 0.35
     tree = mat.node_tree
     noise, bump = tree.nodes.new("ShaderNodeTexNoise"), tree.nodes.new("ShaderNodeBump")
     place, scale = tree.nodes.new("ShaderNodeNewGeometry"), tree.nodes.new("ShaderNodeVectorMath")
@@ -135,9 +136,9 @@ def light(night, sun):
         back.inputs[1].default_value = 0.9
         lamp.data.energy, lamp.data.color = 0.25, (0.6, 0.7, 1)
     else:
-        horizon.color, zenith.color = (0.72, 0.8, 0.88, 1), (0.08, 0.22, 0.55, 1)
-        back.inputs[1].default_value = 0.9
-        lamp.data.energy, lamp.data.color = 5.5, (1, 0.9, 0.76)
+        horizon.color, zenith.color = (0.5, 0.68, 0.88, 1), (0.05, 0.17, 0.5, 1)
+        back.inputs[1].default_value = 0.7
+        lamp.data.energy, lamp.data.color = 4.6, (1, 0.87, 0.7)
     for name in PALETTE:
         if "emissive" in name:
             node = next(n for n in material(name).node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -190,7 +191,7 @@ def run(names, lod, shots, folder, cycles, bare, backs, size):
         light(view.get("night", False), view.get("sun", [38, 215]))
         if backs:
             show_backs()
-        scene.view_settings.exposure = view.get("exposure", 0)
+        scene.view_settings.exposure = view.get("exposure", 0.8 if view.get("night") else 0.25)
         scene.render.filepath = str((Path(folder) / f"{shot}.jpg").resolve())
         bpy.ops.render.render(write_still=True)
         print("SHOT", shot, flush=True)

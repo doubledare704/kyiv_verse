@@ -1,10 +1,12 @@
 """Prepare the grid tiles that bridges stand on.
 
 python bridge_tiles.py SOURCE_WORLD TARGET_WORLD
-SOURCE_WORLD holds the tiles written by ../build.py. Two changes, only near modeled bridges:
+SOURCE_WORLD holds the tiles written by ../build.py. Changes, only near modeled bridges:
 the river, which follows bumpy radar samples and climbs its banks, becomes level, and the flat road
 ribbons that were draped over the water make way for the real decks. Roads and walls on the banks
-follow the lower ground. survey.json gets the same levels.
+follow the lower ground. survey.json gets the same levels. Boxes that touch a bridge outline go too:
+they are mapped pylons and bridges that the imagery footprints mistook for houses, or in REPLACED.
+CUTS lowers ground that would cover a deck.
 """
 
 import json
@@ -20,15 +22,28 @@ import shapely as sh
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from build import STEP
+from center import groups
 from glb import DRACO
 
 HERE = Path(__file__).parent
 SURVEY = json.loads((HERE / "survey.json").read_text())
 WATER = -1.0
-# Fully level this close to a bridge, then blending into the original samples.
-LEVEL, BLEND = 600, 900
+# Level from the northernmost to the southernmost bridge, then blending into the original samples.
+LEVEL, BLEND = 1500, 2000
 # Half of the widest mapped carriageway plus the join between neighboring lanes.
 REACH = 8.5
+# Water may lap this far up the rim of the center chunk, whose bank is mapped as river.
+RIM = 5.5
+# A point inside each generic building that a bridge model contains: Dnipro metro station.
+REPLACED = [(2389, 438)]
+# Radar bumps that would cover a deck: x, z, radius and the height the ground is cut down to.
+CUTS = [
+    (300, -2890, 45, 3.7),  # Havanskyi, north-east ramp
+    (3420, 3600, 45, 8.6), (5100, 2910, 45, 6.4), (5190, 2880, 45, 7.0),  # Darnytskyi
+    (15, -3315, 65, 8.4), (2745, -3495, 45, 1.0),  # Podilskyi
+    (3105, 120, 35, 8.2),  # Metro, east end
+    (2855, 5100, 50, 5.9),  # Pivdennyi, west viaducts
+]
 GROUND = ("terrain", "park", "water")
 SEMANTICS = {0: "POSITION", 2: "COLOR_0", 4: "_FACADE"}
 # Grid corner stored at [0, 0] of the height arrays; they cover the whole city.
@@ -87,10 +102,27 @@ def rewrite(source, target, edit):
     return True
 
 
-def ground_layers(path):
+def layers(path, names):
     found = {}
-    rewrite(path, None, lambda n, p, f, _: found.update({n: p[f]}) if n in GROUND else None)
+    rewrite(path, None, lambda n, p, f, _: found.update({n: p[f]}) if n in names else None)
     return found
+
+
+def mistaken(files):
+    """Plans of generic buildings that stand in a bridge outline."""
+    outlines = [sh.Polygon(next(iter(b["lines"].values()))) for b in SURVEY.values()]
+    outlines = sh.union_all(outlines + [sh.Point(p).buffer(1) for p in REPLACED])
+    sh.prepare(outlines)
+    found = []
+    for path in files:
+        for tri in layers(path, ("roof",)).values():
+            plan = sh.polygons(tri[:, :, [0, 2]])
+            hit = outlines.intersects(plan)
+            if hit.any():
+                shells = [sh.union_all(plan[ids]) for ids in groups(tri) if hit[ids].any()]
+                found += [s.buffer(0.05) for s in shells if s.intersection(outlines).area > 1]
+    print("dropped", [f"{p.centroid.x:.0f},{p.centroid.y:.0f}" for p in found])
+    return sh.union_all(found)
 
 
 def lattice(xz):
@@ -104,7 +136,7 @@ def surfaces(files):
     old = np.full((1900, 1900), np.nan)
     water = []
     for path in files:
-        for name, tri in ground_layers(path).items():
+        for name, tri in layers(path, GROUND).items():
             index, exact = lattice(tri[:, :, [0, 2]])
             old[tuple(index[exact].T)] = tri[exact][:, 1]
             if name == "water":
@@ -121,6 +153,24 @@ def surfaces(files):
     at = tuple(river.T)
     new[at] = WATER + (old[at] - WATER) * keep
     return old, new
+
+
+def cut(grid):
+    """A copy with the ground lowered around bridge ends. Models are fitted to the ground before this."""
+    grid = grid.copy()
+    for x, z, radius, top in CUTS:
+        i, j = np.indices((7, 7)).reshape(2, -1) + np.rint(np.array((x, z)) / STEP).astype(int)[:, None] - ORIGIN[:, None] - 3
+        near = np.hypot((i + ORIGIN[0]) * STEP - x, (j + ORIGIN[1]) * STEP - z) <= radius
+        grid[i[near], j[near]] = np.minimum(grid[i[near], j[near]], top)
+    return grid
+
+
+def banks(path):
+    """Water triangles that climb the rim of the center, which stays as it is: they become shore."""
+    tri = layers(path, ("water",)).get("water", np.empty((0, 3, 3)))
+    rim = ~lattice(tri[:, :, [0, 2]])[1]
+    steep = (rim & (tri[:, :, 1] > WATER + RIM)).any(1)
+    return steep, tri[steep].reshape(-1, 3)
 
 
 def height(grid, xz):
@@ -188,7 +238,10 @@ def on_bridge(tri, line):
 def run(source, target):
     source, target = Path(source), Path(target)
     files = sorted(source.glob("kyiv_grid_*_visual.glb"))
-    old, new = surfaces(files)
+    old, level = surfaces(files)
+    new = cut(level)
+    gone = mistaken(files)
+    sh.prepare(gone)
     # The first way of each bridge is its outline.
     lines = [np.array(l) for b in SURVEY.values() for l in list(b["lines"].values())[1:]]
     counts = dict(files=0, corners=int((np.abs(new - old) > 0).sum()), ribbons=0)
@@ -196,11 +249,18 @@ def run(source, target):
     def edit(name, points, faces, facade):
         if name in GROUND:
             index, exact = lattice(points[:, [0, 2]])
-            level = points[:, 1].copy()
-            level[exact] = new[tuple(index[exact].T)]
-            if np.abs(level - points[:, 1]).max() < 0.002:
+            moved = points[:, 1].copy()
+            moved[exact] = new[tuple(index[exact].T)]
+            if np.abs(moved - points[:, 1]).max() < 0.002:
                 return None
-            points[:, 1] = level
+            points[:, 1] = moved
+            if name == "water":
+                faces = faces[~shore]
+            if name == "terrain" and shore.any():
+                index, exact = lattice(slope[:, [0, 2]])
+                slope[exact, 1] = new[tuple(index[exact].T)]
+                points, faces = np.vstack((points, slope)), np.vstack(
+                    (faces, len(points) + np.arange(len(slope)).reshape(-1, 3)))
             return points, faces
         if name == "road":
             drop = np.zeros(len(faces), bool)
@@ -211,17 +271,20 @@ def run(source, target):
                 return None
             counts["ribbons"] += int(drop.sum())
             return points, faces
-        if name in ("wall", "buildings") and deepen(old, new, points, facade):
-            return points, faces
-        return None
+        if name not in ("wall", "roof", "buildings"):
+            return None
+        keep = ~gone.contains(sh.points(points[:, [0, 2]]))[faces].all(1)
+        lower = name != "roof" and deepen(old, new, points, facade)
+        return (points, faces[keep]) if lower or not keep.all() else None
 
     for file in files:
         for path in (file, file.with_name(file.name.replace("visual", "collider"))):
+            shore, slope = banks(path)
             counts["files"] += rewrite(path, target / path.name, edit)
     for bridge in SURVEY.values():
         x, z = np.rint(np.array(bridge["origin"]) / STEP).astype(int) - ORIGIN
         rows, columns = len(bridge["heights"]), len(bridge["heights"][0])
-        known = new[x : x + columns, z : z + rows].T
+        known = level[x : x + columns, z : z + rows].T
         bridge["heights"] = np.where(np.isnan(known), bridge["heights"], known).round(2).tolist()
     (HERE / "survey.json").write_text(json.dumps(SURVEY, separators=(",", ":")) + "\n")
     print(counts)
