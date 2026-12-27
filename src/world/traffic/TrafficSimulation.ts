@@ -4,13 +4,13 @@ import {
   type EnvironmentQuality,
 } from '../environment/EnvironmentTypes.ts';
 import {
-  FLAG_PHASE_EW,
+  FLAG_ROUNDABOUT,
   FLAG_SIGNAL_END,
   sampleLanePose,
   type LaneRef,
   type RoadGraph,
 } from './RoadGraph.ts';
-import { getSignalState } from './TrafficSignals.ts';
+import { junctionKey, laneSignal } from './TrafficSignals.ts';
 
 export const TRAFFIC_MAX_AGENTS = 260;
 export const TRAFFIC_FIXED_DT = 0.05; // 20 Hz independent fixed step
@@ -36,6 +36,12 @@ export interface TrafficAgent {
   colorIdx: number;
   braking: boolean;
   stuckTime: number;
+  nextLane: LaneRef | null;
+  clearing: number | null;
+  priority: number;
+  indicator: -1 | 0 | 1;
+  travel: number;
+  prevTravel: number;
   readonly prevPos: MutableVec3;
   readonly currPos: MutableVec3;
   prevYaw: number;
@@ -55,6 +61,12 @@ function createAgent(): TrafficAgent {
     colorIdx: 0,
     braking: false,
     stuckTime: 0,
+    nextLane: null,
+    clearing: null,
+    priority: 0,
+    indicator: 0,
+    travel: 0,
+    prevTravel: 0,
     prevPos: { x: 0, y: 0, z: 0 },
     currPos: { x: 0, y: 0, z: 0 },
     prevYaw: 0,
@@ -78,6 +90,8 @@ export class TrafficSimulation {
   private readonly graph: RoadGraph;
   private readonly agents: TrafficAgent[] = [];
   private readonly laneBuckets = new Map<string, TrafficAgent[]>();
+  private readonly rightOfWay = new Map<number, TrafficAgent>();
+  private readonly entranceGap = new Map<string, number>();
   private readonly bucketPool: TrafficAgent[][] = [];
   private readonly activeBuckets: TrafficAgent[][] = [];
 
@@ -188,6 +202,7 @@ export class TrafficSimulation {
     }
     this.activeBuckets.length = 0;
     this.laneBuckets.clear();
+    this.entranceGap.clear();
 
     const despawnSq = DESPAWN_DIST * DESPAWN_DIST;
     let count = 0;
@@ -195,7 +210,7 @@ export class TrafficSimulation {
       const a = this.agents[i]!;
       if (!a.active) continue;
       const ref = a.laneRef;
-      if (!ref || !this.graph.hasTile(ref.tileId)) {
+      if (!ref || this.graph.getTileRefs(ref.tileId)?.[ref.laneIdx] !== ref) {
         a.active = false;
         a.laneRef = null;
         continue;
@@ -215,6 +230,7 @@ export class TrafficSimulation {
         this.activeBuckets.push(bucket);
       }
       bucket.push(a);
+      this.entranceGap.set(ref.key, Math.min(this.entranceGap.get(ref.key) ?? Infinity, a.distAlongLane));
     }
     this.activeCount = count;
 
@@ -223,12 +239,11 @@ export class TrafficSimulation {
       this.trySpawn(playerPos, Math.min(4, cap - this.activeCount));
     }
 
+    this.assignPriority();
+
     // 3. Advance each active agent with car-following headway & traffic signal checks.
     for (let bi = 0; bi < this.activeBuckets.length; bi += 1) {
       const bucket = this.activeBuckets[bi]!;
-      if (bucket.length > 1) {
-        bucket.sort((a, b) => a.distAlongLane - b.distAlongLane);
-      }
       for (let idx = 0; idx < bucket.length; idx += 1) {
         const a = bucket[idx]!;
         const ref = a.laneRef;
@@ -246,11 +261,13 @@ export class TrafficSimulation {
 
         let targetSpeed = Math.min(a.desiredSpeed, tile.speedMs[laneIdx]!);
         let mustBrake = false;
+        let clearance = Infinity;
 
         // Leader car-following on same lane
         if (idx + 1 < bucket.length) {
           const leader = bucket[idx + 1]!;
           const gap = leader.distAlongLane - a.distAlongLane;
+          clearance = Math.max(0, gap - HEADWAY_MIN);
           const desiredGap = HEADWAY_MIN + a.speed * HEADWAY_TIME;
           if (gap < desiredGap) {
             targetSpeed = Math.min(targetSpeed, leader.speed * Math.max(0, (gap - 4.8) / desiredGap));
@@ -261,10 +278,27 @@ export class TrafficSimulation {
         // Red / yellow traffic signal at lane end
         const flags = tile.flags[laneIdx]!;
         const distToEnd = laneLen - a.distAlongLane;
-        if ((flags & FLAG_SIGNAL_END) !== 0 && distToEnd < SIGNAL_LOOKAHEAD) {
-          const phaseGroup = (flags & FLAG_PHASE_EW) !== 0 ? 1 : 0;
-          const sig = getSignalState(this.simTime, phaseGroup, tile.endHash[laneIdx]!);
+        if (distToEnd < SIGNAL_LOOKAHEAD) {
+          const exit = a.nextLane;
+          if ((flags & FLAG_SIGNAL_END) === 0) {
+            const winner = this.rightOfWay.get(junctionKey(ref));
+            const blocked = exit && (this.entranceGap.get(exit.key) ?? Infinity) < HEADWAY_MIN;
+            if ((winner && winner !== a) || blocked || this.shortLinkBlocked(exit)) {
+              clearance = Math.min(clearance, Math.max(0, distToEnd - 4.5));
+              targetSpeed = Math.min(targetSpeed, Math.sqrt(9 * clearance));
+              mustBrake = true;
+            }
+          }
+          if (exit) {
+            const room = this.entranceGap.get(exit.key) ?? Infinity;
+            clearance = Math.min(clearance, Math.max(0, distToEnd + room - HEADWAY_MIN));
+          }
+        }
+        const stoppingRange = Math.max(SIGNAL_LOOKAHEAD, a.speed ** 2 / 11.2 + 6);
+        if ((flags & FLAG_SIGNAL_END) !== 0 && distToEnd < stoppingRange) {
+          const sig = laneSignal(this.simTime, ref);
           if (sig === 'red' || (sig === 'yellow' && distToEnd > 8)) {
+            clearance = Math.min(clearance, Math.max(0, distToEnd - 3.5));
             if (distToEnd < 16) {
               targetSpeed = Math.min(targetSpeed, Math.max(0, (distToEnd - 3.5) * 0.65));
               mustBrake = true;
@@ -275,12 +309,18 @@ export class TrafficSimulation {
           }
         }
 
+        if (clearance < a.speed * dt + a.speed ** 2 / 11.2) {
+          targetSpeed = Math.min(targetSpeed, Math.sqrt(11.2 * clearance));
+          mustBrake = true;
+        }
+
         // Smooth acceleration / braking
         const accel = targetSpeed >= a.speed ? 2.8 : -5.6;
         const nextSpeed = a.speed + accel * dt;
         a.speed = targetSpeed >= a.speed
           ? Math.min(targetSpeed, Math.max(0, nextSpeed))
           : Math.max(targetSpeed, Math.max(0, nextSpeed));
+        a.speed = Math.min(a.speed, clearance / dt);
         a.braking = mustBrake && (a.speed < targetSpeed + 0.5 || accel < 0);
 
         if (a.speed < 0.35) {
@@ -295,19 +335,25 @@ export class TrafficSimulation {
           a.stuckTime = 0;
         }
 
+        a.prevTravel = a.travel;
+        a.travel += a.speed * dt;
         a.distAlongLane += a.speed * dt;
 
         // Transition across intersection / tile boundary
         if (a.distAlongLane >= laneLen) {
           const overshoot = a.distAlongLane - laneLen;
-          const next = this.pickNextLane(ref);
+          const next = a.nextLane;
           if (!next) {
             a.active = false;
             a.laneRef = null;
             this.activeCount -= 1;
             continue;
           }
+          this.entranceGap.set(next.key, 0);
+          a.clearing = (flags & FLAG_SIGNAL_END) === 0 ? junctionKey(ref) : null;
           a.laneRef = next;
+          a.nextLane = null;
+          a.indicator = 0;
           a.distAlongLane = Math.min(overshoot, next.tile.lengthMeters[next.laneIdx]! * 0.9);
         }
 
@@ -319,6 +365,70 @@ export class TrafficSimulation {
         // Vehicle GLBs face -Z forward, so yaw = atan2(-dx, -dz)
         a.currYaw = Math.atan2(-this.scratchDir.x, -this.scratchDir.z);
         a.currPitch = Math.asin(Math.max(-0.4, Math.min(0.4, this.scratchDir.y)));
+      }
+    }
+  }
+
+  private shortLinkBlocked(exit: LaneRef | null): boolean {
+    return !!exit && exit.tile.lengthMeters[exit.laneIdx]! < 6 &&
+      (exit.tile.flags[exit.laneIdx]! & FLAG_SIGNAL_END) !== 0 &&
+      laneSignal(this.simTime, exit) !== 'green';
+  }
+
+  private planTurn(a: TrafficAgent, ref: LaneRef): void {
+    const { tile, laneIdx } = ref;
+    const laneLen = tile.lengthMeters[laneIdx]!;
+    const plan = a.nextLane;
+    if (!plan || this.graph.getTileRefs(plan.tileId)?.[plan.laneIdx] !== plan) {
+      const next = this.pickNextLane(ref);
+      a.nextLane = next;
+      a.indicator = 0;
+      if (next) {
+        sampleLanePose(tile, laneIdx, laneLen, this.scratchPos, this.scratchDir);
+        sampleLanePose(next.tile, next.laneIdx, 0, this.scratchNextPos, this.scratchNextDir);
+        const cross = this.scratchDir.x * this.scratchNextDir.z -
+          this.scratchDir.z * this.scratchNextDir.x;
+        if (Math.abs(cross) > 0.42) a.indicator = cross > 0 ? 1 : -1;
+      }
+    }
+  }
+
+  // Rank lane leaders before moving anyone, so iteration order cannot decide a merge.
+  private assignPriority(): void {
+    this.rightOfWay.clear();
+    for (const bucket of this.activeBuckets) {
+      if (bucket.length > 1) bucket.sort((a, b) => a.distAlongLane - b.distAlongLane);
+      for (const a of bucket) {
+        const ref = a.laneRef!;
+        // A short connector's next yield line can precede the usual clearance.
+        const clearAt = Math.min(6, Math.max(1, ref.tile.lengthMeters[ref.laneIdx]! - 4.5));
+        if (a.distAlongLane >= clearAt) a.clearing = null;
+        if (a.clearing !== null) this.rightOfWay.set(a.clearing, a);
+        if (ref.tile.lengthMeters[ref.laneIdx]! - a.distAlongLane < SIGNAL_LOOKAHEAD) {
+          this.planTurn(a, ref);
+        }
+      }
+    }
+    for (const bucket of this.activeBuckets) {
+      const a = bucket[bucket.length - 1]!;
+      const ref = a.laneRef!;
+      const { tile, laneIdx } = ref;
+      const flags = tile.flags[laneIdx]!;
+      const remaining = tile.lengthMeters[laneIdx]! - a.distAlongLane;
+      if (remaining > 18 || (flags & FLAG_SIGNAL_END) !== 0 || !a.nextLane ||
+          this.shortLinkBlocked(a.nextLane) ||
+          (this.entranceGap.get(a.nextLane.key) ?? Infinity) < HEADWAY_MIN) continue;
+      const key = junctionKey(ref);
+      const other = this.rightOfWay.get(key);
+      if (other?.clearing === key) continue;
+      // Protect committed vehicles, then circulating traffic. Waiting offsets road class.
+      const committed = remaining < 4.5 ? 100 : 0;
+      const circulating = flags & FLAG_ROUNDABOUT ? 20 : 0;
+      a.priority = committed + circulating + Math.min(10, a.stuckTime)
+        - tile.roadClass[laneIdx]! * 0.5 - remaining / Math.max(3, a.speed);
+      if (!other || a.priority > other.priority ||
+          (a.priority === other.priority && ref.key < other.laneRef!.key)) {
+        this.rightOfWay.set(key, a);
       }
     }
   }
@@ -380,7 +490,8 @@ export class TrafficSimulation {
       const laneLen = tile.lengthMeters[laneIdx]!;
       if (laneLen < 12) continue;
 
-      const key = `${tile.id}:${laneIdx}`;
+      const ref = this.graph.getTileRefs(tile.id)![laneIdx]!;
+      const key = ref.key;
       const existing = this.laneBuckets.get(key);
       const spawnDist = this.rand() * (laneLen * 0.65);
       if (existing) {
@@ -404,7 +515,6 @@ export class TrafficSimulation {
       }
       if (!slot) return;
 
-      const ref: LaneRef = { tileId: tile.id, tile, laneIdx, key };
       sampleLanePose(tile, laneIdx, spawnDist, this.scratchPos, this.scratchDir);
       const yaw = Math.atan2(-this.scratchDir.x, -this.scratchDir.z);
       const pitch = Math.asin(Math.max(-0.4, Math.min(0.4, this.scratchDir.y)));
@@ -419,6 +529,10 @@ export class TrafficSimulation {
       slot.colorIdx = kind === 7 ? 15 : Math.floor(this.rand() * 15);
       slot.braking = false;
       slot.stuckTime = 0;
+      slot.nextLane = null;
+      slot.clearing = null;
+      slot.indicator = 0;
+      slot.travel = slot.prevTravel = 0;
       slot.prevPos.x = this.scratchPos.x;
       slot.prevPos.y = this.scratchPos.y;
       slot.prevPos.z = this.scratchPos.z;
@@ -438,6 +552,7 @@ export class TrafficSimulation {
         this.laneBuckets.set(key, b);
         this.activeBuckets.push(b);
       }
+      this.entranceGap.set(key, Math.min(this.entranceGap.get(key) ?? Infinity, spawnDist));
       this.activeCount += 1;
       spawned += 1;
     }

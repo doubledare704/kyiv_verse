@@ -1,10 +1,10 @@
 {
   "version": 1,
   "url": "/world/traffic/transit_routes.bin",
-  "bytes": 418260,
+  "bytes": 1081872,
   "routeCount": 596,
-  "pointCount": 32307,
-  "stopCount": 2272,
+  "pointCount": 87603,
+  "stopCount": 2287,
   "modeCounts": {
     "bus_articulated": 52,
     "bus_city": 207,

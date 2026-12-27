@@ -31,6 +31,8 @@ const VEHICLE_PALETTE_SRGB: readonly (readonly [number, number, number])[] = [
   [0.92, 0.76, 0.18],
 ];
 
+// Same catalog order and metre dimensions as generate_vehicles.py.
+const WHEEL_RADII = [0.32, 0.33, 0.33, 0.36, 0.40, 0.30, 0.31, 0.32, 0.34, 0.38];
 const POOL_CAP = 64;
 const MAX_BEAMS = 96;
 const BEAM_MAX_DIST_SQ = 180 * 180;
@@ -40,6 +42,7 @@ interface TrafficPool {
   readonly mesh: THREE.InstancedMesh;
   readonly meta: Float32Array;
   readonly metaAttr: THREE.InstancedBufferAttribute;
+  readonly motion: THREE.InstancedBufferAttribute;
   readonly capacity: number;
   count: number;
 }
@@ -54,13 +57,16 @@ function createTrafficPool(
   const metaAttr = new THREE.InstancedBufferAttribute(meta, 4);
   metaAttr.setUsage(THREE.DynamicDrawUsage);
   geom.setAttribute('aInstMeta', metaAttr);
+  const motion = new THREE.InstancedBufferAttribute(new Float32Array(POOL_CAP * 4), 4);
+  motion.setUsage(THREE.DynamicDrawUsage);
+  geom.setAttribute('aMotion', motion);
 
   const mesh = new THREE.InstancedMesh(geom, material, POOL_CAP);
   mesh.name = name;
   mesh.count = 0;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, meta, metaAttr, capacity: POOL_CAP, count: 0 };
+  return { mesh, meta, metaAttr, motion, capacity: POOL_CAP, count: 0 };
 }
 
 function createHeadlightTexture(): THREE.CanvasTexture {
@@ -90,6 +96,7 @@ function createHeadlightTexture(): THREE.CanvasTexture {
 export class TrafficRenderer {
   public readonly group = new THREE.Group();
 
+  private readonly lengths: readonly number[];
   private readonly material: THREE.ShaderMaterial;
   private readonly lod0Pools: TrafficPool[] = [];
   private readonly lod1Pools: TrafficPool[] = [];
@@ -121,11 +128,13 @@ export class TrafficRenderer {
     sharedUniforms: SharedWashUniforms,
     initialQuality: EnvironmentQuality = 'high',
   ) {
+    this.lengths = lib.catalog.vehicles.map(v => v.length);
     this.group.name = 'kyiv_moving_traffic_group';
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];
 
     this.material = new THREE.ShaderMaterial({
       name: 'kyiv_moving_traffic',
+      defines: { MOVING_CAR: 1 },
       vertexShader: vehicleVert,
       fragmentShader: vehicleFrag,
       vertexColors: true,
@@ -187,6 +196,7 @@ export class TrafficRenderer {
   public update(sim: TrafficSimulation, camera: THREE.PerspectiveCamera, night: number): void {
     const agents = sim.getAgents();
     const alpha = sim.getAlpha();
+    const flash = sim.getSimTime() % 0.8 < 0.4;
     const camX = camera.position.x;
     const camZ = camera.position.z;
     const maxDistSq = this.preset.trafficMaxDist * this.preset.trafficMaxDist;
@@ -228,6 +238,9 @@ export class TrafficRenderer {
       pool.meta[m4 + 2] = rgb[2];
       // 2.0 = moving normal, 3.0 = moving braking (bright red brake lights day & night)
       pool.meta[m4 + 3] = a.braking ? 3.0 : 2.0;
+      const travel = a.prevTravel + alpha * (a.travel - a.prevTravel);
+      const radius = WHEEL_RADII[a.kind]!;
+      pool.motion.setXYZW(idx, travel / radius, radius, this.lengths[a.kind]!, flash ? a.indicator : 0);
       visCount += 1;
 
       if (night > 0.08 && dSq <= BEAM_MAX_DIST_SQ && beamCount < MAX_BEAMS) {
@@ -250,6 +263,7 @@ export class TrafficRenderer {
       p0.mesh.visible = p0.count > 0;
       if (p0.count > 0) {
         p0.mesh.instanceMatrix.needsUpdate = true;
+        p0.motion.needsUpdate = true;
         p0.metaAttr.needsUpdate = true;
       }
       const p1 = this.lod1Pools[i]!;
@@ -257,6 +271,7 @@ export class TrafficRenderer {
       p1.mesh.visible = p1.count > 0;
       if (p1.count > 0) {
         p1.mesh.instanceMatrix.needsUpdate = true;
+        p1.motion.needsUpdate = true;
         p1.metaAttr.needsUpdate = true;
       }
     }

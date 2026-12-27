@@ -28,6 +28,13 @@ void main() {
   vTint = pow(max(color.rgb, vec3(0.0)), vec3(1.0 / 2.2));
   vProp = _prop;
   vMeta = aInstMeta;
+  // Lens heights in traffic_light.glb, from generate_props.py.
+  if (aInstMeta.z != 0.0 && _prop.x > 0.1) {
+    float lens = position.y > 4.9 ? 1.0 : position.y > 4.6 ? 2.0 : 3.0;
+    bool activeLens = position.y > 3.5 ? lens == aInstMeta.z
+      : aInstMeta.z > 0.0 && (position.y < 2.75) == (aInstMeta.w > 0.5);
+    vProp.x = activeLens ? -2.0 : -1.0;
+  }
 
   gl_Position = projectionMatrix * viewMatrix * worldPos;
 }

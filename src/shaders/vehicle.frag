@@ -7,6 +7,27 @@ uniform highp sampler2DArray weave;
 uniform vec4 lantern[6], flare[6];
 uniform int lightCount;
 
+#ifdef MOVING_CAR
+  varying float vIndicator;
+#endif
+#ifdef TRANSIT
+  varying vec2 vPanel;
+  // Each octal-style row occupies three bits, most significant row first.
+  const int digits[10] = int[10](31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695);
+  float routePixel(float number, vec2 panel) {
+    float count = number >= 10000.0 ? 5.0 : number >= 1000.0 ? 4.0 :
+      number >= 100.0 ? 3.0 : number >= 10.0 ? 2.0 : 1.0;
+    vec2 grid = panel * vec2(6.0, 6.0) + vec2(2.0 * count - 0.5, 2.5);
+    float slot = floor(grid.x * 0.25);
+    int x = int(mod(grid.x, 4.0));
+    int y = int(floor(grid.y));
+    if (slot < 0.0 || slot >= count || x > 2 || y < 0 || y > 4) return 0.0;
+    int place = int(count - slot) - 1;
+    int divisor = place == 4 ? 10000 : place == 3 ? 1000 : place == 2 ? 100 : place == 1 ? 10 : 1;
+    int digit = (int(number + 0.5) / divisor) % 10;
+    return float((digits[digit] >> (3 * y + 2 - x)) & 1);
+  }
+#endif
 varying vec3 vPoint, vForm, vTint;
 varying vec2 vVeh;
 varying vec4 vMeta;
@@ -133,6 +154,15 @@ void main() {
     lit = mix(darkGlass, warmInterior, night * 0.90);
   }
 
+  #ifdef MOVING_CAR
+    if (vIndicator < -1.5) lit = base * 0.3;
+    if (part > 2.5 && part < 5.5 && vIndicator > 0.32) lit = vec3(2.1, 0.68, 0.04);
+  #endif
+  #ifdef TRANSIT
+    if (abs(part - 5.0) < 0.1) {
+      lit = vec3(0.045, 0.038, 0.028) + vec3(1.65, 0.82, 0.09) * routePixel(vMeta.r, vPanel);
+    }
+  #endif
   vec3 finalCol = vehAir(max(lit, vec3(0.002)), p);
   gl_FragColor = vec4(finalCol, 1.0);
 }

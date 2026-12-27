@@ -8,9 +8,12 @@ import {
   type QualityPresetConfig,
 } from '../world/environment/EnvironmentTypes.ts';
 import type {
+  ParsedTransitRoutes,
   PublicTransportSimulation,
   TransitGeometrySet,
 } from '../world/traffic/PublicTransport.ts';
+import type { PlatformClearance, TramPlatform } from '../world/traffic/TramPlatforms.ts';
+import { TransitCorridors } from './TransitCorridors.ts';
 import type { SharedWashUniforms } from './types.ts';
 
 const POOL_CAP = 24;
@@ -22,6 +25,8 @@ interface TransitPool {
   readonly mesh: THREE.InstancedMesh;
   readonly meta: Float32Array;
   readonly metaAttr: THREE.InstancedBufferAttribute;
+  readonly left: THREE.InstancedBufferAttribute;
+  readonly right: THREE.InstancedBufferAttribute;
   readonly capacity: number;
   count: number;
 }
@@ -32,6 +37,30 @@ function createTransitPool(
   name: string,
 ): TransitPool {
   const geom = sourceGeom.clone();
+  // Normalize each front/rear LED panel by its physical height. Front faces -Z.
+  const pos = geom.getAttribute('position');
+  const parts = geom.getAttribute('_veh');
+  const panel = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+  for (const side of [-1, 1]) {
+    const indices: number[] = [];
+    let low = Infinity;
+    let high = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      if (Math.abs(parts.getX(i) - 5) > 0.1 || pos.getZ(i) * side <= 0) continue;
+      indices.push(i);
+      low = Math.min(low, pos.getY(i));
+      high = Math.max(high, pos.getY(i));
+    }
+    const height = Math.max(0.01, high - low);
+    for (const i of indices) {
+      panel.setXY(i, side * pos.getX(i) / height, (pos.getY(i) - low) / height - 0.5);
+    }
+  }
+  geom.setAttribute('aPanel', panel);
+  const left = new THREE.InstancedBufferAttribute(new Float32Array(POOL_CAP * 3), 3);
+  const right = new THREE.InstancedBufferAttribute(new Float32Array(POOL_CAP * 3), 3);
+  geom.setAttribute('aLeftContact', left);
+  geom.setAttribute('aRightContact', right);
   const meta = new Float32Array(POOL_CAP * 4);
   const metaAttr = new THREE.InstancedBufferAttribute(meta, 4);
   metaAttr.setUsage(THREE.DynamicDrawUsage);
@@ -42,7 +71,7 @@ function createTransitPool(
   mesh.count = 0;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, meta, metaAttr, capacity: POOL_CAP, count: 0 };
+  return { mesh, meta, metaAttr, left, right, capacity: POOL_CAP, count: 0 };
 }
 
 function createBeamTexture(): THREE.CanvasTexture {
@@ -71,6 +100,7 @@ function createBeamTexture(): THREE.CanvasTexture {
 export class PublicTransportRenderer {
   public readonly group = new THREE.Group();
 
+  private readonly corridors: TransitCorridors;
   private readonly lib: TransitGeometrySet;
   private readonly material: THREE.ShaderMaterial;
   private readonly lod0Pools: TransitPool[] = [];
@@ -101,16 +131,22 @@ export class PublicTransportRenderer {
 
   public constructor(
     lib: TransitGeometrySet,
+    routes: ParsedTransitRoutes,
+    platforms: readonly TramPlatform[],
+    clearance: PlatformClearance,
     sharedUniforms: SharedWashUniforms,
     initialQuality: EnvironmentQuality = 'high',
   ) {
     this.group.name = 'kyiv_public_transport_group';
     this.lib = lib;
+    this.corridors = new TransitCorridors(routes, platforms, clearance);
+    this.group.add(this.corridors.rails, this.corridors.wires, this.corridors.platforms);
     this.halfLengths = lib.catalog.transit.map((t) => t.length * 0.5);
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];
 
     this.material = new THREE.ShaderMaterial({
       name: 'kyiv_public_transport',
+      defines: { TRANSIT: 1 },
       vertexShader: vehicleVert,
       fragmentShader: vehicleFrag,
       vertexColors: true,
@@ -174,6 +210,7 @@ export class PublicTransportRenderer {
     const alpha = sim.getAlpha();
     const camX = camera.position.x;
     const camZ = camera.position.z;
+    this.corridors.update(camX, camZ, this.preset.trafficMaxDist);
     const maxDistSq = Math.max(this.preset.trafficMaxDist + 180, 620) ** 2;
 
     for (let i = 0; i < this.lod0Pools.length; i += 1) {
@@ -207,8 +244,16 @@ export class PublicTransportRenderer {
       pool.mesh.setMatrixAt(idx, this.scratchMat);
 
       const m4 = idx * 4;
-      pool.meta[m4] = 1.0;
-      pool.meta[m4 + 1] = 1.0;
+      pool.meta[m4] = a.routeNumber;
+      pool.meta[m4 + 1] = a.mode === 2 ? 2 : 1;
+      if (a.mode === 2) {
+        const d = a.prevDist + (a.dist - a.prevDist) * alpha;
+        const tip = this.scratchPos;
+        this.corridors.contact(a.routeIdx, d, a.dir, -1, tip);
+        pool.left.setXYZ(idx, tip.x, tip.y, tip.z);
+        this.corridors.contact(a.routeIdx, d, a.dir, 1, tip);
+        pool.right.setXYZ(idx, tip.x, tip.y, tip.z);
+      }
       pool.meta[m4 + 2] = 1.0;
       pool.meta[m4 + 3] = a.braking ? 3.0 : 2.0;
       visCount += 1;
@@ -235,6 +280,7 @@ export class PublicTransportRenderer {
       if (p0.count > 0) {
         p0.mesh.instanceMatrix.needsUpdate = true;
         p0.metaAttr.needsUpdate = true;
+        if (i === 2) p0.left.needsUpdate = p0.right.needsUpdate = true;
       }
       const p1 = this.lod1Pools[i]!;
       p1.mesh.count = p1.count;
@@ -242,6 +288,7 @@ export class PublicTransportRenderer {
       if (p1.count > 0) {
         p1.mesh.instanceMatrix.needsUpdate = true;
         p1.metaAttr.needsUpdate = true;
+        if (i === 2) p1.left.needsUpdate = p1.right.needsUpdate = true;
       }
     }
 
@@ -257,6 +304,7 @@ export class PublicTransportRenderer {
   }
 
   public dispose(): void {
+    this.corridors.dispose();
     for (const pool of this.lod0Pools) {
       pool.mesh.removeFromParent();
       pool.mesh.geometry.dispose();

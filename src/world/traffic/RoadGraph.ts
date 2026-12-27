@@ -61,6 +61,22 @@ export interface LaneRef {
   readonly key: string;
 }
 
+interface SignalApproach {
+  readonly ref: LaneRef;
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+}
+
+function signalApproach(ref: LaneRef): SignalApproach {
+  const { tile, laneIdx } = ref;
+  const i = (tile.pointOffset[laneIdx]! + tile.pointCountPerLane[laneIdx]! - 1) * 3;
+  const p = tile.points;
+  const x = p[i]!;
+  const z = p[i + 2]!;
+  return { ref, x, z, yaw: Math.atan2(x - p[i - 3]!, z - p[i - 1]!) };
+}
+
 export function parseRoadGraphBinary(id: string, buffer: ArrayBuffer): ParsedRoadTile {
   const view = new DataView(buffer);
   if (buffer.byteLength < 32) {
@@ -238,6 +254,39 @@ export function sampleLanePose(
  */
 export class RoadGraph {
   private readonly tiles = new Map<string, ParsedRoadTile>();
+  private readonly signals = new Map<string, SignalApproach[]>();
+  private revision = 0;
+
+  public get signalRevision(): number {
+    return this.revision;
+  }
+
+  // KPRP poles sit on OSM nodes, KRGD endpoints are offset by up to 5 m.
+  public matchSignal(x: number, z: number, yaw: number): SignalApproach | null {
+    let best: SignalApproach | null = null;
+    let score = Infinity;
+    for (const approaches of this.signals.values()) {
+      for (const approach of approaches) {
+        const dx = approach.x - x;
+        const dz = approach.z - z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > 26) continue;
+        // KRGD v1 offset_polyline preserves these endpoint radii. KPRP
+        // positions are rounded to centimetres. Reject adjacent cycle signals.
+        const radius = Math.sqrt(d2);
+        if (radius > 0.02 && Math.abs(radius - 1.6) > 0.02 &&
+            Math.abs(radius - 1.65) > 0.02 && Math.abs(radius - 1.75) > 0.02 &&
+            Math.abs(radius - 5) > 0.02) continue;
+        const cost = d2 - 2 * Math.cos(approach.yaw - yaw);
+        if (cost < score || (cost === score && best && approach.ref.key < best.ref.key)) {
+          best = approach;
+          score = cost;
+        }
+      }
+    }
+    return best;
+  }
+
   private readonly outgoing = new Map<number, LaneRef[]>();
   private readonly refsByTile = new Map<string, LaneRef[]>();
 
@@ -284,6 +333,10 @@ export class RoadGraph {
       list.push(ref);
     }
     this.refsByTile.set(tile.id, refs);
+    this.signals.set(tile.id, refs
+      .filter(ref => tile.flags[ref.laneIdx]! & FLAG_SIGNAL_END)
+      .map(signalApproach));
+    this.revision++;
   }
 
   public removeTile(tileId: string): void {
@@ -305,12 +358,15 @@ export class RoadGraph {
       this.refsByTile.delete(tileId);
     }
     this.tiles.delete(tileId);
+    if (this.signals.delete(tileId)) this.revision++;
   }
 
   public dispose(): void {
     this.tiles.clear();
     this.outgoing.clear();
     this.refsByTile.clear();
+    this.signals.clear();
+    this.revision++;
   }
 }
 

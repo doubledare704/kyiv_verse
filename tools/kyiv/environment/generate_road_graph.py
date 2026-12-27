@@ -355,7 +355,9 @@ def main():
         length = 0.0
         for i in range(1, len(off_pts)):
             length += math.hypot(off_pts[i][0] - off_pts[i - 1][0], off_pts[i][1] - off_pts[i - 1][1])
-        if length < 6.0:
+        # A short incoming link can be the only approach to a mapped signal.
+        # Keep it for stop-line control, but never spawn traffic on these links.
+        if length < (1.0 if end_nid in signal_nodes else 6.0):
             return
 
         mid_idx = len(off_pts) // 2

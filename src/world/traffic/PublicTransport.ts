@@ -108,9 +108,9 @@ export function parseTransitBinary(buffer: ArrayBuffer): ParsedTransitRoutes {
       const a3 = (off + k - 1) * 3;
       const b3 = (off + k) * 3;
       const dx = points[b3]! - points[a3]!;
-      const dy = points[b3 + 1]! - points[a3 + 1]!;
       const dz = points[b3 + 2]! - points[a3 + 2]!;
-      acc += Math.sqrt(dx * dx + dy * dy + dz * dz);
+      // KTRN v1 stop distances are planar projections, even on grades.
+      acc += Math.hypot(dx, dz);
       cumDist[off + k] = acc;
     }
     lengthMeters[r] = Math.max(acc, 1);
@@ -223,8 +223,10 @@ export class TransitLibraryLoader {
 export interface TransitAgent {
   active: boolean;
   routeIdx: number;
+  routeNumber: number;
   mode: number;
   dist: number;
+  prevDist: number;
   dir: 1 | -1;
   speed: number;
   cruiseSpeed: number;
@@ -243,8 +245,10 @@ function createTransitAgent(): TransitAgent {
   return {
     active: false,
     routeIdx: -1,
+    routeNumber: 0,
     mode: 0,
     dist: 0,
+    prevDist: 0,
     dir: 1,
     speed: 0,
     cruiseSpeed: 9,
@@ -260,7 +264,7 @@ function createTransitAgent(): TransitAgent {
   };
 }
 
-function sampleRoutePose(
+export function sampleRoutePose(
   routes: ParsedTransitRoutes,
   routeIdx: number,
   dist: number,
@@ -276,9 +280,11 @@ function sampleRoutePose(
   const d = dist <= 0 ? 0 : dist >= len ? len : dist;
 
   let seg = off;
-  const last = off + cnt - 1;
-  while (seg < last - 1 && cum[seg + 1]! < d) {
-    seg += 1;
+  let high = off + cnt - 1;
+  while (high - seg > 1) {
+    const mid = (seg + high) >>> 1;
+    if (cum[mid]! < d) seg = mid;
+    else high = mid;
   }
   const d0 = cum[seg]!;
   const d1 = cum[seg + 1]!;
@@ -418,6 +424,8 @@ export class PublicTransportSimulation {
       a.prevYaw = a.currYaw;
       a.prevPitch = a.currPitch;
 
+      a.prevDist = a.dist;
+
       // Stop dwell
       if (a.dwellTimer > 0) {
         a.dwellTimer -= dt;
@@ -433,19 +441,21 @@ export class PublicTransportSimulation {
       // Check upcoming stop along travel direction
       let targetSpeed = a.cruiseSpeed;
       let braking = false;
-      for (let s = 0; s < stopCnt; s += 1) {
+      for (let k = 0; k < stopCnt; k += 1) {
+        const s = a.dir === 1 ? k : stopCnt - 1 - k;
         if (s === a.lastStopIdx) continue;
         const sd = r.stopDists[stopOff + s]!;
         const ahead = (sd - a.dist) * a.dir;
         if (ahead >= -1.0 && ahead < 42.0) {
-          if (ahead <= 2.2) {
+          if (ahead <= Math.max(0.06, a.speed * dt)) {
+            a.dist = sd;
             a.dwellTimer = STOP_DWELL_SEC;
             a.lastStopIdx = s;
             a.speed = 0;
             braking = true;
             targetSpeed = 0;
           } else {
-            targetSpeed = Math.min(targetSpeed, Math.max(1.2, ahead * 0.28));
+            targetSpeed = Math.min(targetSpeed, Math.sqrt(4.8 * ahead));
             braking = true;
           }
           break;
@@ -517,8 +527,9 @@ export class PublicTransportSimulation {
         const pitch = Math.asin(Math.max(-0.4, Math.min(0.4, this.scratchDir.y)));
         slot.active = true;
         slot.routeIdx = ri;
+        slot.routeNumber = r.routeNumber[ri]!;
         slot.mode = mode;
-        slot.dist = startDist;
+        slot.dist = slot.prevDist = startDist;
         slot.dir = dir;
         slot.cruiseSpeed = this.cruiseByMode[mode] ?? 9;
         slot.speed = slot.cruiseSpeed * 0.8;
