@@ -1,6 +1,6 @@
 # Kyiv Environment Implementation Progress (Task 6)
 
-Last updated: 2026-12-27 (rebased on `main` @ `84f3dc8` — 13 detailed Kyiv bridges)
+Last updated: 2026-12-27 (branch `feat/kyiv-street-furniture` from `origin/main` @ `2276022` — PR #1 merged)
 
 ## Completed Phases
 
@@ -61,31 +61,70 @@ Last updated: 2026-12-27 (rebased on `main` @ `84f3dc8` — 13 detailed Kyiv bri
   - `node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs`: **9/9 PASS**
   - `~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_environment.py`: **PASS**
 
+### Phase 3 — Street Furniture & Urban Infrastructure ✅
+- **Editable Blender Library:** `~/Desktop/kyiv_map/kyiv_street_furniture.blend` (`120 KB`, outside `public/`). Generated via `tools/kyiv/blender/generate_props.py`. Contact sheet: `docs/environment/blender/props_sheet.jpg`.
+- **Exported Draco GLB Library:** `public/environment/street_props/` (**112 KB** total, `catalog.json` + 25 Draco GLBs with verified `COLOR_0` and `_PROP` attributes).
+- **Offline OSM Extraction:** `tools/kyiv/environment/extract_props.py` → `~/Desktop/kyiv_map/osm_cache/kyiv_props.jsonl` (`street_lamp`: 141,583, `crossing`: 12,652, `bench`: 12,103, `waste_basket`: 4,728, `transit_stop`: 4,368, `cafe`: 2,344, `traffic_signals`: 1,648, `playground`: 1,648, `bicycle_parking`: 777, `recycling`: 620, `subway_entrance`: 270, `kiosk`: 215, `traffic_sign`: 78).
+- **Citywide Placement & Verification:** `tools/kyiv/environment/generate_street_props.py` + `verify_props.py` generated and verified **all 249 tiles** (**188,505** props total, **144,739** street lamps, **3.22 MB** `public/world/environment/props_*.bin` + `props_manifest.json`):
+
+| Prop kind | Count | Prop kind | Count |
+|---|---:|---|---:|
+| `lamp_residential` | 97,886 | `playground` | 1,503 |
+| `lamp_avenue_single` | 32,012 | `traffic_light` | 1,476 |
+| `zebra_crossing` | 10,411 | `bike_rack` | 659 |
+| `sign_crossing` | 10,302 | `recycling_bin` | 490 |
+| `bench_park` | 10,202 | `planter` | 403 |
+| `lamp_park` | 9,057 | `cafe_umbrella` | 322 |
+| `lamp_historic` | 5,604 | `bus_stop_metal` | 317 |
+| `trash_bin` | 4,287 | `lamp_avenue_double` | 180 |
+| `bus_stop_glass` | 2,691 | `metro_pavilion` | 175 |
+| `bollard` | 170 | `utility_box` | 167 |
+| `kiosk` | 142 | `sign_oneway` | 20 |
+| `sign_priority` | 19 | `sign_speed` | 10 |
+
+- **Runtime Implementation:**
+  - `src/world/environment/EnvironmentTypes.ts` — added `KPRP_MAGIC`, `KPRP_VERSION`, prop catalog/manifest/cell/parsed types, `propDensity`, `propDistScale`.
+  - `src/world/environment/StreetPropLoader.ts` — `parsePropsBinary`, `fetchPropManifest`, `fetchPropTile`, `PropLibraryLoader`.
+  - `src/world/environment/PropStreamer.ts` — distance streamer (`loadRadius = 1500`, `unloadRadius = 2100`).
+  - `src/shaders/streetProp.vert` & `src/shaders/streetProp.frag` — standard `ShaderMaterial`, linear→sRGB, painterly weave layers, aerial haze, night emissive glow.
+  - `src/render/StreetPropRenderer.ts` — 25 `InstancedMesh` pools, cell frustum culling, quality distance/density scaling, zero per-frame allocations.
+  - `src/render/EnvironmentLighting.ts` — 1-draw-call additive ground light pools under lamps within 190 m + feeds top-6 closest lamps into `wash.frag`'s `lantern`/`flare` uniforms at night (zero Three.js `PointLight`s).
+  - `src/physics/EnvironmentColliders.ts` — extended with `setPropCatalog`, `addPropTile`, `removePropTile`; collides only large props (`colliderRadius > 0`) within `0–55 m` (hysteresis `> 70 m`, cap `120`).
+  - `src/main.ts` — wired prop library, renderer, lighting, streamer, colliders, quality toggle, and `beforeunload` disposal.
+  - `tools/kyiv/env_profile.cjs`, `tools/kyiv/env_screenshots.cjs`, `tools/kyiv/environment.test.mjs` — updated probes and added `KPRP`, `PropStreamer`, and large-prop-only collider unit tests.
+- **Automated Verification:**
+  - `npm run typecheck`: PASS
+  - `npm run build`: PASS (50 modules, 620 ms, zero `.blend` files in `public/` or `dist/`)
+  - `node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs`: **10/10 PASS**
+  - `profile.cjs`: **10/10 crossings at 60 FPS**, `16.7–16.8 ms` p95, `16.8 ms` maxMs, **0 > 50 ms**
+  - `routes.cjs capped docs/environment/phase3/routes_capped.json`: **60 FPS**, `59.5` 1% low, `16.7–16.8 ms` p95/p99, **0 > 33/50 ms**, flat `16.2–16.3 MB` JS / `136.1 MB` buffers / `337` geometries.
+- **Visual Verification:** Captured 9 screenshots in `docs/environment/phase3/` (`01`, `02`, `03`, `04`, `05`, `07`, `13`, `15`, `16`). Fixed `16_nighttime_street_lamps` camera in `tools/kyiv/environment/baseline_cameras.json` (previously spawned underground at `x=-40, z=-560`; aligned to Maidan viewpoint `x=-60, agl=9, z=-560`) and re-captured cleanly.
+
 ---
 
 ## Performance Comparison (Apple M4 Pro, Chrome, 1512×982 @ 2x, Capped 60 Hz)
 
-| Route | Baseline FPS / p95 ms | Post-Rebase Phase 2 FPS / p95 ms | Draws (before → after) | kTris (before → after) | Visible Trees / Clusters | Trunk Colliders |
-|---|---:|---:|---:|---:|---:|---:|
-| A_Khreshchatyk | 60 / 16.7 | **60 / 16.7** | 115 → 188 | 315.6 → 711.0 | 1,514 / 124 | 0 |
-| B_Podil | 60 / 16.7 | **60 / 16.7** | 95 → 180 | 248.7 → 389.9 | 1,716 / 173 | 2 |
-| C_Obolon | 60 / 16.8 | **60 / 16.8** | 38 → 158 | 142.5 → 384.5 | 1,169 / 122 | 0 |
-| D_Holosiiv | 60 / 16.7 | **60 / 16.8** | 43 → 144 | 184.8 → 666.8 | 1,329 / 68 | 11 |
-| E_LeftBank | 60 / 16.8 | **60 / 16.8** | 44 → 113 | 216.0 → 322.8 | 444 / 84 | 0 |
-| F_DniproBridge | 60 / 16.7 | **60 / 16.8** | 44 → 117 | 187.7 → 323.4 | 1,005 / 86 | 6 |
-| G_Nighttime | 60 / 16.7 | **60 / 16.8** | 115 → 188 | 315.6 → 711.0 | 1,514 / 124 | 0 |
+| Route | Baseline FPS / p95 ms | Phase 2 FPS / p95 ms | Phase 3 FPS / p95 ms | Draws (base → P2 → P3) | kTris (base → P2 → P3) | Visible Props | Trunk/Prop Cols |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A_Khreshchatyk | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 115 → 188 → 203 | 315.6 → 711.0 → 750.9 | 268 | 0 |
+| B_Podil | 60 / 16.7 | 60 / 16.7 | **60 / 16.8** | 95 → 180 → 191 | 248.7 → 389.9 → 424.7 | 258 | 10 |
+| C_Obolon | 60 / 16.8 | 60 / 16.8 | **60 / 16.8** | 38 → 158 → 168 | 142.5 → 384.5 → 414.3 | 345 | 5 |
+| D_Holosiiv | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 43 → 144 → 149 | 184.8 → 666.8 → 668.0 | 49 | 14 |
+| E_LeftBank | 60 / 16.8 | 60 / 16.8 | **60 / 16.7** | 44 → 113 → 123 | 216.0 → 322.8 → 348.5 | 233 | 10 |
+| F_DniproBridge | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 44 → 117 → 120 | 187.7 → 323.4 → 326.9 | 118 | 7 |
+| G_Nighttime | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 115 → 188 → 204 | 315.6 → 711.0 → 751.1 | 268 | 0 |
 
-All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min / 1% low on every route). `routes.cjs` capped also held **60 FPS** (`59.5` 1% low, `16.7–16.8 ms` p95/p99, `0` frames > 33/50 ms).
+All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min / 1% low on every route).
 
 ### Memory After 4× Multi-District Streaming Cycles (Post-GC)
-| Metric | Baseline | Post-Rebase Phase 2 |
-|---|---:|---:|
-| JS heap (MB) | 13.1–13.3 | 15.5–15.6 (flat across all 4 cycles) |
-| Backing storage (MB) | 113.6 | 146.3 (flat across all 4 cycles) |
-| Geometries | 139 | 284–302 |
-| Textures | 10 | 10 |
-| Shader programs | 7 | 8 |
-| Geometry buffers (MB) | 85.7 | 94.7 |
+| Metric | Baseline | Phase 2 | Phase 3 |
+|---|---:|---:|---:|
+| JS heap (MB) | 13.1–13.3 | 15.5–15.6 | 16.3 (flat across all 4 cycles) |
+| Backing storage (MB) | 113.6 | 146.3 | 150.1 (flat across all 4 cycles) |
+| Geometries | 139 | 284–302 | 307–311 |
+| Textures | 10 | 10 | 10 |
+| Shader programs | 7 | 8 | 10 |
+| Geometry buffers (MB) | 85.7 | 94.7 | 95.5 |
 
 ---
 
@@ -100,23 +139,32 @@ All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min 
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_vegetation.py
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_environment.py
 
+# Blender street furniture library + contact sheet
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/generate_props.py
+
+# Offline OSM prop extraction + citywide generation + verification
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/extract_props.py
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_street_props.py
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_props.py
+
 # Checks & tests
 npm run typecheck
 npm run build
 node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs
 
 # Browser profiling & screenshots (with Vite dev server running)
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase2/metrics.json
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase2
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase3/metrics.json
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase3
 ```
 
 ---
 
 ## Known Issues & Caveats
-- Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 3/8 verification.
-- Road surfaces, street furniture, parked vehicles, moving traffic, and public transport are not yet implemented (Phases 3–6).
+- Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 8 verification.
+- Parked vehicles, moving traffic, and public transport are not yet implemented (Phases 4–6).
 - Maidan Square lamps/fountains come from the existing hand-modeled `landmark_maidan_square` chunk and remain cleanly preserved.
 
-## Next Step (Phase 3 — Street Furniture)
-1. Create `tools/kyiv/blender/generate_props.py` exporting reusable Kyiv street furniture GLBs (`public/environment/street_props/`) and `~/Desktop/kyiv_map/kyiv_street_furniture.blend` (historic & modern LED lamps using the `141,326` mapped OSM `highway=street_lamp` points, Ukrainian DSTU 4100 traffic lights & road signs, bus/trolleybus stops, benches, bins, kiosks, and selected Metro entrances).
-2. Extend `EnvironmentStreamer` and `EnvironmentColliders` to load `props_<tileId>.bin` on the existing `210 × 210 m` cell grid.
+## Next Step (Phase 4 — Parked Vehicles)
+1. Generate a reusable parked-vehicle Draco GLB library in Blender (`tools/kyiv/blender/generate_vehicles.py` → `~/Desktop/kyiv_map/kyiv_vehicles.blend` and `public/environment/vehicles/`).
+2. Extract/generate parking lot and curbside parked-vehicle placements across all 249 tiles using the cached `8,835` parking polygons and road geometry in `~/Desktop/kyiv_map/osm_cache/kyiv_env.jsonl`.
+3. Stream and render parked vehicles with `InstancedMesh` pooling and light collision where appropriate, preserving 60 FPS across all 7 profiling routes.

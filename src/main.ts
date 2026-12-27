@@ -8,7 +8,9 @@ import { EnvironmentColliders } from './physics/EnvironmentColliders';
 import { SwingController } from './player/SwingController';
 import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
 import { bindGlbMaterials } from './render/materialBinder';
+import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
+import { StreetPropRenderer } from './render/StreetPropRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
@@ -20,6 +22,12 @@ import {
   type Season,
 } from './world/environment/EnvironmentTypes';
 import { EnvironmentStreamer } from './world/environment/EnvironmentStreamer';
+import { PropStreamer } from './world/environment/PropStreamer';
+import {
+  PropLibraryLoader,
+  fetchPropManifest,
+  fetchPropTile,
+} from './world/environment/StreetPropLoader';
 import {
   VegetationLibraryLoader,
   fetchEnvironmentManifest,
@@ -188,6 +196,10 @@ async function bootstrap(): Promise<void> {
   let envStreamer: EnvironmentStreamer | null = null;
   let vegetationRenderer: VegetationRenderer | null = null;
   let envColliders: EnvironmentColliders | null = null;
+  let propLibLoader: PropLibraryLoader | null = null;
+  let propStreamer: PropStreamer | null = null;
+  let streetPropRenderer: StreetPropRenderer | null = null;
+  let envLighting: EnvironmentLighting | null = null;
   let seasonIdx = SEASON_ORDER.indexOf('summer');
   let qualityIdx = QUALITY_ORDER.indexOf('high');
 
@@ -271,6 +283,47 @@ async function bootstrap(): Promise<void> {
       });
       envStreamer = streamer;
       streamer.update(player.getSnapshot().position);
+
+      // Initialize citywide street furniture & nighttime lamp lighting
+      try {
+        const pLoader = new PropLibraryLoader('/draco/');
+        propLibLoader = pLoader;
+        const [propManifest, propLib] = await Promise.all([
+          fetchPropManifest('/world/environment/props_manifest.json'),
+          pLoader.loadLibrary('/environment/street_props/catalog.json'),
+        ]);
+        const pRenderer = new StreetPropRenderer(
+          propLib,
+          pipeline.sharedUniforms,
+          QUALITY_ORDER[qualityIdx] ?? 'high',
+        );
+        const lighting = new EnvironmentLighting(pipeline.sharedUniforms, propLib.catalog);
+        colliders.setPropCatalog(propLib.catalog);
+        streetPropRenderer = pRenderer;
+        envLighting = lighting;
+        pipeline.scene.add(pRenderer.group);
+        pipeline.scene.add(lighting.group);
+
+        const pStreamer = new PropStreamer(propManifest.tiles, {
+          fetchTile: (entry) => fetchPropTile(entry.id, entry.url),
+          onTileLoaded: (tile) => {
+            pRenderer.addTile(tile);
+            lighting.addTile(tile);
+            colliders.addPropTile(tile);
+          },
+          onTileUnloaded: (id) => {
+            pRenderer.removeTile(id);
+            lighting.removeTile(id);
+            colliders.removePropTile(id);
+          },
+        });
+        propStreamer = pStreamer;
+        pStreamer.update(player.getSnapshot().position);
+      } catch (propError) {
+        console.warn('Street furniture environment unavailable:', propError);
+        propLibLoader?.dispose();
+        propLibLoader = null;
+      }
     } catch (error) {
       console.warn('Vegetation environment unavailable:', error);
       vegLibLoader?.dispose();
@@ -331,6 +384,7 @@ async function bootstrap(): Promise<void> {
       qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
       const nextQuality: EnvironmentQuality = QUALITY_ORDER[qualityIdx] ?? 'high';
       vegetationRenderer?.setQuality(nextQuality);
+      streetPropRenderer?.setQuality(nextQuality);
     }
   });
 
@@ -462,9 +516,12 @@ async function bootstrap(): Promise<void> {
       stream?.update(playerSnap.position);
       chunkLoader?.updateDetails(playerSnap.position);
       envStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
+      propStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       envColliders?.update(playerSnap.position);
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
       vegetationRenderer?.update(pipeline.camera);
+      streetPropRenderer?.update(pipeline.camera);
+      envLighting?.update(playerSnap.position.x, playerSnap.position.z);
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
@@ -479,9 +536,13 @@ async function bootstrap(): Promise<void> {
     inputRig.dispose();
     webLineView.dispose();
     envStreamer?.dispose();
+    propStreamer?.dispose();
     envColliders?.dispose();
     vegetationRenderer?.dispose();
+    streetPropRenderer?.dispose();
+    envLighting?.dispose();
     vegLibLoader?.dispose();
+    propLibLoader?.dispose();
     stream?.dispose();
     pipeline.dispose();
     audioManager.dispose();

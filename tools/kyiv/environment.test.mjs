@@ -3,13 +3,17 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import {
   ENVIRONMENT_QUALITY_PRESETS,
+  KPRP_MAGIC,
+  KPRP_VERSION,
   KVEG_MAGIC,
   KVEG_VERSION,
   QUALITY_ORDER,
   SEASON_ORDER,
 } from '../../src/world/environment/EnvironmentTypes.ts';
 import { parseVegetationBinary } from '../../src/world/environment/VegetationLoader.ts';
+import { parsePropsBinary } from '../../src/world/environment/StreetPropLoader.ts';
 import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStreamer.ts';
+import { PropStreamer } from '../../src/world/environment/PropStreamer.ts';
 import { EnvironmentColliders } from '../../src/physics/EnvironmentColliders.ts';
 
 function buildSampleKveg(originX = -1050, originZ = -1050) {
@@ -202,5 +206,87 @@ test('EnvironmentColliders activates nearby mature trunks and disposes on leave/
   assert.equal(colliders.activeCount, 2);
   colliders.removeTile('center');
   assert.equal(colliders.activeCount, 0);
+  colliders.dispose();
+});
+
+function buildSampleKprp(originX = -1050, originZ = -1050) {
+  const cellGrid = 10;
+  const headerBytes = 32;
+  const dirBytes = cellGrid * cellGrid * 8;
+  const propCount = 2;
+  const buf = new ArrayBuffer(headerBytes + dirBytes + propCount * 16);
+  const view = new DataView(buf);
+  view.setUint32(0, KPRP_MAGIC, true);
+  view.setUint16(4, KPRP_VERSION, true);
+  view.setUint16(6, cellGrid, true);
+  view.setInt32(8, originX, true);
+  view.setInt32(12, originZ, true);
+  view.setUint32(16, propCount, true);
+  view.setUint32(20, 1, true);
+  view.setUint32(32, 0, true);
+  view.setUint32(36, propCount, true);
+  const off = headerBytes + dirBytes;
+  // Prop 0: lamp_historic (kind 0, colliderRadius > 0)
+  view.setFloat32(off, -950, true);
+  view.setFloat32(off + 4, 12.0, true);
+  view.setFloat32(off + 8, -920, true);
+  view.setUint8(off + 12, 0);
+  view.setUint8(off + 13, 64);
+  view.setUint8(off + 14, 128);
+  view.setUint8(off + 15, 200);
+  // Prop 1: trash_bin (kind 1, colliderRadius == 0)
+  view.setFloat32(off + 16, -948, true);
+  view.setFloat32(off + 20, 12.0, true);
+  view.setFloat32(off + 24, -919, true);
+  view.setUint8(off + 28, 1);
+  view.setUint8(off + 29, 0);
+  view.setUint8(off + 30, 128);
+  view.setUint8(off + 31, 50);
+  return buf;
+}
+
+test('parses KPRP v1 binary, streams props, and only collides large props', async () => {
+  const tile = parsePropsBinary('center', buildSampleKprp());
+  assert.equal(tile.propCount, 2);
+  assert.equal(tile.lampCount, 1);
+  assert.equal(tile.propKind[0], 0);
+  assert.equal(tile.propKind[1], 1);
+
+  const loaded = new Set();
+  const streamer = new PropStreamer(
+    [{ id: 'center', minX: -1050, minZ: -1050, maxX: 1050, maxZ: 1050, url: '', bytes: 0, propCount: 2, lampCount: 1 }],
+    {
+      fetchTile: async (e) => parsePropsBinary(e.id, buildSampleKprp(e.minX, e.minZ)),
+      onTileLoaded: (t) => loaded.add(t.id),
+      onTileUnloaded: (id) => loaded.delete(id),
+    },
+  );
+  streamer.update({ x: -950, y: 12, z: -920 });
+  await setImmediate();
+  await setImmediate();
+  assert(loaded.has('center'));
+  streamer.dispose();
+  assert.equal(loaded.size, 0);
+
+  const active = new Map();
+  const fakePhysics = {
+    registerStaticCylinderCollider(id) {
+      active.set(id, true);
+      return { chunkId: id, dispose: () => active.delete(id) };
+    },
+  };
+  const colliders = new EnvironmentColliders(fakePhysics, { version: 1, species: [], ground: [] });
+  colliders.setPropCatalog({
+    version: 1,
+    props: [
+      { index: 0, id: 'lamp_historic', category: 'lighting', url: '', triangles: 10, cullDist: 500, isLamp: true, lightHeight: 5, lightWarmth: 1, colliderRadius: 0.2, colliderHeight: 5 },
+      { index: 1, id: 'trash_bin', category: 'urban', url: '', triangles: 10, cullDist: 150, isLamp: false, lightHeight: 0, lightWarmth: 0, colliderRadius: 0, colliderHeight: 0 },
+    ],
+  });
+  colliders.addPropTile(tile);
+  colliders.update({ x: -948, y: 12, z: -918 });
+  assert.equal(colliders.activePropCount, 1);
+  colliders.removePropTile('center');
+  assert.equal(colliders.activePropCount, 0);
   colliders.dispose();
 });
