@@ -40,6 +40,7 @@ function disposeObject3D(root: THREE.Object3D): void {
     if (!(node instanceof THREE.Mesh)) {
       return;
     }
+    if (node instanceof THREE.InstancedMesh) node.dispose();
     node.geometry.dispose();
     const material = node.material;
     if (Array.isArray(material)) {
@@ -165,11 +166,11 @@ export class ChunkLoader {
 
     const [visual, collider] = await Promise.allSettled([
       this.gltfLoader.loadAsync(descriptor.visualUrl),
-      this.gltfLoader.loadAsync(descriptor.colliderUrl),
+      descriptor.colliderUrl === null ? null : this.gltfLoader.loadAsync(descriptor.colliderUrl),
     ]);
     if (visual.status === 'rejected' || collider.status === 'rejected' || this.disposed) {
       if (visual.status === 'fulfilled') disposeObject3D(visual.value.scene);
-      if (collider.status === 'fulfilled') disposeObject3D(collider.value.scene);
+      if (collider.status === 'fulfilled' && collider.value) disposeObject3D(collider.value.scene);
       if (visual.status === 'rejected') throw visual.reason;
       if (collider.status === 'rejected') throw collider.reason;
       throw new Error('Chunk loader disposed');
@@ -178,13 +179,13 @@ export class ChunkLoader {
     const farModel = visual.value.scene;
     const visualRoot = new THREE.Group();
     visualRoot.add(farModel);
-    const colliderRoot = collider.value.scene;
+    const colliderRoot = collider.value?.scene;
     const handles: ColliderChunkHandle[] = [];
     try {
       visualRoot.name = `chunk_visual_${descriptor.id}`;
       onVisualLoaded?.(visualRoot, descriptor);
-      colliderRoot.updateMatrixWorld(true);
-      colliderRoot.traverse(node => {
+      colliderRoot?.updateMatrixWorld(true);
+      colliderRoot?.traverse(node => {
         if (!(node instanceof THREE.Mesh)) return;
         const terrain = node.name.toLowerCase().includes('terrain');
         const mesh = extractMergedTrimesh(node);
@@ -193,13 +194,13 @@ export class ChunkLoader {
           { surfaceTag: terrain ? 'terrain' : descriptor.surfaceTag ?? 'building' },
         ));
       });
-      if (!handles.length) throw new Error(`Empty collider: ${descriptor.id}`);
+      if (colliderRoot && !handles.length) throw new Error(`Empty collider: ${descriptor.id}`);
     } catch (error) {
       for (const handle of handles) handle.dispose();
       disposeObject3D(visualRoot);
       throw error;
     } finally {
-      disposeObject3D(colliderRoot);
+      if (colliderRoot) disposeObject3D(colliderRoot);
     }
     const colliderHandle: ColliderChunkHandle = {
       chunkId: descriptor.id,

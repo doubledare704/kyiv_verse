@@ -265,3 +265,27 @@ BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environ
 ## Next Step (Phases 7–8 — Final Polish, Seasonal & Full-Map QA)
 1. Revisit obstructed baseline cameras (`08`, `09`) and capture full seasonal (`spring`, `summer`, `autumn`, `winter`) + day/night QA pass.
 2. Fine-tune any visual balance, road/curb contact, or LOD transition thresholds from player-eye swinging tests across central Kyiv, Podil, Obolon, Left Bank, Holosiiv, and the Dnipro bridges.
+
+## Integrated 6B street surfaces
+
+The citywide surface layer adds 249 visual-only chunks (17,279,980 bytes) to the existing 271 world entries. The original environment streamers remain responsible for vegetation, street furniture, crossing stripes, lighting, parking, traffic, transit and their colliders. The new meshes supply 324,916 lane dashes, 4,504 instanced parking signs, approximately 1,079 km of sidewalk, 934 km of curbs, 149 km of cycleways and 4,207 km of paths and tracks. See [per-tile counts](streets.json) and [placement assumptions](../kyiv-environment-references.md#street-surface-overlay).
+
+The additional GLBs use a 720 m load radius and a 1,050 m unload radius. The center retains its Blosm footways with differentiated materials. Street chunks declare a null collider URL. Other chunk types still require a collider file. The [editable street kit](kyiv_streets.blend) includes the earlier standalone prototypes. Only the parking sign is placed from that kit in the integrated build.
+
+### Reproduce after updating base tiles, props or parked vehicles
+
+Use the Python dependencies in tools/kyiv/requirements.txt. Run from the repository root and use a fresh staging directory. Preserve any local changes to the manifest before replacing it.
+
+```sh
+python tools/kyiv/extract_streets.py ~/Desktop/kyiv_map/osm_cache/kyiv-ukraine.osm.pbf /tmp/kv-street-data
+python tools/kyiv/streets.py /tmp/kv-street-data /tmp/kv-staging
+cp /tmp/kv-staging/kyiv_streets_*.glb /tmp/kv-staging/manifest.json public/world/
+cp /tmp/kv-staging/streets.json docs/environment/
+python tools/kyiv/verify.py public/world ~/Desktop/kyiv_map/osm_cache/kyiv-boundary.osm
+python tools/kyiv/test_streets.py
+node --test tools/kyiv/*.test.mjs
+npm run typecheck
+npm run build
+```
+
+Rebuild the editable library separately with `blender -b --factory-startup -P tools/kyiv/street_models.py -- /tmp/kyiv_streets.blend`. The GLB generator uses the Python prototypes directly. Manual Blender edits do not propagate automatically.

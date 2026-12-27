@@ -19,7 +19,33 @@ def decode(path):
     magic, version, length, size, tag = struct.unpack_from("<4sIII4s", raw)
     assert (magic, version, length, tag) == (b"glTF", 2, len(raw), b"JSON")
     doc = json.loads(raw[20 : 20 + size])
+    prototypes = set()
     for node in doc["nodes"]:
+        instances = node.get("extensions", {}).get("EXT_mesh_gpu_instancing")
+        if instances:
+            transforms = {}
+            for key, width in [("TRANSLATION", 3), ("ROTATION", 4)]:
+                accessor = doc["accessors"][instances["attributes"][key]]
+                view = doc["bufferViews"][accessor["bufferView"]]
+                assert (
+                    accessor["componentType"] == 5126
+                    and accessor["type"] == f"VEC{width}"
+                )
+                assert view["byteLength"] == 4 * width * accessor["count"]
+                transforms[key] = np.frombuffer(
+                    raw,
+                    dtype="<f4",
+                    offset=28 + size + view["byteOffset"],
+                    count=width * accessor["count"],
+                ).reshape(-1, width)
+                assert np.isfinite(transforms[key]).all(), path
+            assert len(transforms["TRANSLATION"]) == len(transforms["ROTATION"]) > 0, (
+                path
+            )
+            assert np.allclose(np.linalg.norm(transforms["ROTATION"], axis=1), 1), path
+            if node["mesh"] in prototypes:
+                continue
+            prototypes.add(node["mesh"])
         for prim in doc["meshes"][node["mesh"]]["primitives"]:
             ext = prim["extensions"]["KHR_draco_mesh_compression"]
             view = doc["bufferViews"][ext["bufferView"]]
@@ -56,6 +82,12 @@ def verify(folder, relation):
     squares = []
     edges = {}
     for chunk in manifest["chunks"]:
+        if chunk["id"].startswith("streets_"):
+            for key in ("visualUrl", "colliderUrl"):
+                if key == "colliderUrl" and chunk[key] is None:
+                    continue
+                assert list(decode(folder / Path(chunk[key]).name))
+            continue
         if chunk["id"] == "center":
             names = {
                 name for name, _, _ in decode(folder / Path(chunk["visualUrl"]).name)

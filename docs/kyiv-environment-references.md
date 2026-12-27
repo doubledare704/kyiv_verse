@@ -309,3 +309,9 @@ Game coordinates `(x, z)` are computed directly from the listed WGS84 coordinate
 - [Tatra T3SUCS Bratyslavska street Kyiv 20190710.jpg](https://commons.wikimedia.org/wiki/File:Tatra_T3SUCS_Bratyslavska_street_Kyiv_20190710.jpg)
 - [Tram in Kyiv on Kontraktova Square in 2003.jpg](https://commons.wikimedia.org/wiki/File:Tram_in_Kyiv_on_Kontraktova_Square_in_2003.jpg)
 - Category archives consulted for districts & transit: [Category:Khreshchatyk](https://commons.wikimedia.org/wiki/Category:Khreshchatyk), [Category:Podil](https://commons.wikimedia.org/wiki/Category:Podil), [Category:Trukhaniv Island](https://commons.wikimedia.org/wiki/Category:Trukhaniv_Island), [Category:PESA Foxtrot in Kiev](https://commons.wikimedia.org/wiki/Category:PESA_Foxtrot_in_Kiev), [Category:Trolleybuses in Kyiv](https://commons.wikimedia.org/wiki/Category:Trolleybuses_in_Kyiv), [Category:MAZ-203](https://commons.wikimedia.org/wiki/Category:MAZ-203), [Category:Bogdan A092](https://commons.wikimedia.org/wiki/Category:Bogdan_A092)
+
+### Street surface overlay
+
+The additional street meshes use the offline Ukraine OpenStreetMap extract and the current district GLBs. The bake skips ways tagged as bridges, tunnels, indoor, underground or on a nonzero layer. It samples the released road triangles for lane paint and the ground triangles for paving. Lane spacing (3.15 m), sidewalk widths, curb heights and path colors are approximations. Crossing ways reserve gaps for the existing zebra crossing props.
+
+Blue parking signs are inferred along mapped parking polygons with a nearby parked vehicle inside the polygon. Positions are checked against building, road, water and path geometry, mapped trees and entrances, and the project's KPRP and KPRK placements. These signs do not indicate verified parking rules. Tile edges, unmapped paths, procedural tree positions and steep slopes can still cause gaps or overlaps.
