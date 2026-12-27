@@ -186,6 +186,54 @@ export class RapierWorld implements IPhysicsWorld {
     };
   }
 
+  public registerStaticCylinderCollider(
+    id: string,
+    center: Vec3,
+    halfHeight: number,
+    radius: number,
+    options?: ColliderChunkOptions,
+  ): ColliderChunkHandle {
+    const world = this.requireWorld();
+    const existing = this.chunkColliders.get(id);
+    if (existing) {
+      this.colliderSurfaceTags.delete(existing.handle);
+      world.removeCollider(existing, false);
+      this.chunkColliders.delete(id);
+    }
+
+    const desc = RAPIER.ColliderDesc.cylinder(Math.max(0.2, halfHeight), Math.max(0.1, radius))
+      .setTranslation(center.x, center.y, center.z);
+    if (options?.friction !== undefined) {
+      desc.setFriction(options.friction);
+    }
+    if (options?.restitution !== undefined) {
+      desc.setRestitution(options.restitution);
+    }
+
+    const collider = world.createCollider(desc);
+    const surfaceTag: SurfaceTag = options?.surfaceTag ?? 'prop';
+    this.chunkColliders.set(id, collider);
+    this.colliderSurfaceTags.set(collider.handle, surfaceTag);
+
+    let disposed = false;
+    return {
+      chunkId: id,
+      dispose: () => {
+        if (disposed) {
+          return;
+        }
+        disposed = true;
+        if (this.chunkColliders.get(id) === collider) {
+          this.chunkColliders.delete(id);
+        }
+        this.colliderSurfaceTags.delete(collider.handle);
+        if (this.world !== null) {
+          this.world.removeCollider(collider, false);
+        }
+      },
+    };
+  }
+
   public raycastInto(
     origin: Vec3,
     direction: Vec3,

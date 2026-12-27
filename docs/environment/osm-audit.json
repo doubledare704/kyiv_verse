@@ -1,0 +1,592 @@
+{
+  "source": "/Users/oleksiiovdiienko/Desktop/kyiv_map/osm_cache/kyiv-ukraine.osm.pbf",
+  "districtCount": 0,
+  "districts": [],
+  "vegetation": {
+    "counts": {
+      "node:natural=tree": 11429,
+      "way:barrier=hedge": 236,
+      "way:landuse=forest": 300,
+      "way:landuse=grass": 8702,
+      "way:landuse=meadow": 149,
+      "way:landuse=orchard": 30,
+      "way:leisure=garden": 201,
+      "way:leisure=nature_reserve": 8,
+      "way:leisure=park": 744,
+      "way:natural=grassland": 3408,
+      "way:natural=heath": 38,
+      "way:natural=scrub": 334,
+      "way:natural=tree_row": 1945,
+      "way:natural=wetland": 481,
+      "way:natural=wood": 3729
+    },
+    "treeNodeTotal": 11429,
+    "treeTagFillCounts": {
+      "leaf_type": 4467,
+      "genus": 867,
+      "leaf_cycle": 3723,
+      "height": 119,
+      "species": 1127
+    },
+    "treeTagFillRates": {
+      "genus": 0.0759,
+      "species": 0.0986,
+      "leaf_type": 0.3908,
+      "leaf_cycle": 0.3258,
+      "height": 0.0104,
+      "diameter_crown": 0.0
+    },
+    "topGenera": [
+      [
+        "picea",
+        305
+      ],
+      [
+        "aesculus",
+        227
+      ],
+      [
+        "quercus",
+        67
+      ],
+      [
+        "platanus",
+        65
+      ],
+      [
+        "catalpa",
+        51
+      ],
+      [
+        "acer",
+        31
+      ],
+      [
+        "betula",
+        29
+      ],
+      [
+        "prunus",
+        14
+      ],
+      [
+        "castanea",
+        14
+      ],
+      [
+        "populus",
+        13
+      ],
+      [
+        "tilia",
+        13
+      ],
+      [
+        "robinia",
+        6
+      ],
+      [
+        "juglans",
+        5
+      ],
+      [
+        "oak",
+        4
+      ],
+      [
+        "acacia",
+        3
+      ]
+    ],
+    "topSpecies": [
+      [
+        "populus pyramidalis",
+        966
+      ],
+      [
+        "mulberry",
+        49
+      ],
+      [
+        "apricot",
+        22
+      ],
+      [
+        "populus pyramidalis rozier",
+        18
+      ],
+      [
+        "cottonwood",
+        13
+      ],
+      [
+        "apple",
+        10
+      ],
+      [
+        "pear",
+        7
+      ],
+      [
+        "poplar",
+        7
+      ],
+      [
+        "aesculus hippocastanum",
+        5
+      ],
+      [
+        "sycamore",
+        4
+      ],
+      [
+        "hazelnut",
+        3
+      ],
+      [
+        "horse chestnut",
+        3
+      ],
+      [
+        "oak",
+        2
+      ],
+      [
+        "acer negundo",
+        2
+      ],
+      [
+        "cercis canadensis",
+        2
+      ]
+    ],
+    "leafTypes": {
+      "broadleaved": 3763,
+      "needleleaved": 698,
+      "mixed": 1,
+      "leafless": 5
+    },
+    "byDistrict": {
+      "outskirts": {
+        "hedge": 236,
+        "landuse=forest": 300,
+        "landuse=grass": 8702,
+        "landuse=meadow": 149,
+        "landuse=orchard": 30,
+        "leisure=garden": 201,
+        "leisure=nature_reserve": 8,
+        "leisure=park": 744,
+        "natural=grassland": 3408,
+        "natural=heath": 38,
+        "natural=scrub": 334,
+        "natural=tree_row": 1945,
+        "natural=wetland": 481,
+        "natural=wood": 3729,
+        "tree": 11429
+      }
+    }
+  },
+  "streetFurnitureAndTransit": {
+    "counts": {
+      "amenity=bench": 11693,
+      "amenity=bicycle_parking": 739,
+      "amenity=parking": 389,
+      "amenity=parking_entrance": 240,
+      "amenity=recycling": 582,
+      "amenity=waste_basket": 4621,
+      "highway=bus_stop": 3172,
+      "highway=crossing": 11166,
+      "highway=street_lamp": 141326,
+      "highway=traffic_signals": 1543,
+      "public_transport=platform": 3026,
+      "public_transport=station": 128,
+      "public_transport=stop_area": 1,
+      "public_transport=stop_position": 2634,
+      "railway=subway_entrance": 270,
+      "railway=tram_stop": 338,
+      "traffic_sign": 61,
+      "way:amenity=parking": 5291,
+      "way:amenity=parking_space": 2739,
+      "way:parking:*": 248,
+      "way:railway=tram": 816
+    },
+    "byDistrict": {
+      "outskirts": {
+        "bench": 11693,
+        "bicycle_parking": 739,
+        "bus_stop": 3172,
+        "crossing": 11166,
+        "parking": 389,
+        "parking_entrance": 240,
+        "recycling": 582,
+        "street_lamp": 141326,
+        "subway_entrance": 270,
+        "traffic_sign": 61,
+        "traffic_signals": 1543,
+        "tram_stop": 338,
+        "tram_way": 816,
+        "waste_basket": 4621,
+        "way:parking": 5291,
+        "way:parking_space": 2739
+      }
+    }
+  },
+  "roads": {
+    "totalWays": 150193,
+    "byHighwayClass": {
+      "footway": 58188,
+      "service": 47142,
+      "path": 12677,
+      "residential": 8117,
+      "track": 6918,
+      "steps": 6235,
+      "secondary": 2838,
+      "tertiary": 2184,
+      "primary": 1635,
+      "cycleway": 785,
+      "trunk": 630,
+      "unclassified": 588,
+      "pedestrian": 519,
+      "living_street": 506,
+      "primary_link": 267,
+      "secondary_link": 166,
+      "corridor": 157,
+      "trunk_link": 141,
+      "construction": 104,
+      "proposed": 104,
+      "tertiary_link": 103,
+      "raceway": 84,
+      "platform": 27,
+      "bus_stop": 22,
+      "motorway": 21
+    },
+    "tagFillCounts": {
+      "bridge": 1014,
+      "bridge=yes": 1004,
+      "cycleway": 670,
+      "lanes": 10191,
+      "layer": 2996,
+      "maxspeed": 11995,
+      "oneway": 12577,
+      "sidewalk": 1350,
+      "surface": 72716,
+      "tunnel": 3166,
+      "tunnel=yes": 1474,
+      "turn:lanes": 674
+    },
+    "tagFillRates": {
+      "oneway": 0.0837,
+      "lanes": 0.0679,
+      "turn:lanes": 0.0045,
+      "maxspeed": 0.0799,
+      "surface": 0.4842,
+      "sidewalk": 0.009,
+      "cycleway": 0.0045,
+      "bridge": 0.0068,
+      "tunnel": 0.0211,
+      "layer": 0.0199
+    }
+  },
+  "transitRouteRelations": {
+    "route=bus:kyiv_tagged": 158,
+    "route=bus:untagged": 1648,
+    "route=tram:kyiv_tagged": 36,
+    "route=tram:untagged": 197,
+    "route=trolleybus:kyiv_tagged": 71,
+    "route=trolleybus:untagged": 481
+  },
+  "terrain": {
+    "centerTerrainVertices": 7029,
+    "centerTerrainTriangles": 13048,
+    "centerBoundsXZ": {
+      "minX": -925.66,
+      "maxX": 925.72,
+      "minZ": -1020.54,
+      "maxZ": 1020.39
+    },
+    "centerElevY": {
+      "min": 0.0,
+      "max": 124.0
+    },
+    "deltaVsHgtBilinearM": {
+      "mean": -3.8506,
+      "absMax": 110.0001,
+      "p95Abs": 0.0044
+    }
+  },
+  "exclusions": {
+    "landmarkCount": 9,
+    "landmarks": [
+      {
+        "id": "landmark_gulliver",
+        "name": "Gulliver",
+        "surfaceTag": "building",
+        "min": {
+          "x": -217,
+          "y": 44,
+          "z": 636
+        },
+        "max": {
+          "x": -44,
+          "y": 209,
+          "z": 768
+        },
+        "areaM2": 22836
+      },
+      {
+        "id": "landmark_parus",
+        "name": "Parus",
+        "surfaceTag": "building",
+        "min": {
+          "x": 118,
+          "y": 55,
+          "z": 784
+        },
+        "max": {
+          "x": 219,
+          "y": 215,
+          "z": 874
+        },
+        "areaM2": 9090
+      },
+      {
+        "id": "landmark_hotel_ukraine",
+        "name": "Hotel Ukraine",
+        "surfaceTag": "building",
+        "min": {
+          "x": 120,
+          "y": 80,
+          "z": -436
+        },
+        "max": {
+          "x": 199,
+          "y": 157,
+          "z": -355
+        },
+        "areaM2": 6399
+      },
+      {
+        "id": "landmark_independence_monument",
+        "name": "Independence Monument",
+        "surfaceTag": "building",
+        "min": {
+          "x": 10,
+          "y": 63,
+          "z": -523
+        },
+        "max": {
+          "x": 44,
+          "y": 132,
+          "z": -489
+        },
+        "areaM2": 1156
+      },
+      {
+        "id": "landmark_trade_unions",
+        "name": "Trade Unions",
+        "surfaceTag": "building",
+        "min": {
+          "x": -120,
+          "y": 60,
+          "z": -717
+        },
+        "max": {
+          "x": -2,
+          "y": 123,
+          "z": -627
+        },
+        "areaM2": 10620
+      },
+      {
+        "id": "landmark_post_office",
+        "name": "Post Office",
+        "surfaceTag": "building",
+        "min": {
+          "x": -268,
+          "y": 63,
+          "z": -625
+        },
+        "max": {
+          "x": -114,
+          "y": 104,
+          "z": -469
+        },
+        "areaM2": 24024
+      },
+      {
+        "id": "landmark_conservatory",
+        "name": "Conservatory",
+        "surfaceTag": "building",
+        "min": {
+          "x": -42,
+          "y": 65,
+          "z": -479
+        },
+        "max": {
+          "x": 76,
+          "y": 92,
+          "z": -380
+        },
+        "areaM2": 11682
+      },
+      {
+        "id": "landmark_surrounding_buildings",
+        "name": "Surrounding Buildings",
+        "surfaceTag": "building",
+        "min": {
+          "x": -284,
+          "y": 65,
+          "z": -791
+        },
+        "max": {
+          "x": -104,
+          "y": 110,
+          "z": -621
+        },
+        "areaM2": 30600
+      },
+      {
+        "id": "landmark_maidan_square",
+        "name": "Maidan Square",
+        "surfaceTag": "building",
+        "min": {
+          "x": -210,
+          "y": 59,
+          "z": -709
+        },
+        "max": {
+          "x": 137,
+          "y": 100,
+          "z": -436
+        },
+        "areaM2": 94731
+      }
+    ],
+    "surveyBridges": [
+      {
+        "name": "parkovyi",
+        "origin": [
+          390,
+          -1620
+        ]
+      },
+      {
+        "name": "glass",
+        "origin": [
+          0,
+          -1290
+        ]
+      },
+      {
+        "name": "venetian",
+        "origin": [
+          3390,
+          -570
+        ]
+      },
+      {
+        "name": "metro",
+        "origin": [
+          2250,
+          -60
+        ]
+      },
+      {
+        "name": "rusanivka_metro",
+        "origin": [
+          3900,
+          -570
+        ]
+      },
+      {
+        "name": "paton",
+        "origin": [
+          3210,
+          1500
+        ]
+      },
+      {
+        "name": "pivnichnyi",
+        "origin": [
+          270,
+          -5400
+        ]
+      },
+      {
+        "name": "pivdennyi",
+        "origin": [
+          2640,
+          4920
+        ]
+      },
+      {
+        "name": "havanskyi",
+        "origin": [
+          -120,
+          -3000
+        ]
+      },
+      {
+        "name": "rybalskyi_foot",
+        "origin": [
+          -360,
+          -3420
+        ]
+      },
+      {
+        "name": "darnytskyi",
+        "origin": [
+          3210,
+          2640
+        ]
+      },
+      {
+        "name": "darnytsia_rail",
+        "origin": [
+          3690,
+          2850
+        ]
+      },
+      {
+        "name": "podilskyi",
+        "origin": [
+          -420,
+          -3660
+        ]
+      },
+      {
+        "name": "rybalskyi_rail",
+        "origin": [
+          750,
+          -4440
+        ]
+      }
+    ]
+  },
+  "sampleCoords": {
+    "Контрактова площа": {
+      "x": -507.3,
+      "z": -1947.2,
+      "lon": 30.51784,
+      "lat": 50.46249
+    },
+    "проспект Петра Григоренка": {
+      "x": 8023.5,
+      "z": 6394.9,
+      "lon": 30.63804,
+      "lat": 50.3875
+    },
+    "Оболонська набережна": {
+      "x": -468.6,
+      "z": -6229.5,
+      "lon": 30.51838,
+      "lat": 50.50096
+    },
+    "Голосіївський проспект": {
+      "x": -1090.8,
+      "z": 5361.7,
+      "lon": 30.50963,
+      "lat": 50.39683
+    }
+  }
+}

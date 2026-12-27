@@ -1,0 +1,22 @@
+[
+  { "id": "01_khreshchatyk_chestnuts", "name": "Khreshchatyk chestnut-lined street", "x": -205, "agl": 11, "z": -167, "yaw": -0.35, "pitch": 0.05, "night": false, "season": "summer" },
+  { "id": "02_maidan_street_furniture", "name": "Maidan street furniture and square", "x": -60, "agl": 8, "z": -560, "yaw": -1.1, "pitch": 0.02, "night": false, "season": "summer" },
+  { "id": "03_podil_historic_street", "name": "Podil historic street (Sahaidachnoho)", "x": -248, "agl": 7, "z": -1870, "yaw": 0.55, "pitch": 0.02, "night": false, "season": "summer" },
+  { "id": "04_kontraktova_tram_corridor", "name": "Tram corridor near Kontraktova Square", "x": -546, "agl": 8, "z": -2226, "yaw": -0.6, "pitch": 0.03, "night": false, "season": "summer" },
+  { "id": "05_bus_stop_corridor", "name": "Central bus stop avenue (Bessarabska)", "x": -284, "agl": 6, "z": 312, "yaw": -0.15, "pitch": 0.02, "night": false, "season": "summer" },
+  { "id": "06_trolleybus_corridor", "name": "Trolleybus corridor (Khreshchatyk south)", "x": -262, "agl": 7, "z": 134, "yaw": -0.18, "pitch": 0.05, "night": false, "season": "summer" },
+  { "id": "07_obolon_waterfront", "name": "Obolon waterfront and Natalka Park", "x": -106, "agl": 10, "z": -5510, "yaw": -2.2, "pitch": 0.06, "night": false, "season": "summer" },
+  { "id": "08_holosiiv_forest_ground", "name": "Holosiiv forest at ground level", "x": -1136, "agl": 5, "z": 6568, "yaw": 0.4, "pitch": 0.02, "night": false, "season": "summer" },
+  { "id": "09_holosiiv_canopy_rooftop", "name": "Holosiiv forest canopy from rooftop height", "x": -1171, "agl": 45, "z": 5399, "yaw": 2.9, "pitch": 0.18, "night": false, "season": "summer" },
+  { "id": "10_leftbank_courtyard", "name": "Left Bank residential courtyard (Pozniaky)", "x": 7379, "agl": 12, "z": 4782, "yaw": 0.8, "pitch": 0.08, "night": false, "season": "summer" },
+  { "id": "11_apartment_parking", "name": "Apartment parking area (Pozniaky)", "x": 7699, "agl": 10, "z": 5282, "yaw": -0.6, "pitch": 0.06, "night": false, "season": "summer" },
+  { "id": "12_major_avenue", "name": "Major avenue (Troieshchyna)", "x": 5911, "agl": 16, "z": -7350, "yaw": 1.2, "pitch": 0.08, "night": false, "season": "summer" },
+  { "id": "13_intersection_signals", "name": "Road intersection (Poshtova Square)", "x": 0, "agl": 12, "z": -1559, "yaw": 0.4, "pitch": 0.08, "night": false, "season": "summer" },
+  { "id": "14_dnipro_bridge", "name": "Dnipro bridge crossing (Metro Bridge)", "x": 2150, "y": 42, "z": 55, "yaw": -1.42, "pitch": 0.06, "night": false, "season": "summer" },
+  { "id": "15_nighttime_traffic", "name": "Nighttime Khreshchatyk corridor", "x": -205, "agl": 11, "z": -167, "yaw": -0.35, "pitch": 0.05, "night": true, "season": "summer" },
+  { "id": "16_nighttime_street_lamps", "name": "Nighttime Maidan lamps and monuments", "x": -40, "agl": 12, "z": -560, "yaw": -1.2, "pitch": 0.06, "night": true, "season": "summer" },
+  { "id": "17_summer_vegetation", "name": "Summer vegetation (Mariinsky Park)", "x": 907, "agl": 18, "z": -278, "yaw": -1.9, "pitch": 0.12, "night": false, "season": "summer" },
+  { "id": "18_autumn_vegetation", "name": "Autumn vegetation (Mariinsky Park)", "x": 907, "agl": 18, "z": -278, "yaw": -1.9, "pitch": 0.12, "night": false, "season": "autumn" },
+  { "id": "19_high_altitude_panorama", "name": "High-altitude Kyiv panorama", "x": 1418, "y": 240, "z": -334, "yaw": 1.35, "pitch": 0.25, "night": false, "season": "summer" },
+  { "id": "20_swinging_populated_district", "name": "Swinging height view over populated center", "x": -180, "agl": 32, "z": -80, "yaw": -0.32, "pitch": 0.14, "night": false, "season": "summer" }
+]
