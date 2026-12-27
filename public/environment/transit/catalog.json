@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "transit": [
+    {
+      "index": 0,
+      "id": "bus_city",
+      "mode": "bus",
+      "length": 12.0,
+      "width": 2.55,
+      "height": 3.05,
+      "cruiseMs": 9.5,
+      "lod0": {
+        "url": "/environment/transit/bus_city_lod0.glb",
+        "triangles": 588
+      },
+      "lod1": {
+        "url": "/environment/transit/bus_city_lod1.glb",
+        "triangles": 276
+      }
+    },
+    {
+      "index": 1,
+      "id": "bus_articulated",
+      "mode": "bus",
+      "length": 18.5,
+      "width": 2.55,
+      "height": 3.2,
+      "cruiseMs": 8.8,
+      "lod0": {
+        "url": "/environment/transit/bus_articulated_lod0.glb",
+        "triangles": 792
+      },
+      "lod1": {
+        "url": "/environment/transit/bus_articulated_lod1.glb",
+        "triangles": 384
+      }
+    },
+    {
+      "index": 2,
+      "id": "trolleybus",
+      "mode": "trolleybus",
+      "length": 12.0,
+      "width": 2.55,
+      "height": 3.75,
+      "cruiseMs": 9.0,
+      "lod0": {
+        "url": "/environment/transit/trolleybus_lod0.glb",
+        "triangles": 588
+      },
+      "lod1": {
+        "url": "/environment/transit/trolleybus_lod1.glb",
+        "triangles": 336
+      }
+    },
+    {
+      "index": 3,
+      "id": "marshrutka",
+      "mode": "marshrutka",
+      "length": 7.8,
+      "width": 2.32,
+      "height": 2.78,
+      "cruiseMs": 10.5,
+      "lod0": {
+        "url": "/environment/transit/marshrutka_lod0.glb",
+        "triangles": 528
+      },
+      "lod1": {
+        "url": "/environment/transit/marshrutka_lod1.glb",
+        "triangles": 252
+      }
+    },
+    {
+      "index": 4,
+      "id": "tram_classic",
+      "mode": "tram",
+      "length": 14.0,
+      "width": 2.5,
+      "height": 3.65,
+      "cruiseMs": 8.5,
+      "lod0": {
+        "url": "/environment/transit/tram_classic_lod0.glb",
+        "triangles": 364
+      },
+      "lod1": {
+        "url": "/environment/transit/tram_classic_lod1.glb",
+        "triangles": 280
+      }
+    },
+    {
+      "index": 5,
+      "id": "tram_modern",
+      "mode": "tram",
+      "length": 24.0,
+      "width": 2.5,
+      "height": 3.65,
+      "cruiseMs": 9.5,
+      "lod0": {
+        "url": "/environment/transit/tram_modern_lod0.glb",
+        "triangles": 496
+      },
+      "lod1": {
+        "url": "/environment/transit/tram_modern_lod1.glb",
+        "triangles": 424
+      }
+    }
+  ]
+}

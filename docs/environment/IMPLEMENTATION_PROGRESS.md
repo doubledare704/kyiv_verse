@@ -1,6 +1,6 @@
 # Kyiv Environment Implementation Progress (Task 6)
 
-Last updated: 2026-12-27 (branch `feat/kyiv-moving-traffic` from `origin/main` @ `2f6046d` — Phase 4 on `main`)
+Last updated: 2026-12-27 (branch `feat/kyiv-public-transport` from `origin/main` @ `62c5d65` — PR #3 merged)
 
 ## Completed Phases
 
@@ -154,31 +154,58 @@ Last updated: 2026-12-27 (branch `feat/kyiv-moving-traffic` from `origin/main` @
   - `profile.cjs`: **10/10 crossings at 60 FPS**, `16.7–16.8 ms` p95, `16.8 ms` maxMs, **0 > 50 ms**.
 - **Visual Verification:** Inspected all 7 screenshots in `docs/environment/phase5/` (`01`, `05`, `12`, `13`, `14`, `15`, `20`). Moving traffic follows lanes cleanly, crosses bridge elevation cleanly (no submerged cars), and integrates with nighttime lighting.
 
+### Phase 6 — Public Transport ✅
+- **Editable Blender Library:** `~/Desktop/kyiv_map/kyiv_transit.blend` (`132 KB`, outside `public/`). Generated via `tools/kyiv/blender/generate_transit.py`. Contact sheet: `docs/environment/blender/transit_sheet.jpg`.
+- **Exported Draco GLB Fleet:** `public/environment/transit/` (**80 KB** total, `catalog.json` + 12 Draco GLBs across 6 iconic Kyiv vehicles × 2 LODs, verified `COLOR_0` and `_VEH` attributes):
+  - `bus_city` (MAZ-203 yellow solo bus, 3 doors, roof AC)
+  - `bus_articulated` (MAZ-215 articulated accordion bus)
+  - `trolleybus` (Bogdan T701 white/blue/yellow w/ twin slanted roof collector poles)
+  - `marshrutka` (Bogdan A092 bright yellow minibus)
+  - `tram_classic` (Tatra T3 crimson & cream w/ roof pantograph)
+  - `tram_modern` (Pesa Fokstrot 71-414K 3-section charcoal & yellow w/ pantograph)
+- **Offline Kyiv Transit Routes:** `tools/kyiv/environment/generate_transport.py` + `verify_transport.py` extracted **596** real Kyiv transit routes (**32,307** points, **2,272** snapped stops) from `kyiv-ukraine.osm.pbf` into `public/world/traffic/transit_routes.bin` (`KTRN` v1, **0.40 MB**):
+  - `bus_city`: 207 · `marshrutka`: 145 · `trolleybus`: 133 · `tram_classic`: 53 · `bus_articulated`: 52 · `tram_modern`: 6
+- **Runtime Implementation:**
+  - `src/world/environment/EnvironmentTypes.ts` — added `KTRN_MAGIC`, `KTRN_VERSION`, `transitMaxVehicles`, `TransitCatalogEntry`, `TransitCatalog`.
+  - `src/shaders/vehicle.frag` — added `part > 5.5` warm night-illuminated passenger cabin windows & amber route LED matrix glow.
+  - `src/world/traffic/PublicTransport.ts` — `parseTransitBinary`, `fetchTransitRoutes`, `TransitLibraryLoader`, and `PublicTransportSimulation` (20 Hz fixed-step, `MAX_AGENTS = 80`, stop deceleration, `6 s` dwell, turnaround, zero per-frame allocations).
+  - `src/render/PublicTransportRenderer.ts` — 12 `InstancedMesh` pools (6 types × 2 LODs, cap 24) + 1-draw-call additive night headlight beam pool within `220 m` (zero lights).
+  - `src/physics/VehicleColliders.ts` — extended with `setTransitCatalog` and `updateTransit` activating kinematic cuboid colliders for moving transit within `0–60 m` (hysteresis `> 75 m`, cap `8`). Zero changes to `src/player/`.
+  - `src/main.ts` — wired transit library, sim, renderer, collider hooks, `KeyG` quality toggle, and `beforeunload` disposal.
+  - `tools/kyiv/env_profile.cjs`, `tools/kyiv/env_screenshots.cjs`, `tools/kyiv/environment.test.mjs` — added `visTransit` probe and `KTRN`/dwell/kinematic-collider test.
+- **Automated Verification:**
+  - `npm run typecheck`: PASS
+  - `npm run build`: PASS (62 modules, zero `.blend` files in `public/` or `dist/`)
+  - `node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs`: **13/13 PASS**
+  - `routes.cjs capped docs/environment/phase6/routes_capped.json`: **60 FPS**, `59.5` 1% low, `16.7–16.8 ms` p95/p99, **0 > 33/50 ms**, flat `17.6–17.8 MB` JS / `141.8 MB` buffers / `384` geometries.
+  - `profile.cjs`: **10/10 crossings at 60 FPS**, `16.7–16.8 ms` p95, `16.8 ms` maxMs, **0 > 50 ms**.
+- **Visual Verification:** Inspected all 6 screenshots in `docs/environment/phase6/` (`04`, `05`, `06`, `13`, `15`, `20`). Clean alignment, zero floating/clipping, zero regressions.
+
 ---
 
 ## Performance Comparison (Apple M4 Pro, Chrome, 1512×982 @ 2x, Capped 60 Hz)
 
-| Route | Baseline | P2 | P3 | P4 | P5 FPS / p95 ms | Draws (base → P4 → P5) | kTris (base → P4 → P5) | Vis Props / Parked / Traffic | Cols |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A_Khreshchatyk | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 115 → 220 → 236 | 315.6 → 788.6 → 815.0 | 268 / 114 / 90 | 6 |
-| B_Podil | 60 / 16.7 | 60 / 16.7 | 60 / 16.8 | 60 / 16.8 | **60 / 16.7** | 95 → 209 → 221 | 248.7 → 461.8 → 478.4 | 258 / 56 / 103 | 14 |
-| C_Obolon | 60 / 16.8 | 60 / 16.8 | 60 / 16.8 | 60 / 16.7 | **60 / 16.8** | 38 → 187 → 197 | 142.5 → 486.5 → 525.7 | 345 / 348 / 216 | 13 |
-| D_Holosiiv | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 43 → 160 → 167 | 184.8 → 671.9 → 675.9 | 49 / 21 / 8 | 14 |
-| E_LeftBank | 60 / 16.8 | 60 / 16.8 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 44 → 141 → 157 | 216.0 → 465.7 → 509.8 | 235 / 630 / 188 | 58 |
-| F_DniproBridge | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 44 → 120 → 131 | 187.7 → 326.9 → 346.9 | 118 / 0 / 80 | 7 |
-| G_Nighttime | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | 60 / 16.8 | **60 / 16.7** | 115 → 221 → 236 | 315.6 → 788.9 → 807.1 | 268 / 114 / 81 | 4 |
+| Route | Baseline | P4 | P5 | P6 FPS / p95 ms | Draws (base → P5 → P6) | kTris (base → P5 → P6) | Props / Parked / Traffic / Transit | Cols |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A_Khreshchatyk | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 115 → 236 → 240 | 315.6 → 815.0 → 817.8 | 268 / 114 / 73 / 2 | 3 |
+| B_Podil | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | **60 / 16.8** | 95 → 221 → 226 | 248.7 → 478.4 → 479.2 | 258 / 57 / 100 / 3 | 14 |
+| C_Obolon | 60 / 16.8 | 60 / 16.7 | 60 / 16.8 | **60 / 16.8** | 38 → 197 → 198 | 142.5 → 525.7 → 526.7 | 345 / 348 / 217 / 2 | 13 |
+| D_Holosiiv | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | **60 / 16.8** | 43 → 167 → 166 | 184.8 → 675.9 → 675.8 | 49 / 21 / 7 / 0 | 14 |
+| E_LeftBank | 60 / 16.8 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 44 → 157 → 159 | 216.0 → 509.8 → 510.5 | 233 / 625 / 191 / 5 | 54 |
+| F_DniproBridge | 60 / 16.7 | 60 / 16.7 | 60 / 16.7 | **60 / 16.7** | 44 → 131 → 133 | 187.7 → 346.9 → 346.8 | 118 / 0 / 78 / 1 | 7 |
+| G_Nighttime | 60 / 16.7 | 60 / 16.8 | 60 / 16.7 | **60 / 16.8** | 115 → 236 → 239 | 315.6 → 807.1 → 809.2 | 268 / 114 / 81 / 2 | 4 |
 
 All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min / 1% low on every route).
 
 ### Memory After 4× Multi-District Streaming Cycles (Post-GC)
-| Metric | Baseline | Phase 2 | Phase 3 | Phase 4 | Phase 5 |
-|---|---:|---:|---:|---:|---:|
-| JS heap (MB) | 13.1–13.3 | 15.5–15.6 | 16.3 | 16.7 | 17.5 (flat across all 4 cycles) |
-| Backing storage (MB) | 113.6 | 146.3 | 150.1 | 153.0 | 154.0 (flat across all 4 cycles) |
-| Geometries | 139 | 284–302 | 307–311 | 327–331 | 347 (flat) |
-| Textures | 10 | 10 | 10 | 10 | 10 |
-| Shader programs | 7 | 8 | 10 | 11 | 11 |
-| Geometry buffers (MB) | 85.7 | 94.7 | 95.5 | 96.4 | 97.0 |
+| Metric | Baseline | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| JS heap (MB) | 13.1–13.3 | 15.5–15.6 | 16.3 | 16.7 | 17.5 | 17.8 (flat) |
+| Backing storage (MB) | 113.6 | 146.3 | 150.1 | 153.0 | 154.0 | 155.8 (flat) |
+| Geometries | 139 | 284–302 | 307–311 | 327–331 | 347 | 354–359 |
+| Textures | 10 | 10 | 10 | 10 | 10 | 10 |
+| Shader programs | 7 | 8 | 10 | 11 | 11 | 11 |
+| Geometry buffers (MB) | 85.7 | 94.7 | 95.5 | 96.4 | 97.0 | 97.5 |
 
 ---
 
@@ -212,24 +239,29 @@ All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min 
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_road_graph.py
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_road_graph.py
 
+# Blender public transport fleet + contact sheet
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/generate_transit.py
+
+# Kyiv public transport route extraction + verification
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_transport.py
+~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_transport.py
+
 # Checks & tests
 npm run typecheck
 npm run build
 node --test tools/kyiv/stream.test.mjs tools/kyiv/detail.test.mjs tools/kyiv/environment.test.mjs
 
 # Browser profiling & screenshots (with Vite dev server running)
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase5/metrics.json
-BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase5
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase6/metrics.json
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase6
 ```
 
 ---
 
 ## Known Issues & Caveats
 - Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 8 verification.
-- Public transport (buses, trolleybuses, trams, marshrutkas) is not yet implemented (Phase 6).
 - Maidan Square lamps/fountains come from the existing hand-modeled `landmark_maidan_square` chunk and remain cleanly preserved.
 
-## Next Step (Phase 6 — Public Transport)
-1. Generate Kyiv public transport vehicle GLBs in Blender (city bus, articulated bus, trolleybus with roof poles, yellow marshrutka, classic & modern low-floor trams) under `public/environment/vehicles/`.
-2. Extract real Kyiv tram tracks (`railway=tram`) and bus/trolleybus corridors + stops from cached OSM data (`tools/kyiv/environment/generate_transport.py`).
-3. Implement `src/world/traffic/PublicTransport.ts` for stop dwell times, route signage, illuminated interiors at night, and tram rail alignment.
+## Next Step (Phases 7–8 — Final Polish, Seasonal & Full-Map QA)
+1. Revisit obstructed baseline cameras (`08`, `09`) and capture full seasonal (`spring`, `summer`, `autumn`, `winter`) + day/night QA pass.
+2. Fine-tune any visual balance, road/curb contact, or LOD transition thresholds from player-eye swinging tests across central Kyiv, Podil, Obolon, Left Bank, Holosiiv, and the Dnipro bridges.

@@ -9,6 +9,8 @@ import {
   KPRP_VERSION,
   KRGD_MAGIC,
   KRGD_VERSION,
+  KTRN_MAGIC,
+  KTRN_VERSION,
   KVEG_MAGIC,
   KVEG_VERSION,
   QUALITY_ORDER,
@@ -29,6 +31,10 @@ import {
 } from '../../src/world/traffic/RoadGraph.ts';
 import { getSignalState } from '../../src/world/traffic/TrafficSignals.ts';
 import { TrafficSimulation } from '../../src/world/traffic/TrafficSimulation.ts';
+import {
+  PublicTransportSimulation,
+  parseTransitBinary,
+} from '../../src/world/traffic/PublicTransport.ts';
 
 function buildSampleKveg(originX = -1050, originZ = -1050) {
   const cellGrid = 10;
@@ -516,4 +522,88 @@ test('parses KRGD v1 road graph, cycles signals, simulates traffic and kinematic
   assert.equal(vColliders.activeCount, 0);
   vColliders.dispose();
   graph.dispose();
+});
+
+function buildSampleKtrn() {
+  const routeCount = 1;
+  const pointCount = 2;
+  const stopCount = 1;
+  const buf = new ArrayBuffer(32 + routeCount * 36 + pointCount * 12 + stopCount * 4);
+  const view = new DataView(buf);
+  view.setUint32(0, KTRN_MAGIC, true);
+  view.setUint16(4, KTRN_VERSION, true);
+  view.setUint16(6, 0, true);
+  view.setUint32(8, routeCount, true);
+  view.setUint32(12, pointCount, true);
+  view.setUint32(16, stopCount, true);
+
+  // Route 0: 500 m along +X, tram_classic (mode 4), 1 stop at 250 m
+  const ro = 32;
+  view.setUint32(ro, 0, true);
+  view.setUint16(ro + 4, 2, true);
+  view.setUint16(ro + 6, 0, true);
+  view.setUint16(ro + 8, 1, true);
+  view.setUint16(ro + 10, 18, true);
+  view.setUint8(ro + 12, 4);
+  view.setFloat32(ro + 16, 500, true);
+  view.setFloat32(ro + 20, 0, true);
+  view.setFloat32(ro + 24, 0, true);
+  view.setFloat32(ro + 28, 500, true);
+  view.setFloat32(ro + 32, 0, true);
+
+  const pb = 32 + 36;
+  view.setFloat32(pb, 0, true);
+  view.setFloat32(pb + 4, 12, true);
+  view.setFloat32(pb + 8, 0, true);
+  view.setFloat32(pb + 12, 500, true);
+  view.setFloat32(pb + 16, 12, true);
+  view.setFloat32(pb + 20, 0, true);
+
+  const sb = pb + 24;
+  view.setFloat32(sb, 250, true);
+  return buf;
+}
+
+test('parses KTRN v1 transit binary, simulates stop dwell, and activates kinematic transit colliders', () => {
+  const parsed = parseTransitBinary(buildSampleKtrn());
+  assert.equal(parsed.routeCount, 1);
+  assert.equal(parsed.mode[0], 4);
+  assert.equal(parsed.stopCount, 1);
+  assert(Math.abs(parsed.lengthMeters[0] - 500) < 0.01);
+
+  const catalog = {
+    version: 1,
+    transit: Array.from({ length: 6 }, (_, i) => ({
+      index: i, id: `t${i}`, mode: 'tram', length: 14, width: 2.5, height: 3.6, cruiseMs: 9.0,
+      lod0: { url: '', triangles: 10 }, lod1: { url: '', triangles: 10 },
+    })),
+  };
+  const sim = new PublicTransportSimulation(parsed, catalog, 'high');
+  sim.step(0.2, { x: 100, y: 12, z: 0 }, 4);
+  assert.equal(sim.getActiveCount(), 1);
+  const agent = sim.getAgents().find((a) => a.active);
+  assert(agent);
+
+  // Move agent near stop to confirm dwell & braking
+  agent.dir = 1;
+  agent.dist = 248;
+  agent.speed = 3;
+  agent.lastStopIdx = -1;
+  sim.step(0.5, { x: 250, y: 12, z: 0 }, 4);
+  assert(agent.dwellTimer > 0 && agent.braking, 'transit vehicle should dwell and brake at stop');
+
+  const active = new Map();
+  const fakePhysics = {
+    registerKinematicCuboidCollider(id) {
+      active.set(id, true);
+      return { chunkId: id, setPose() {}, dispose: () => active.delete(id) };
+    },
+  };
+  const vc = new VehicleColliders(fakePhysics, { version: 1, vehicles: [] });
+  vc.setTransitCatalog(catalog);
+  vc.updateTransit(sim, { x: agent.currPos.x, y: agent.currPos.y, z: agent.currPos.z });
+  assert.equal(vc.activeTransitCount, 1);
+  vc.updateTransit(sim, { x: 5000, y: 12, z: 5000 });
+  assert.equal(vc.activeTransitCount, 0);
+  vc.dispose();
 });

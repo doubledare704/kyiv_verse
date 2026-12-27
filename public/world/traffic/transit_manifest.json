@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "url": "/world/traffic/transit_routes.bin",
+  "bytes": 418260,
+  "routeCount": 596,
+  "pointCount": 32307,
+  "stopCount": 2272,
+  "modeCounts": {
+    "bus_articulated": 52,
+    "bus_city": 207,
+    "marshrutka": 145,
+    "tram_classic": 53,
+    "tram_modern": 6,
+    "trolleybus": 133
+  }
+}

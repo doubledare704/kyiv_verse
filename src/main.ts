@@ -12,6 +12,7 @@ import { bindGlbMaterials } from './render/materialBinder';
 import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
 import { ParkedVehicleRenderer } from './render/ParkedVehicleRenderer';
+import { PublicTransportRenderer } from './render/PublicTransportRenderer';
 import { StreetPropRenderer } from './render/StreetPropRenderer';
 import { TrafficRenderer } from './render/TrafficRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
@@ -38,6 +39,11 @@ import {
   fetchRoadGraphTile,
   fetchTrafficManifest,
 } from './world/traffic/RoadGraph';
+import {
+  PublicTransportSimulation,
+  TransitLibraryLoader,
+  fetchTransitRoutes,
+} from './world/traffic/PublicTransport';
 import { TrafficSimulation } from './world/traffic/TrafficSimulation';
 import {
   PropLibraryLoader,
@@ -223,6 +229,9 @@ async function bootstrap(): Promise<void> {
   let trafficSim: TrafficSimulation | null = null;
   let trafficRenderer: TrafficRenderer | null = null;
   let vehicleColliders: VehicleColliders | null = null;
+  let transitLibLoader: TransitLibraryLoader | null = null;
+  let transitSim: PublicTransportSimulation | null = null;
+  let transitRenderer: PublicTransportRenderer | null = null;
   let envLighting: EnvironmentLighting | null = null;
   let seasonIdx = SEASON_ORDER.indexOf('summer');
   let qualityIdx = QUALITY_ORDER.indexOf('high');
@@ -408,6 +417,34 @@ async function bootstrap(): Promise<void> {
           });
           trafficStreamer = tStreamer;
           tStreamer.update(player.getSnapshot().position);
+
+          // Initialize Kyiv public transport (buses, trolleybuses, marshrutkas, trams)
+          try {
+            const trLoader = new TransitLibraryLoader('/draco/');
+            transitLibLoader = trLoader;
+            const [transitRoutes, transitLib] = await Promise.all([
+              fetchTransitRoutes('/world/traffic/transit_routes.bin'),
+              trLoader.loadLibrary('/environment/transit/catalog.json'),
+            ]);
+            const trSim = new PublicTransportSimulation(
+              transitRoutes,
+              transitLib.catalog,
+              QUALITY_ORDER[qualityIdx] ?? 'high',
+            );
+            const trRenderer = new PublicTransportRenderer(
+              transitLib,
+              pipeline.sharedUniforms,
+              QUALITY_ORDER[qualityIdx] ?? 'high',
+            );
+            vColliders.setTransitCatalog(transitLib.catalog);
+            transitSim = trSim;
+            transitRenderer = trRenderer;
+            pipeline.scene.add(trRenderer.group);
+          } catch (transitError) {
+            console.warn('Public transport unavailable:', transitError);
+            transitLibLoader?.dispose();
+            transitLibLoader = null;
+          }
         } catch (trafficError) {
           console.warn('Moving traffic unavailable:', trafficError);
         }
@@ -480,6 +517,8 @@ async function bootstrap(): Promise<void> {
       parkedVehicleRenderer?.setQuality(nextQuality);
       trafficSim?.setQuality(nextQuality);
       trafficRenderer?.setQuality(nextQuality);
+      transitSim?.setQuality(nextQuality);
+      transitRenderer?.setQuality(nextQuality);
     }
   });
 
@@ -616,8 +655,12 @@ async function bootstrap(): Promise<void> {
       trafficStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       envColliders?.update(playerSnap.position);
       trafficSim?.step(frameDt, playerSnap.position);
+      transitSim?.step(frameDt, playerSnap.position);
       if (trafficSim) {
         vehicleColliders?.update(trafficSim, playerSnap.position);
+      }
+      if (transitSim) {
+        vehicleColliders?.updateTransit(transitSim, playerSnap.position);
       }
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
       vegetationRenderer?.update(pipeline.camera);
@@ -625,6 +668,9 @@ async function bootstrap(): Promise<void> {
       parkedVehicleRenderer?.update(pipeline.camera);
       if (trafficSim) {
         trafficRenderer?.update(trafficSim, pipeline.camera, nightMode ? 1 : 0);
+      }
+      if (transitSim) {
+        transitRenderer?.update(transitSim, pipeline.camera, nightMode ? 1 : 0);
       }
       envLighting?.update(playerSnap.position.x, playerSnap.position.z);
 
@@ -649,12 +695,14 @@ async function bootstrap(): Promise<void> {
     vegetationRenderer?.dispose();
     streetPropRenderer?.dispose();
     trafficRenderer?.dispose();
+    transitRenderer?.dispose();
     parkedVehicleRenderer?.dispose();
     roadGraph?.dispose();
     envLighting?.dispose();
     vegLibLoader?.dispose();
     propLibLoader?.dispose();
     vehLibLoader?.dispose();
+    transitLibLoader?.dispose();
     stream?.dispose();
     pipeline.dispose();
     audioManager.dispose();
