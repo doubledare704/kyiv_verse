@@ -274,6 +274,7 @@ export class PainterlyPipeline {
     const sunDir = new THREE.Vector3(-0.78, 0.28, -0.56).normalize();
 
     this.sharedUniforms = {
+      uSeason: { value: new THREE.Vector4(0, 1, 0, 0) },
       time: { value: 0 },
       wind: { value: 0.35 },
       paint: { value: 1.0 },
@@ -447,8 +448,20 @@ export class PainterlyPipeline {
     this.sharedUniforms.paint.value = clamp01(amount);
   }
 
-  setNight(amount: number): void {
-    this.sharedUniforms.night.value = clamp01(amount);
+  private nightTarget = 0;
+
+  setNight(amount: number, animate = false): void {
+    this.nightTarget = clamp01(amount);
+    if (!animate) this.sharedUniforms.night.value = this.nightTarget;
+  }
+
+  advanceNight(dt: number): number {
+    const night = this.sharedUniforms.night;
+    const step = dt / 1.2;
+    night.value = night.value < this.nightTarget
+      ? Math.min(this.nightTarget, night.value + step)
+      : Math.max(this.nightTarget, night.value - step);
+    return night.value;
   }
 
   setSunDirection(x: number, y: number, z: number): void {

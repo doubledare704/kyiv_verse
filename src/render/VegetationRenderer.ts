@@ -1,3 +1,5 @@
+import { chooseTreeLod, includeGround, treeFits, VARIANT_COUNTS } from './VegetationLod.ts';
+import { SeasonBlend } from './SeasonBlend.ts';
 import * as THREE from 'three';
 import vegetationVert from '../shaders/vegetation.vert?raw';
 import vegetationFrag from '../shaders/vegetation.frag?raw';
@@ -15,20 +17,14 @@ const TREE_BUCKET_CAP = [700, 1400, 3200, 6000] as const;
 const GROUND_BUCKET_CAP = 5000;
 const CLUSTER_BUCKET_CAP = 3500;
 const TWO_PI = Math.PI * 2;
-const MAX_VARIANTS_FOR_LOD = [5, 3, 2, 1] as const;
-
-const SEASON_WEIGHTS: Readonly<Record<Season, readonly [number, number, number, number]>> = {
-  spring: [1, 0, 0, 0],
-  summer: [0, 1, 0, 0],
-  autumn: [0, 0, 1, 0],
-  winter: [0, 0, 0, 1],
-};
 
 interface InstancedPool {
   readonly mesh: THREE.InstancedMesh;
   readonly meta: Float32Array;
   readonly metaAttr: THREE.InstancedBufferAttribute;
   readonly capacity: number;
+  readonly matrixRange: { start: number; count: number };
+  readonly metaRange: { start: number; count: number };
   count: number;
 }
 
@@ -49,7 +45,26 @@ function createPool(
   mesh.count = 0;
   mesh.frustumCulled = false; // We perform cell-level frustum culling ourselves.
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, meta, metaAttr, capacity, count: 0 };
+  return {
+    mesh, meta, metaAttr, capacity, count: 0,
+    matrixRange: { start: 0, count: 0 },
+    metaRange: { start: 0, count: 0 },
+  };
+}
+
+function flushPool(pool: InstancedPool): void {
+  const { mesh, metaAttr, count, matrixRange, metaRange } = pool;
+  mesh.count = count;
+  mesh.visible = count > 0;
+  if (!count) return;
+
+  // Three clears updateRanges after upload. Reuse the same prefix descriptors on each rebuild.
+  matrixRange.count = count * mesh.instanceMatrix.itemSize;
+  metaRange.count = count * metaAttr.itemSize;
+  mesh.instanceMatrix.updateRanges[0] = matrixRange;
+  metaAttr.updateRanges[0] = metaRange;
+  mesh.instanceMatrix.needsUpdate = true;
+  metaAttr.needsUpdate = true;
 }
 
 function createClusterGeometry(): THREE.BufferGeometry {
@@ -88,9 +103,14 @@ export class VegetationRenderer {
 
   private readonly lib: VegetationGeometrySet;
   private readonly material: THREE.ShaderMaterial;
-  private readonly seasonUniform: THREE.IUniform<THREE.Vector4>;
+  private readonly blend: SeasonBlend;
   private readonly windDetailUniform: THREE.IUniform<number>;
-  private readonly tiles = new Map<string, ParsedVegetationTile>();
+  private readonly tiles = new Map<string, { tile: ParsedVegetationTile; lods: Uint8Array }>();
+  private readonly fits: ReturnType<typeof treeFits>[];
+  private readonly undergrowth: number[];
+  private readonly groundReach: THREE.IUniform<number>;
+  private lastPitchY = Infinity;
+  private lastHeight = Infinity;
 
   // [species][variant][lod]
   private readonly treePools: InstancedPool[][][] = [];
@@ -98,9 +118,10 @@ export class VegetationRenderer {
   private readonly groundPools: InstancedPool[] = [];
   private readonly groundHideWinter: readonly boolean[];
   private readonly clusterPool: InstancedPool;
+  private readonly pools: InstancedPool[];
 
   private readonly speciesEvergreen: readonly boolean[];
-  private season: Season = 'summer';
+  private flowersHidden = false;
   private quality: EnvironmentQuality = 'high';
   private preset: QualityPresetConfig = ENVIRONMENT_QUALITY_PRESETS.high;
 
@@ -131,14 +152,15 @@ export class VegetationRenderer {
   ) {
     this.group.name = 'kyiv_vegetation_group';
     this.lib = lib;
+    this.fits = lib.treeGeometries.map(treeFits);
+    this.undergrowth = lib.catalog.ground.filter(g => g.kind === 'undergrowth').map(g => g.index);
     this.speciesEvergreen = lib.catalog.species.map((s) => s.evergreen);
     this.groundHideWinter = lib.catalog.ground.map((g) => g.hideInWinter);
 
-    const sw = SEASON_WEIGHTS[initialSeason];
-    this.season = initialSeason;
+    this.blend = new SeasonBlend(sharedUniforms.uSeason.value, initialSeason);
     this.quality = initialQuality;
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];
-    this.seasonUniform = { value: new THREE.Vector4(sw[0], sw[1], sw[2], sw[3]) };
+    this.groundReach = { value: this.preset.groundVegDist };
     this.windDetailUniform = { value: this.preset.windDetail };
 
     this.material = new THREE.ShaderMaterial({
@@ -161,7 +183,8 @@ export class VegetationRenderer {
         lantern: sharedUniforms.lantern,
         flare: sharedUniforms.flare,
         lightCount: sharedUniforms.lightCount,
-        uSeason: this.seasonUniform,
+        uSeason: sharedUniforms.uSeason,
+        uGroundReach: this.groundReach,
         uWindDetail: this.windDetailUniform,
       },
     });
@@ -176,7 +199,7 @@ export class VegetationRenderer {
         if (!vGeoms) continue;
         const lodPools: InstancedPool[] = [];
         for (let lod = 0; lod < 4; lod += 1) {
-          const maxVar = MAX_VARIANTS_FOR_LOD[lod] ?? 1;
+          const maxVar = VARIANT_COUNTS[lod] ?? 1;
           if (v >= maxVar) continue;
           const g = vGeoms[lod];
           if (!g) continue;
@@ -206,18 +229,15 @@ export class VegetationRenderer {
       'veg_forest_clusters',
     );
     this.group.add(this.clusterPool.mesh);
+    this.pools = [...this.treePools.flat(2), ...this.groundPools, this.clusterPool];
   }
 
   public getSeason(): Season {
-    return this.season;
+    return this.blend.season;
   }
 
-  public setSeason(season: Season): void {
-    if (this.season === season) return;
-    this.season = season;
-    const sw = SEASON_WEIGHTS[season];
-    this.seasonUniform.value.set(sw[0], sw[1], sw[2], sw[3]);
-    this.dirty = true;
+  public setSeason(season: Season, animate = false): void {
+    this.blend.set(season, animate);
   }
 
   public getQuality(): EnvironmentQuality {
@@ -228,12 +248,14 @@ export class VegetationRenderer {
     if (this.quality === quality) return;
     this.quality = quality;
     this.preset = ENVIRONMENT_QUALITY_PRESETS[quality];
+    for (const state of this.tiles.values()) state.lods.fill(255);
+    this.groundReach.value = this.preset.groundVegDist;
     this.windDetailUniform.value = this.preset.windDetail;
     this.dirty = true;
   }
 
   public addTile(tile: ParsedVegetationTile): void {
-    this.tiles.set(tile.id, tile);
+    this.tiles.set(tile.id, { tile, lods: new Uint8Array(tile.treeCount).fill(255) });
     this.dirty = true;
   }
 
@@ -256,12 +278,17 @@ export class VegetationRenderer {
       visibleTrees: this.visibleTrees,
       visibleGround: this.visibleGround,
       visibleClusters: this.visibleClusters,
-      season: this.season,
+      season: this.blend.season,
       quality: this.quality,
     };
   }
 
-  public update(camera: THREE.PerspectiveCamera): void {
+  public update(camera: THREE.PerspectiveCamera, frameDt = 0): void {
+    this.blend.advance(frameDt);
+    if (this.flowersHidden !== this.blend.hideFlowers) {
+      this.flowersHidden = this.blend.hideFlowers;
+      this.dirty = true;
+    }
     camera.getWorldDirection(this.scratchForward);
     const camX = camera.position.x;
     const camZ = camera.position.z;
@@ -270,6 +297,8 @@ export class VegetationRenderer {
     const moved =
       Math.abs(camX - this.lastUpdateX) > 4 ||
       Math.abs(camZ - this.lastUpdateZ) > 4 ||
+      Math.abs(camera.position.y - this.lastHeight) > 5 ||
+      Math.abs(this.scratchForward.y - this.lastPitchY) > 0.07 ||
       Math.abs(yaw - this.lastUpdateYaw) > 0.08;
 
     if (!this.dirty && !moved) return;
@@ -278,21 +307,10 @@ export class VegetationRenderer {
     this.lastUpdateX = camX;
     this.lastUpdateZ = camZ;
     this.lastUpdateYaw = yaw;
+    this.lastHeight = camera.position.y;
+    this.lastPitchY = this.scratchForward.y;
 
-    // Reset pool write cursors
-    for (let sp = 0; sp < this.treePools.length; sp += 1) {
-      const spArr = this.treePools[sp]!;
-      for (let v = 0; v < spArr.length; v += 1) {
-        const vArr = spArr[v]!;
-        for (let l = 0; l < vArr.length; l += 1) {
-          vArr[l]!.count = 0;
-        }
-      }
-    }
-    for (let gi = 0; gi < this.groundPools.length; gi += 1) {
-      this.groundPools[gi]!.count = 0;
-    }
-    this.clusterPool.count = 0;
+    for (let i = 0; i < this.pools.length; i++) this.pools[i]!.count = 0;
 
     this.scratchProjScreen.multiplyMatrices(
       camera.projectionMatrix,
@@ -302,21 +320,18 @@ export class VegetationRenderer {
 
     const p = this.preset;
     const maxTreeSq = p.maxTreeDist * p.maxTreeDist;
-    const lod0Sq = p.treeLod0Dist * p.treeLod0Dist;
-    const lod1Sq = p.treeLod1Dist * p.treeLod1Dist;
     const lod2Sq = p.treeLod2Dist * p.treeLod2Dist;
     const lod3Sq = p.treeLod3Dist * p.treeLod3Dist;
     const groundSq = p.groundVegDist * p.groundVegDist;
-    const clusterMinSq = (p.treeLod2Dist * 0.9) ** 2;
+    const clusterMinSq = (p.treeLod2Dist * 0.75) ** 2;
     const clusterMaxSq = p.clusterMaxDist * p.clusterMaxDist;
-    const isWinter = this.season === 'winter';
-    const densityStep = p.groundDensity >= 0.99 ? 1 : p.groundDensity >= 0.55 ? 2 : 3;
+    const clusterFadeSq = (p.clusterMaxDist * 0.85) ** 2;
 
     let treeTotal = 0;
     let groundTotal = 0;
     let clusterTotal = 0;
 
-    for (const tile of this.tiles.values()) {
+    for (const { tile, lods } of this.tiles.values()) {
       for (let ci = 0; ci < tile.cells.length; ci += 1) {
         const cell = tile.cells[ci]!;
         if (cell.treeCount === 0 && cell.groundCount === 0 && cell.clusterCount === 0) {
@@ -334,11 +349,14 @@ export class VegetationRenderer {
           cellCenterY = (tile.treePos[cell.treeOffset * 3 + 1] ?? 10) + 10;
         } else if (cell.clusterCount > 0) {
           cellCenterY = (tile.clusterPos[cell.clusterOffset * 3 + 1] ?? 10) + 12;
+        } else if (cell.groundCount > 0) {
+          cellCenterY = tile.groundPos[cell.groundOffset * 3 + 1]!;
         }
         this.scratchSphere.center.set(cell.centerX, cellCenterY, cell.centerZ);
         this.scratchSphere.radius = 185;
         if (!this.scratchFrustum.intersectsSphere(this.scratchSphere)) continue;
 
+        const woodland = cell.clusterCount >= 3 && cell.treeCount >= 30;
         // Trees
         if (cell.treeCount > 0 && cellDistSq < (p.maxTreeDist + 160) ** 2) {
           const endT = cell.treeOffset + cell.treeCount;
@@ -350,22 +368,23 @@ export class VegetationRenderer {
             const ddx = x - camX;
             const ddz = z - camZ;
             const dSq = ddx * ddx + ddz * ddz;
-            if (dSq > maxTreeSq) continue;
+            if (dSq >= maxTreeSq) continue;
 
-            const lod =
-              dSq < lod0Sq ? 0 : dSq < lod1Sq ? 1 : dSq < lod2Sq ? 2 : dSq < lod3Sq ? 3 : 3;
-
+            const lod = chooseTreeLod(dSq, lods[i]!, tile.treeWindPhase[i]!, p);
+            lods[i] = lod;
             const sp = tile.treeSpecies[i]!;
-            const rawVar = tile.treeVariant[i]!;
-            const v = lod === 3 ? 0 : lod === 2 ? rawVar % 2 : lod === 1 ? rawVar % 3 : rawVar;
-            const pool = this.treePools[sp]?.[v]?.[lod];
+            const fit = this.fits[sp]?.[tile.treeVariant[i]!]?.[lod];
+            if (!fit) continue;
+            const pool = this.treePools[sp]?.[fit.variant]?.[lod];
             if (!pool || pool.count >= pool.capacity) continue;
 
             const idx = pool.count++;
             const scale = tile.treeScale[i]!;
+            const taper = 1 - THREE.MathUtils.smoothstep(dSq, lod3Sq, maxTreeSq);
+            const width = scale * fit.width * taper;
             this.scratchPos.set(x, y, z);
             this.scratchQuat.setFromAxisAngle(this.scratchUp, tile.treeYaw[i]!);
-            this.scratchScale.set(scale, scale, scale);
+            this.scratchScale.set(width, scale * fit.height * taper, width);
             this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
             pool.mesh.setMatrixAt(idx, this.scratchMat);
 
@@ -373,17 +392,26 @@ export class VegetationRenderer {
             pool.meta[m4] = (tile.treeWindPhase[i]! / 255) * TWO_PI;
             pool.meta[m4 + 1] = tile.treeColorVar[i]! / 255 - 0.5;
             pool.meta[m4 + 2] = sp;
-            pool.meta[m4 + 3] = this.speciesEvergreen[sp] ? 1 : 0;
+            pool.meta[m4 + 3] = (woodland ? 2 : 0) + (this.speciesEvergreen[sp] ? 1 : 0);
             treeTotal += 1;
+
+            // Reuse mapped trunk sites for low understory, without spawning new obstacles.
+            if (woodland && dSq < groundSq && this.undergrowth.length > 0 &&
+                includeGround(i, tile.treeWindPhase[i]!, p.groundDensity * 0.72)) {
+              const kind = this.undergrowth[i % this.undergrowth.length]!;
+              groundTotal += this.placeGround(kind, x, y, z, tile.treeYaw[i]!, scale * 1.35,
+                tile.treeColorVar[i]! / 255, 0.82);
+            }
           }
         }
 
         // Ground vegetation (shrubs, hedges, reeds, grass, flowers, stumps)
         if (cell.groundCount > 0 && cellDistSq < (p.groundVegDist + 160) ** 2) {
           const endG = cell.groundOffset + cell.groundCount;
-          for (let i = cell.groundOffset; i < endG; i += densityStep) {
+          for (let i = cell.groundOffset; i < endG; i += 1) {
+            if (!includeGround(i, tile.groundColorVar[i]!, p.groundDensity)) continue;
             const kind = tile.groundKind[i]!;
-            if (isWinter && this.groundHideWinter[kind]) continue;
+            if (this.flowersHidden && this.groundHideWinter[kind]) continue;
             const p3 = i * 3;
             const x = tile.groundPos[p3]!;
             const y = tile.groundPos[p3 + 1]!;
@@ -392,29 +420,13 @@ export class VegetationRenderer {
             const ddz = z - camZ;
             if (ddx * ddx + ddz * ddz > groundSq) continue;
 
-            const pool = this.groundPools[kind];
-            if (!pool || pool.count >= pool.capacity) continue;
-
-            const idx = pool.count++;
-            const scale = tile.groundScale[i]!;
-            this.scratchPos.set(x, y, z);
-            this.scratchQuat.setFromAxisAngle(this.scratchUp, tile.groundYaw[i]!);
-            this.scratchScale.set(scale, scale, scale);
-            this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
-            pool.mesh.setMatrixAt(idx, this.scratchMat);
-
-            const cv = tile.groundColorVar[i]! / 255;
-            const m4 = idx * 4;
-            pool.meta[m4] = cv * TWO_PI;
-            pool.meta[m4 + 1] = cv - 0.5;
-            pool.meta[m4 + 2] = 0; // default tint behavior
-            pool.meta[m4 + 3] = 0;
-            groundTotal += 1;
+            groundTotal += this.placeGround(kind, x, y, z, tile.groundYaw[i]!, tile.groundScale[i]!,
+              tile.groundColorVar[i]! / 255, 1);
           }
         }
 
         // Distant forest canopy clusters (fill beyond LOD2 distance)
-        if (cell.clusterCount > 0 && cellDistSq >= clusterMinSq && cellDistSq <= clusterMaxSq) {
+        if (cell.clusterCount > 0) {
           const endC = cell.clusterOffset + cell.clusterCount;
           for (let i = cell.clusterOffset; i < endC; i += 1) {
             const pool = this.clusterPool;
@@ -423,12 +435,16 @@ export class VegetationRenderer {
             const x = tile.clusterPos[p3]!;
             const y = tile.clusterPos[p3 + 1]!;
             const z = tile.clusterPos[p3 + 2]!;
-            const r = tile.clusterRadius[i]!;
+            const dSq = (x - camX) ** 2 + (z - camZ) ** 2;
+            if (dSq <= clusterMinSq || dSq >= clusterMaxSq) continue;
+            const blend = THREE.MathUtils.smoothstep(dSq, clusterMinSq, lod2Sq)
+              * (1 - THREE.MathUtils.smoothstep(dSq, clusterFadeSq, clusterMaxSq));
+            const r = tile.clusterRadius[i]! * (woodland ? 0.86 : 0.55) * blend;
             const h = tile.clusterHeight[i]!;
             const idx = pool.count++;
             this.scratchPos.set(x, y, z);
             this.scratchQuat.identity();
-            this.scratchScale.set(r * 0.55, h * 0.85, r * 0.55);
+            this.scratchScale.set(r, h * 0.85 * blend, r);
             this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
             pool.mesh.setMatrixAt(idx, this.scratchMat);
 
@@ -444,55 +460,37 @@ export class VegetationRenderer {
       }
     }
 
-    // Flush dirty GPU buffers
-    for (let sp = 0; sp < this.treePools.length; sp += 1) {
-      const spArr = this.treePools[sp]!;
-      for (let v = 0; v < spArr.length; v += 1) {
-        const vArr = spArr[v]!;
-        for (let l = 0; l < vArr.length; l += 1) {
-          const pool = vArr[l]!;
-          pool.mesh.count = pool.count;
-          pool.mesh.visible = pool.count > 0;
-          if (pool.count > 0) {
-            pool.mesh.instanceMatrix.needsUpdate = true;
-            pool.metaAttr.needsUpdate = true;
-          }
-        }
-      }
-    }
-    for (let gi = 0; gi < this.groundPools.length; gi += 1) {
-      const pool = this.groundPools[gi]!;
-      pool.mesh.count = pool.count;
-      pool.mesh.visible = pool.count > 0;
-      if (pool.count > 0) {
-        pool.mesh.instanceMatrix.needsUpdate = true;
-        pool.metaAttr.needsUpdate = true;
-      }
-    }
-    this.clusterPool.mesh.count = this.clusterPool.count;
-    this.clusterPool.mesh.visible = this.clusterPool.count > 0;
-    if (this.clusterPool.count > 0) {
-      this.clusterPool.mesh.instanceMatrix.needsUpdate = true;
-      this.clusterPool.metaAttr.needsUpdate = true;
-    }
+    for (let i = 0; i < this.pools.length; i++) flushPool(this.pools[i]!);
 
     this.visibleTrees = treeTotal;
     this.visibleGround = groundTotal;
     this.visibleClusters = clusterTotal;
   }
 
+  private placeGround(kind: number, x: number, y: number, z: number, yaw: number,
+    scale: number, tint: number, heightRatio: number): number {
+    const pool = this.groundPools[kind];
+    if (!pool || pool.count >= pool.capacity) return 0;
+    const idx = pool.count++;
+    this.scratchPos.set(x, y, z);
+    this.scratchQuat.setFromAxisAngle(this.scratchUp, yaw);
+    this.scratchScale.set(scale, scale * heightRatio, scale);
+    this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
+    pool.mesh.setMatrixAt(idx, this.scratchMat);
+    const m4 = idx * 4;
+    pool.meta[m4] = tint * TWO_PI;
+    pool.meta[m4 + 1] = tint - 0.5;
+    pool.meta[m4 + 2] = this.groundHideWinter[kind] ? -2 : -1;
+    pool.meta[m4 + 3] = 0;
+    return 1;
+  }
+
   public dispose(): void {
-    const disposePool = (pool: InstancedPool) => {
+    for (const pool of this.pools) {
       pool.mesh.removeFromParent();
+      pool.mesh.dispose();
       pool.mesh.geometry.dispose();
-    };
-    for (const spArr of this.treePools) {
-      for (const vArr of spArr) {
-        for (const pool of vArr) disposePool(pool);
-      }
     }
-    for (const pool of this.groundPools) disposePool(pool);
-    disposePool(this.clusterPool);
     this.material.dispose();
     this.lib.dispose();
     this.tiles.clear();

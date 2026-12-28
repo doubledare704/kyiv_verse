@@ -112,14 +112,13 @@ void main() {
     for (int i = 0; i < 6; i++) {
       if (i >= lightCount) break;
       vec3 lp = lantern[i].xyz;
-      float rad = max(1.0, lantern[i].w);
       vec3 toL = lp - p;
       float distSq = dot(toL, toL);
-      float att = max(0.0, 1.0 - distSq / (rad * rad));
+      float att = max(0.0, 1.0 - distSq * lantern[i].w);
       if (att > 0.001) {
         vec3 ld = toL * inversesqrt(distSq + 0.001);
         float ndl = clamp(dot(N, ld) * 0.6 + 0.4, 0.0, 1.0);
-        lit += base * flare[i].rgb * (att * att * ndl * night * 0.95);
+        lit += base * flare[i].rgb * (att * att * ndl * flare[i].w * 0.48);
       }
     }
   }
@@ -150,7 +149,7 @@ void main() {
   } else if (part > 5.5) {
     // Transit passenger cabin windows: cool dark glass by day, warm lit interiors at night
     vec3 darkGlass = mix(vec3(0.11, 0.16, 0.25), vec3(0.36, 0.48, 0.62), pow(1.0 - max(0.0, dot(N, V)), 2.2));
-    vec3 warmInterior = vec3(1.0, 0.84, 0.52) * 1.35;
+    vec3 warmInterior = vec3(1.0, 0.81, 0.50) * (0.95 + 0.17 * max(0.0, dot(N, V)));
     lit = mix(darkGlass, warmInterior, night * 0.90);
   }
 

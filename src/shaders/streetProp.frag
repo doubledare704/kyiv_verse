@@ -68,9 +68,35 @@ void main() {
 
   vec3 lit = base * irradiance + bright * (base + 0.04) * sunColor;
 
-  // Emissive street lamps, traffic lights, metro signs, shelter lightboxes & kiosks
+  float fixture = vMeta.y;
+  bool shelter = abs(fixture + 3.0) < 0.5;
+  if (night > 0.0 && emissiveNight == 0.0) {
+    if (shelter) lit += base * vec3(0.22, 0.18, 0.10) * night;
+    if (fixture < -3.5) lit += base * vec3(0.28, 0.26, 0.14) * night;
+    vec3 incident = vec3(0.0);
+    for (int i = 0; i < 6; i++) {
+      if (i >= lightCount) break;
+      vec3 d = lantern[i].xyz - p;
+      float r2 = dot(d, d);
+      float falloff = max(0.0, 1.0 - r2 * lantern[i].w);
+      float facing = max(0.0, dot(N, d) * inversesqrt(r2 + 0.001));
+      incident += flare[i].rgb * flare[i].w * falloff * falloff * (0.18 + facing * 0.62);
+    }
+    float response = kind > 2.5 ? 0.32 : 1.0;
+    lit += response * base * incident / (1.0 + max(incident.r, max(incident.g, incident.b)));
+  }
+
+  // Preserve the independent traffic signal phases and daytime sign visibility.
   if (emissiveNight < 0.0) {
     lit = base * (emissiveNight < -1.5 ? 1.65 : 0.075);
+  } else if (emissiveNight > 0.01 && fixture >= 0.0) {
+    vec3 bulb = mix(vec3(0.72, 0.91, 1.0), vec3(1.0, 0.72, 0.34), fixture);
+    lit = mix(lit, bulb * 1.52, night);
+  } else if (emissiveNight > 1.0 && abs(fixture + 2.0) < 0.5) {
+    float open = smoothstep(-0.32, -0.26, colorVar);
+    lit = mix(lit, base * mix(0.15, 1.24, open), night);
+  } else if (emissiveNight > 1.0 && shelter) {
+    lit = mix(lit, base * vec3(1.16, 1.08, 0.94), night);
   } else if (emissiveNight > 0.01) {
     float dayKeep = emissiveNight > 1.9 ? 0.42 : 0.12;
     float glowAmt = emissiveNight * mix(dayKeep, 1.0, night);

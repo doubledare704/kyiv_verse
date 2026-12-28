@@ -1,3 +1,7 @@
+import type { StreetGrade } from '../world/environment/StreetGrade.ts';
+import lightPoolVert from '../shaders/lightPool.vert?raw';
+import lightPoolFrag from '../shaders/lightPool.frag?raw';
+import { lampWarmth } from './StreetLighting.ts';
 import * as THREE from 'three';
 import type {
   ParsedPropTile,
@@ -7,31 +11,6 @@ import type { SharedWashUniforms } from './types.ts';
 
 const MAX_POOLS = 320;
 const POOL_RADIUS = 190;
-
-const LIGHT_POOL_VERT = /* glsl */ `
-attribute vec3 aPoolColor;
-varying vec2 vUv;
-varying vec3 vColor;
-void main() {
-  vUv = uv * 2.0 - 1.0;
-  vColor = aPoolColor;
-  vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}
-`;
-
-const LIGHT_POOL_FRAG = /* glsl */ `
-uniform float night;
-varying vec2 vUv;
-varying vec3 vColor;
-void main() {
-  float d = dot(vUv, vUv);
-  float falloff = exp(-d * 3.8) * (1.0 - smoothstep(0.65, 1.0, d));
-  float alpha = falloff * night * 0.42;
-  if (alpha < 0.004) discard;
-  gl_FragColor = vec4(vColor * alpha, 1.0);
-}
-`;
 
 /**
  * Lightweight nighttime environmental lighting:
@@ -45,7 +24,8 @@ export class EnvironmentLighting {
   private readonly sharedUniforms: SharedWashUniforms;
   private readonly lampFlags: readonly boolean[];
   private readonly lampHeights: readonly number[];
-  private readonly lampWarmth: readonly number[];
+  private readonly fixtureWarmth: readonly number[];
+  private readonly armOffset: readonly number[];
   private readonly tiles = new Map<string, ParsedPropTile>();
 
   private readonly poolMesh: THREE.InstancedMesh;
@@ -63,17 +43,26 @@ export class EnvironmentLighting {
   private readonly nearY = new Float64Array(6);
   private readonly nearZ = new Float64Array(6);
   private readonly nearWarm = new Float64Array(6);
+  private readonly streetGrade: StreetGrade;
+  private readonly groundNormal = new THREE.Vector3();
+  private readonly lightColor = new THREE.Vector3();
   private readonly scratchMat = new THREE.Matrix4();
   private readonly scratchPos = new THREE.Vector3();
+  private readonly up = new THREE.Vector3(0, 1, 0);
   private readonly scratchQuat = new THREE.Quaternion();
   private readonly scratchScale = new THREE.Vector3();
 
-  public constructor(sharedUniforms: SharedWashUniforms, catalog: PropCatalog) {
+  public constructor(sharedUniforms: SharedWashUniforms, catalog: PropCatalog, streetGrade: StreetGrade) {
+    this.streetGrade = streetGrade;
     this.group.name = 'kyiv_env_light_pools';
     this.sharedUniforms = sharedUniforms;
     this.lampFlags = catalog.props.map((p) => p.isLamp);
     this.lampHeights = catalog.props.map((p) => p.lightHeight);
-    this.lampWarmth = catalog.props.map((p) => p.lightWarmth);
+    this.fixtureWarmth = catalog.props.map((p) => p.lightWarmth);
+    // Single arms extend along local -Z after glTF export. Double arms share a central pool.
+    this.armOffset = catalog.props.map((p) =>
+      p.id === 'lamp_avenue_single' ? 2.45 : p.id === 'lamp_residential' ? 1.32 : 0,
+    );
 
     const geom = new THREE.PlaneGeometry(1, 1);
     geom.rotateX(-Math.PI * 0.5);
@@ -84,8 +73,8 @@ export class EnvironmentLighting {
 
     this.poolMaterial = new THREE.ShaderMaterial({
       name: 'kyiv_ground_light_pools',
-      vertexShader: LIGHT_POOL_VERT,
-      fragmentShader: LIGHT_POOL_FRAG,
+      vertexShader: lightPoolVert,
+      fragmentShader: lightPoolFrag,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -100,6 +89,10 @@ export class EnvironmentLighting {
     this.poolMesh.renderOrder = 2;
     this.poolMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.group.add(this.poolMesh);
+  }
+
+  private colorFor(warmth: number): THREE.Vector3 {
+    return this.lightColor.set(0.65 + warmth * 0.65, 0.86 - warmth * 0.14, 1.1 - warmth * 0.82);
   }
 
   public addTile(tile: ParsedPropTile): void {
@@ -130,7 +123,15 @@ export class EnvironmentLighting {
       Math.abs(playerZ - this.lastZ) > 6 ||
       this.lastNight < 0.02;
 
-    if (!moved) return;
+    if (!moved) {
+      if (night !== this.lastNight) {
+        this.lastNight = night;
+        for (let i = 0; i < this.sharedUniforms.lightCount.value; i += 1) {
+          this.sharedUniforms.flare.value[i]!.w = 1.35 * night;
+        }
+      }
+      return;
+    }
     this.lastX = playerX;
     this.lastZ = playerZ;
     this.lastNight = night;
@@ -162,18 +163,27 @@ export class EnvironmentLighting {
           const dSq = dx * dx + dz * dz;
           if (dSq > poolSq) continue;
 
-          const warm = this.lampWarmth[kind] ?? 0.5;
+          const warm = lampWarmth(x, z, this.fixtureWarmth[kind]!);
+          const scale = tile.propScale[i]!;
+          const offset = this.armOffset[kind]! * scale;
+          const lightX = x - offset * Math.sin(tile.propYaw[i]!);
+          const lightZ = z - offset * Math.cos(tile.propYaw[i]!);
+          const height = this.lampHeights[kind]! * scale;
           if (poolCount < MAX_POOLS) {
-            const diameter = 14 + (1 - warm) * 6;
-            this.scratchPos.set(x, y + 0.14, z);
+            const diameter = 8 + height * 1.2;
+            this.scratchQuat.identity();
+            this.scratchPos.set(lightX, y + 0.14, lightZ);
+            if (dSq < 70 * 70 && this.streetGrade(x, y, z, this.groundNormal)) {
+              const fade = THREE.MathUtils.smoothstep(dSq, 50 * 50, 70 * 70);
+              const n = this.groundNormal.lerp(this.up, fade).normalize();
+              this.scratchQuat.setFromUnitVectors(this.up, n);
+              this.scratchPos.y -= ((lightX - x) * n.x + (lightZ - z) * n.z) / n.y;
+            }
             this.scratchScale.set(diameter, 1, diameter);
             this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
             this.poolMesh.setMatrixAt(poolCount, this.scratchMat);
 
-            const c3 = poolCount * 3;
-            this.poolColors[c3] = 0.72 + warm * 0.42;
-            this.poolColors[c3 + 1] = 0.76 + warm * 0.08;
-            this.poolColors[c3 + 2] = 0.92 - warm * 0.48;
+            this.colorFor(warm).toArray(this.poolColors, poolCount * 3);
             poolCount += 1;
           }
 
@@ -189,9 +199,9 @@ export class EnvironmentLighting {
               slot -= 1;
             }
             this.nearDistSq[slot] = dSq;
-            this.nearX[slot] = x;
-            this.nearY[slot] = y + (this.lampHeights[kind] ?? 6.0);
-            this.nearZ[slot] = z;
+            this.nearX[slot] = lightX;
+            this.nearY[slot] = y + height;
+            this.nearZ[slot] = lightZ;
             this.nearWarm[slot] = warm;
           }
         }
@@ -210,9 +220,9 @@ export class EnvironmentLighting {
     let activeLights = 0;
     for (let i = 0; i < 6; i += 1) {
       if (this.nearDistSq[i]! === Infinity) break;
-      const w = this.nearWarm[i]!;
+      const color = this.colorFor(this.nearWarm[i]!);
       lanterns[i]?.set(this.nearX[i]!, this.nearY[i]!, this.nearZ[i]!, 1 / (26 * 26));
-      flares[i]?.set(0.85 + w * 0.35, 0.85 + w * 0.02, 1.0 - w * 0.48, 1.35 * night);
+      flares[i]?.set(color.x, color.y, color.z, 1.35 * night);
       activeLights += 1;
     }
     this.sharedUniforms.lightCount.value = activeLights;

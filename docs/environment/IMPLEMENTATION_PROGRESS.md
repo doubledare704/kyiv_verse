@@ -262,7 +262,7 @@ BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environ
 - Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 8 verification.
 - Maidan Square lamps/fountains come from the existing hand-modeled `landmark_maidan_square` chunk and remain cleanly preserved.
 
-## Next Step (Phases 7–8 — Final Polish, Seasonal & Full-Map QA)
+## Full-map acceptance work (Phase 8)
 1. Revisit obstructed baseline cameras (`08`, `09`) and capture full seasonal (`spring`, `summer`, `autumn`, `winter`) + day/night QA pass.
 2. Fine-tune any visual balance, road/curb contact, or LOD transition thresholds from player-eye swinging tests across central Kyiv, Podil, Obolon, Left Bank, Holosiiv, and the Dnipro bridges.
 
@@ -316,3 +316,89 @@ Base `b478ac0` includes PR #5 and all 249 street layers. The work keeps the exis
 The [final capped Chrome profile](phase6d/metrics.json) recorded 60 FPS on all seven environment routes, 16.7 ms p95 and no frames over 33.4 ms. Four post-GC streaming cycles held at 18.5 MB JS heap and 166.4–166.5 MB backing storage. These scripted paths measure this machine at the frame cap. Uncapped headroom and extended free-play endurance remain unmeasured.
 
 Typecheck, production build, 28 Node tests, seven Python tests, and the KRGD and KTRN verifiers passed. Vite reported its large-chunk warning. To repeat the browser run, start Vite locally and run `BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped /tmp/kyiv-6d.json`. Use `node --test tools/kyiv/*.test.mjs` for the complete Node suite and `python -m unittest discover -s tools/kyiv -p 'test_*.py'` with the Kyiv dependencies for the Python tests.
+
+## Phase 7 — Environmental polish (implemented)
+
+See the [Phase 7 plan](PHASE_7.md). The first pass covers seasonal vegetation and lighting transitions.
+
+- In `src/main.ts`, V blends from the current season mix over 1.5 seconds, and N fades between daylight and night over 1.2 seconds. `SeasonBlend`, `VegetationRenderer` and the shared wash uniforms keep foliage and park surfaces in sync. Immediate overrides remain available to capture tools.
+- The vegetation shaders separate ground cover from chestnuts, preserve winter hedge volume, shrink winter-hidden flowers before removing them, and anchor directional gusts near the roots. The material binder excludes parking names from the park substring match.
+- `PainterlyPipeline` supplies the same night amount to traffic and transit beams as to the world. `EnvironmentLighting` refreshes stationary lamp strength during fades. Foliage now responds to light direction and limits the combined brightness of overlapping pools.
+- [Camera 17 captures](phase7/) cover Mariinsky Park in all four seasons by day and night. The first night pass exposed a saturated yellow crown. The [revised autumn view](phase7/17_summer_vegetation_autumn_night.jpg) retains shading. The park still has broad open stretches to inspect against placement data in 7.3. No world assets, Blender files or physics changed.
+
+Typecheck, production build and 30 Node tests passed. Vite still warns about bundle size. Chrome passed the interrupted V/N check and captured eight views without console errors. With Vite running, reproduce using the following commands.
+
+```sh
+npm run typecheck
+npm run build
+node --test tools/kyiv/*.test.mjs
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase7 17_summer seasons
+```
+
+### 7.2 — District and street lighting
+
+[StreetLighting.ts](../../src/render/StreetLighting.ts) blends catalog warmth with soft geographic zones. Khreshchatyk and Podil lean amber, Holosiiv has a gentler warm bias, and the Obolon waterfront and eastern avenues lean cool. These approximate zones express visual preferences. They do not represent measured temperatures or district boundaries. Bulbs, instanced pools and local surface lighting use the same warmth input.
+
+- Single-arm pools and nearby lights follow the fixture's scaled, rotated arm. Twin arms still share a central light. The wash compresses overlapping contributions. The street prop shader lights shelters and benches, varies kiosk opening by stable instance seed, and lifts zebra stripes at night. Lane dashes use a small night glow.
+- The vehicle shader now reads the packed inverse squared radius consistently with the wash. The previous clamp effectively restricted street lamp response to one metre. Transit cabin glass has a softer warm response.
+- [StreetGrade.ts](../../src/world/environment/StreetGrade.ts) samples shallow terrain via the physics interface when nearby instance buffers rebuild. Crossings and light pools tilt to the grade, fading to flat at 90 m and 70 m respectively. The existing offline street surface interpolator found a median 0.100 m gap between the road and 287 matched crossing origins in the center tile. The center correction is applied before the stripe model's own clearance. It restored the missing stripes on the kiosk slope. This is an approximation on uneven roads, bridges and where a prop blocks the terrain query.
+- The [street bookmarks](../../tools/kyiv/environment/district_cameras.json) use explicit elevations near released fixtures. The original Holosiiv bookmark 08 landed below ground during inspection. The new Holosiiv view checks a residential edge. Reframe the original forest views in Phase 8.
+- Chrome captured seven paired views with six local lights and 21–116 pools per night view, within the 320-instance budget. The table links the actual game pipeline captures. Moving agents can vary across captures.
+
+| View | Day | Night |
+| --- | --- | --- |
+| Chestnut avenue | [Day](phase7/districts/01_khreshchatyk_summer_day.jpg) | [Night](phase7/districts/01_khreshchatyk_summer_night.jpg) |
+| Historic street | [Day](phase7/districts/03_podil_summer_day.jpg) | [Night](phase7/districts/03_podil_summer_night.jpg) |
+| Bessarabska shelter | [Day](phase7/districts/05_shelter_summer_day.jpg) | [Night](phase7/districts/05_shelter_summer_night.jpg) |
+| Waterfront | [Day](phase7/districts/07_obolon_summer_day.jpg) | [Night](phase7/districts/07_obolon_summer_night.jpg) |
+| Holosiiv residential edge | [Day](phase7/districts/08_holosiiv_summer_day.jpg) | [Night](phase7/districts/08_holosiiv_summer_night.jpg) |
+| Pozniaky crossing | [Day](phase7/districts/10_leftbank_summer_day.jpg) | [Night](phase7/districts/10_leftbank_summer_night.jpg) |
+| Central kiosk | [Day](phase7/districts/21_kiosk_summer_day.jpg) | [Night](phase7/districts/21_kiosk_summer_night.jpg) |
+| Bus 62 cabin | [Day](phase7/districts/bus_day.jpg) | [Night](phase7/districts/bus_night.jpg) |
+
+The extra bus pair used a temporary camera beside a paused live agent to check cabin glass. It shows the distant vehicle model. Vehicle geometry, wheel contact and rigid bodies on hills remain outside the lighting pass.
+
+**Verification.** Typecheck, production build, 33 Node tests and seven Python tests passed. Vite still warns about large chunks. The [capped Chrome profile](phase7/districts/metrics.json) held 60 FPS across seven routes, with p95 at 16.7–16.8 ms versus 16.7 ms in 6D and no frames over 33.4 ms. Four post-GC cycles measured 18.5–18.6 MB JS heap and 166.4–166.5 MB backing storage. These scripted routes do not establish uncapped headroom or extended gameplay stability.
+
+With Vite running, reproduce the seven street pairs and profile from the project root.
+
+```sh
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environment/phase7/districts '' districts
+BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs capped docs/environment/phase7/districts/metrics.json
+```
+
+### 7.3 — Density and distance transitions
+
+The [baseline](phase7/vegetation/before.jsonl) and [updated measurements](phase7/vegetation/after.jsonl) cover six matching cameras on Low, Medium, High and Ultra. Each utilization figure is the busiest individual pool of that type divided by its capacity. In the baseline, tree pools peaked at 13.27%, ground plants at 0.68% and canopy clusters at 13.00%. After tuning they peaked at 13.28%, 2.24% and 14.00%. No pool cap changed.
+
+[VegetationLod.ts](../../src/render/VegetationLod.ts) fits simplified meshes to each source variant's height and span. Seeded thresholds stagger switches. A narrow hysteresis band keeps the previous mesh during small camera reversals. The final mesh shrinks into the distant canopy. Individual clusters now grow in and taper out by distance instead of switching with a whole 210 m cell. The renderer refreshes on vertical motion and pitch changes, reuses instance buffers and updates only the active prefix after initial upload. [Runtime settings](ARCHITECTURE.md) now describe the actual presets.
+
+Cells with at least three canopy clusters and 30 trees receive broader crowns and a deterministic selection of low plants around existing trunks. This is a woodland heuristic. It can also pick up densely planted waterfront cells. No additional colliders, map binaries or Blender assets are needed. The ground layer extends farther and fades near the edge. The park shader uses the existing brush atlas for broad color variation.
+
+| High preset | Ground instances before | After | Canopy clusters before | After |
+| --- | ---: | ---: | ---: | ---: |
+| [Mariinsky Park](phase7/vegetation/park_high.jpg) | 34 | 49 | 119 | 126 |
+| [Holosiiv trail](phase7/vegetation/forest_high.jpg) | 41 | 130 | 103 | 113 |
+| Holosiiv canopy [before](phase7/vegetation/canopy_before.jpg) and [after](phase7/vegetation/canopy_high.jpg) | 51 | 149 | 212 | 231 |
+| [Eastern forest](phase7/vegetation/pines_high.jpg) | 44 | 188 | 320 | 341 |
+| [Obolon](phase7/vegetation/obolon_high.jpg) | 49 | 177 | 80 | 82 |
+| [Maidan](phase7/vegetation/centre_high.jpg) | 0 | 0 | 77 | 82 |
+
+These are submitted instances, including partially tapered geometry. Maidan has no mapped ground-cover records within 200 m of this bookmark. The landmark planting stays intact. Stable sampling can reduce a local count, as at Mariinsky on Low (6 to 4) and Medium (12 to 10). The tree meshes still change discretely, so small silhouette changes remain possible.
+
+The [keyboard checks](phase7/vegetation/motion.jsonl) exercised a [Holosiiv walk](phase7/vegetation/walk_high.jpg) of about 13 m and a [swing across the tile boundary](phase7/vegetation/swing_high.jpg) of about 40 m on each preset. All four swings attached and crossed z = 1050. These short runs do not measure endurance.
+
+With Vite running, reproduce the captures and the capped profile using the following commands. The screenshot tool prints one JSON record per view. The repository keeps representative frames.
+
+```sh
+export BASE_URL=http://127.0.0.1:5173/
+node tools/kyiv/env_screenshots.cjs /tmp/kyiv-vegetation '' vegetation > /tmp/kyiv-vegetation.jsonl
+node tools/kyiv/env_screenshots.cjs /tmp/kyiv-motion '' motion > /tmp/kyiv-motion.jsonl
+node tools/kyiv/env_profile.cjs capped /tmp/kyiv-73.json
+```
+
+**Verification.** The [7.3 capped Chrome run](phase7/vegetation/metrics.json) matched the 60 FPS cap on every route with no frames over 33.4 ms. Across the seven routes, p95 ranged from 16.7 to 16.8 ms as in [7.2](phase7/districts/metrics.json). [6D](phase6d/metrics.json) measured 16.7 ms on each. Four post-GC cycles measured 18.6 MB JS heap and 166.6–166.7 MB backing storage, about 0.2 MB above 7.2 for backing storage. The expanded range can retain more tiles, including 12 versus 8 at the Holosiiv route endpoint. The cap limits conclusions about GPU headroom.
+
+Typecheck, production build, 38 Node tests, seven Python tests and the interrupted season/night check with eight Mariinsky captures passed. Vite continues to warn about chunk size.
+
+**Next step — Phase 8.** Reframe baseline cameras 08 and 09, run the full seasonal and day/night matrix, and complete extended cross-district gameplay and uncapped performance checks before the final report.

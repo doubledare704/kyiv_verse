@@ -31,8 +31,8 @@ function tileDistance(entry: EnvironmentTileEntry, x: number, z: number): number
 export class EnvironmentStreamer {
   private readonly tiles: readonly EnvironmentTileEntry[];
   private readonly actions: EnvironmentStreamActions;
-  private readonly loadRadius: number;
-  private readonly unloadRadius: number;
+  private loadRadius: number;
+  private unloadRadius: number;
   private readonly maxPending: number;
 
   private readonly resident = new Set<EnvironmentTileEntry>();
@@ -56,6 +56,12 @@ export class EnvironmentStreamer {
     this.loadRadius = options.loadRadius ?? DEFAULT_LOAD_RADIUS;
     this.unloadRadius = options.unloadRadius ?? DEFAULT_UNLOAD_RADIUS;
     this.maxPending = options.maxPending ?? DEFAULT_MAX_PENDING;
+  }
+
+  public setCanopyRange(distance: number): void {
+    this.loadRadius = distance + 100;
+    this.unloadRadius = this.loadRadius + 700;
+    this.nextCheck = 0;
   }
 
   public get pendingCount(): number {

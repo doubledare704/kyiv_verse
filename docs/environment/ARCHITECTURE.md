@@ -102,22 +102,24 @@ Tile manifest: `public/world/environment/manifest.json` lists available tile IDs
 - `src/world/environment/`: owns manifest/library/tile loading & streaming lifecycle (`EnvironmentTypes.ts`, `VegetationLoader.ts`, `EnvironmentStreamer.ts`).
 - `src/render/VegetationRenderer.ts`: read-only consumer of resident cells; manages shared `THREE.InstancedMesh` pools per `(species, variant, lod)` and per ground asset, cell frustum culling, distance-based LOD transitions, quality-preset density scaling, zero per-frame allocations.
 - `src/shaders/vegetation.{vert,frag}`: standard `THREE.ShaderMaterial` (WebGL2 shim matching `wash.{vert,frag}`) reusing `PainterlyPipeline.sharedUniforms`:
-  - `aVeg` (`vec2`): `x = windBendWeight [0..1]` (0 at trunk root, 1 at crown tip), `y = leafFlutterWeight [0..1]` (0 = bark, 1 = foliage).
-  - `aInstanceMeta` (`vec4`): `x = windPhase`, `y = colorVar`, `z = speciesIndex`, `w = isEvergreen`.
-  - GPU wind gusts sampled from world XZ + `time * wind`, attenuated beyond `200 m`.
-  - Seasonal uniforms (`uSeasonWeights`: `[spring, summer, autumn, winter]`) driving foliage palettes & winter deciduous leaf shrinkage without multiplying geometry memory.
-  - Near-camera screen-door dither fade within `~2.5 m` of camera so swinging through canopies stays clear.
+  - `_veg` (`vec2`): `x = windBendWeight [0..1]` (0 at trunk root, 1 at crown tip), `y = leafFlutterWeight [0..1]` (0 = bark, 1 = foliage).
+  - `aInstMeta` (`vec4`): `x = windPhase`, `y = colorVar`, `z = speciesIndex` (−1 for ground and −2 for winter-hidden ground), `w = isEvergreen + 2 * woodland`.
+  - GPU wind gusts sampled from world XZ + `time * wind`, attenuated from 160 to 420 m.
+  - Seasonal uniforms (`uSeason`: `[spring, summer, autumn, winter]`) driving foliage palettes & winter deciduous leaf shrinkage without multiplying geometry memory.
+  - Near-camera screen-door dither fade within `1.6 m` of camera so swinging through canopies stays clear.
   - Shares `strokeSheet`, `weave`, `sun`, `night`, `paint`, `tone`, `grade`, `mist`, `lantern`/`flare`, `air()`, and `halftone()` style parity with `wash.frag`.
 - `src/physics/EnvironmentColliders.ts`: manages static Rapier cylinder colliders (tagged `'prop'`, anchor weight `0.45`) ONLY for mature tree trunks within `0–60 m` of the player (unload hysteresis `> 75 m`). Zero colliders for leaves, branches, shrubs, grass, or flowers.
 - `src/player/`: remains 100% untouched (no `three` or Rapier imports).
 
 ### 4.2 Quality Presets (`Low | Medium | High | Ultra`)
-| Preset | Tree LOD0/1/2/3 (m) | Max Tree Dist (m) | Ground Veg Dist (m) | Grass/Shrub Density | Wind Detail |
-|---|---:|---:|---:|---:|---|
-| Low | 22 / 75 / 220 / 600 | 900 | 60 | 0.35 | Reduced |
-| Medium | 30 / 100 / 290 / 800 | 1200 | 100 | 0.65 | Full |
-| High (default) | 38 / 130 / 360 / 950 | 1500 | 140 | 1.0 | Full |
-| Ultra | 50 / 170 / 450 / 1150 | 1800 | 190 | 1.25 | Full |
+| Preset | Tree mesh switches (m) | Tree taper (m) | Ground reach (m) | Ground fraction | Cluster reach (m) | Wind detail |
+|---|---:|---:|---:|---:|---:|---:|
+| Low | 100 / 200 / 360 | 650–950 | 80 | 0.35 | 1400 | 0.5 |
+| Medium | 150 / 280 / 460 | 850–1250 | 125 | 0.65 | 1700 | 0.85 |
+| High (default) | 200 / 360 / 560 | 960–1500 | 175 | 1.0 | 2100 | 1.0 |
+| Ultra | 240 / 420 / 660 | 1150–1800 | 220 | 1.0 | 2600 | 1.0 |
+
+Distances are horizontal. Mesh switches vary by tree seed and previous LOD. One byte per resident tree holds its last selection. Changing quality clears this history. Ground plants taper over the last 24% of their range. Forest clusters scale in from 75% to 100% of the third switch distance and scale out over the last 15% of their reach. Vegetation loads 100 m beyond the cluster reach, unloads 700 m beyond that load radius and retains velocity prefetch. See [EnvironmentTypes.ts](../../src/world/environment/EnvironmentTypes.ts) for the preset definitions.
 
 ---
 

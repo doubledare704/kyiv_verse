@@ -102,6 +102,7 @@ export interface RenderFrameSnapshot {
  * and referenced by every `wash.frag` material.
  */
 export type SharedWashUniforms = {
+  uSeason: THREE.IUniform<THREE.Vector4>;
   time: THREE.IUniform<number>;
   wind: THREE.IUniform<number>;
   paint: THREE.IUniform<number>;
