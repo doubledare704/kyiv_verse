@@ -11,9 +11,11 @@ import {
 } from '../world/environment/EnvironmentTypes.ts';
 import type { PropGeometrySet } from '../world/environment/StreetPropLoader.ts';
 import type { LaneRef, RoadGraph } from '../world/traffic/RoadGraph.ts';
-import { laneSignal } from '../world/traffic/TrafficSignals.ts';
+import audit from '../../docs/environment/phase6d/signals.csv?raw';
+import { cautionLens, laneSignal, poleAudit, type PoleStatus } from '../world/traffic/TrafficSignals.ts';
 import type { SharedWashUniforms } from './types.ts';
 
+const classifyPole = poleAudit(audit);
 const SIGNAL_KIND = 5;
 const CROSSING = -4;
 const POOL_CAPS = {
@@ -81,7 +83,7 @@ export class StreetPropRenderer {
   private lastYaw = Infinity;
   private dirty = true;
   private signalRevision = -1;
-  private readonly signalRefs: (LaneRef | null)[] = [];
+  private readonly signalRefs: (LaneRef | PoleStatus)[] = [];
   private visibleProps = 0;
 
   private readonly streetGrade: StreetGrade;
@@ -180,10 +182,11 @@ export class StreetPropRenderer {
     const pool = this.pools[SIGNAL_KIND];
     if (!pool) return;
     for (let i = 0; i < pool.count; i++) {
-      const ref = this.signalRefs[i];
+      const binding = this.signalRefs[i]!;
+      const ref = typeof binding === 'string' ? null : binding;
       const state = ref && laneSignal(time, ref);
-      const lens = !state ? -1 : state === 'green' ? 3 : state === 'yellow' ? 2 : 1;
-      const walk = ref && laneSignal(time, ref, true) === 'green' ? 1 : 0;
+      const lens = typeof binding === 'string' ? cautionLens(binding, time) : state === 'green' ? 3 : state === 'yellow' ? 2 : 1;
+      const walk = !ref ? -1 : laneSignal(time, ref, true) === 'green' ? 1 : 0;
       const j = i * 4 + 2;
       if (pool.meta[j] === lens && pool.meta[j + 1] === walk) continue;
       pool.meta[j] = lens;
@@ -269,8 +272,9 @@ export class StreetPropRenderer {
           this.scratchPos.set(x, y, z);
           let facing = tile.propYaw[i]!;
           if (kind === SIGNAL_KIND) {
-            const approach = graph?.matchSignal(x, z, facing);
-            this.signalRefs[idx] = approach?.ref ?? null;
+            const status = classifyPole(x, z);
+            const approach = status === 'pending' ? graph?.matchSignal(x, z, facing) : null;
+            this.signalRefs[idx] = approach?.ref ?? status;
             facing = approach?.yaw ?? facing;
           }
           this.scratchQuat.setFromAxisAngle(this.scratchUp, facing);

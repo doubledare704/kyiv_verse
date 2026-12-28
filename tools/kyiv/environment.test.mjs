@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { readFileSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
 import {
@@ -35,10 +35,11 @@ import {
 } from '../../src/world/traffic/RoadGraph.ts';
 import { PlatformClearance, tramPlatforms } from '../../src/world/traffic/TramPlatforms.ts';
 import { TransitCorridors } from '../../src/render/TransitCorridors.ts';
-import { getSignalState, laneSignal } from '../../src/world/traffic/TrafficSignals.ts';
+import { cautionLens, getSignalState, laneSignal, poleAudit } from '../../src/world/traffic/TrafficSignals.ts';
 import { TrafficSimulation } from '../../src/world/traffic/TrafficSimulation.ts';
 import {
   PublicTransportSimulation,
+  sampleTramPose,
   parseTransitBinary,
 } from '../../src/world/traffic/PublicTransport.ts';
 
@@ -754,25 +755,35 @@ test('released Kyiv graph clears queues without crossing red in three busy distr
     const previous = Array(agents.length).fill(null);
     let crossings = 0;
     let peakStopped = 0;
-    for (let step = 0; step < 3600; step++) {
+    let longestWait = 0;
+    for (let step = 0; step < 12000; step++) {
       sim.step(0.05, { x, y: 0, z });
       let stopped = 0;
       for (let i = 0; i < agents.length; i++) {
         const agent = agents[i];
         const before = previous[i];
         const after = previous[i] = agent.active ? agent.laneRef : null;
-        if (after && agent.speed < 0.35) stopped++;
+        if (after && agent.speed < 0.35) {
+          stopped++;
+          longestWait = Math.max(longestWait, agent.stuckTime);
+        }
         if (!before || !after || before === after) continue;
         if (!(before.tile.flags[before.laneIdx] & FLAG_SIGNAL_END)) continue;
         // Distant agents can despawn and reuse their slot on a different road in one tick.
         if (before.tile.endHash[before.laneIdx] !== after.tile.startHash[after.laneIdx]) continue;
         crossings++;
         assert.notEqual(laneSignal(sim.getSimTime(), before), 'red', before.key);
+        assert.equal(laneSignal(sim.getSimTime(), before, true), 'red', before.key);
       }
       peakStopped = Math.max(peakStopped, stopped);
+      if (step === 3599) {
+        assert(longestWait < 60, 'queue exceeded a cycle during the three-minute baseline');
+        assert(crossings >= 80, 'traffic should keep flowing even on the least busy route');
+      }
     }
     assert(peakStopped > 0 && peakStopped < sim.getActiveCount());
-    assert(crossings > 0);
+    assert(longestWait < 120, 'queue remained stationary for two signal cycles');
+    assert(crossings >= 200, 'ten-minute run stalled');
     graph.dispose();
   }
 });
@@ -804,15 +815,23 @@ test('citywide signal bindings restore short approaches and reject adjacent cycl
   const binary = t => new Uint8Array(readFileSync(new URL('..' + t.url, world))).buffer;
   for (const t of tiles('traffic/manifest.json')) graph.addTile(parseRoadGraphBinary(t.id, binary(t)));
   let matched = 0;
+  const classify = poleAudit(readFileSync(new URL('../../docs/environment/phase6d/signals.csv', import.meta.url), 'utf8'));
+  const counts = {};
   let unmatched = 0;
   for (const t of tiles('environment/props_manifest.json')) {
     const p = parsePropsBinary(t.id, binary(t));
     for (let i = 0; i < p.propCount; i++) {
       if (p.propKind[i] !== 5) continue;
-      if (graph.matchSignal(p.propPos[i * 3], p.propPos[i * 3 + 2], p.propYaw[i])) matched++;
+      const status = classify(p.propPos[i * 3], p.propPos[i * 3 + 2]);
+      counts[status] = (counts[status] ?? 0) + 1;
+      if (graph.matchSignal(p.propPos[i * 3], p.propPos[i * 3 + 2], p.propYaw[i])) {
+        assert.equal(status, 'pending');
+        matched++;
+      }
       else unmatched++;
     }
   }
+  assert.deepEqual(counts, { pending: 1410, service: 19, cycleway: 37, construction: 2, 'no public incoming lane': 8 });
   assert.equal(matched, 1410);
   assert.equal(unmatched, 66);
   const { ref } = graph.matchSignal(-324.46, -2964.53, 0);
@@ -897,6 +916,16 @@ test('tram platforms follow grade, avoid parallel tracks and trim around streame
   clearance.addTile({ id: 'entrance', propCount: 1, propKind: [15], propScale: [1], propPos: [255, 22, -3] });
   corridor.update(250, 0, 300);
   assert(a[12] < 250);
+  assert.equal(corridor.boardingSide(250, 22, 0, -Math.PI / 2), -1);
+  assert.equal(corridor.boardingSide(250, 22, 0, Math.PI / 2), 1);
+  assert.equal(corridor.boardingSide(255, 22, 0, -Math.PI / 2), 0);
+  corridor.addWheels(0, 250);
+  assert.equal(corridor.wheels.count, 4);
+  const w = corridor.wheels.instanceMatrix.array;
+  for (let i = 0; i < 64; i += 16) {
+    assert(Math.abs(w[i + 13] - 0.29 - (12 + 0.04 * w[i + 12])) < 1e-5);
+    assert(Math.abs(Math.abs(w[i + 14]) - 0.762) < 1e-5);
+  }
   assert(Math.hypot(a[0], a[1]) < 9);
   clearance.removeTile('entrance');
   corridor.update(250, 0, 300);
@@ -918,10 +947,162 @@ test('both collector tips interpolate the rendered wire spans on a graded bend i
   for (const dir of [-1, 1]) {
     for (const side of [-1, 1]) {
       const tip = new Vector3();
-      corridor.contact(0, 15 + 4.4 * dir, dir, side, tip);
+      const distance = 15 + 4.4 * dir;
+      const body = new Matrix4().makeRotationY(dir > 0 ? Math.PI : 0)
+        .setPosition(10, 13 + (distance - 10) * 0.2, distance - 10);
+      corridor.collector(0, distance, dir, side, body, tip);
       const span = dir * side === 1 ? 3 : 2;
-      assert(tip.distanceTo(new Vector3().fromArray(matrices, span * 16 + 12)) < 1e-5);
+      const local = tip.clone().applyMatrix4(new Matrix4().fromArray(matrices, span * 16).invert());
+      assert(Math.abs(local.x) < 0.001 && Math.abs(local.y) < 0.001 && Math.abs(local.z) <= 0.5);
     }
   }
   corridor.dispose();
+});
+
+test('exclusive walk protects both axes and leaves clearance before traffic resumes', () => {
+  const { approach } = setupQueue();
+  for (let i = 0; i < 1200; i++) {
+    const t = i / 20;
+    const walk = laneSignal(t, approach, true);
+    assert.equal(walk, t >= 48 && t < 56 ? 'green' : 'red');
+    if (t >= 48) for (const axis of [0, 1]) assert.equal(getSignalState(t, axis, 0), 'red');
+  }
+  for (const status of ['pending', 'construction']) assert.equal(cautionLens(status, 0), -1);
+  for (const status of ['service', 'cycleway', 'no public incoming lane']) {
+    assert.equal(cautionLens(status, 0), 2);
+    assert.equal(cautionLens(status, 0.6), -1);
+  }
+});
+
+test('parallel through lanes can clear together', () => {
+  const { minor, major } = crossingFixture();
+  minor.laneRef.tile.points.set([100,10,4, 250,10,4, 250,10,4, 400,10,4]);
+  major.laneRef.tile.points.set([100,10,0, 250,10,0, 250,10,0, 400,10,0]);
+  for (const a of [minor, major]) a.laneRef.tile.endHash[0] = a.laneRef.tile.startHash[1];
+  // Use distinct parity keys for the two lanes of one node.
+  minor.laneRef.tile.laneIndex[0] = 1;
+  minor.laneRef.tile.endHash[0] ^= 0x77073096;
+  const graph = new RoadGraph();
+  minor.laneRef.tile.startHash[1] = minor.laneRef.tile.endHash[0];
+  for (const a of [minor, major]) {
+    const tile = a.laneRef.tile;
+    graph.addTile(tile);
+  }
+  const sim = new TrafficSimulation(graph);
+  const pair = sim.getAgents().slice(0, 2);
+  for (const [i, a] of pair.entries()) Object.assign(a, {
+    active: true, laneRef: graph.getTileRefs(i ? 'main' : 'side')[0], distAlongLane: 140, speed: 8,
+  });
+  for (let i = 0; i < 24; i++) sim.step(0.05, { x: 250, y: 10, z: 0 }, 2);
+  assert(pair.every(a => a.laneRef.laneIdx === 1));
+});
+
+test('red queues survive the former blanket timeout', () => {
+  const q = setupQueue();
+  q.lead.stuckTime = 36;
+  q.lead.speed = 0;
+  q.lead.distAlongLane = 146.5;
+  q.tick();
+  assert(q.lead.active);
+});
+
+test('terminal braking, stationary layover and departure respect mode and direction', () => {
+  for (const mode of [0, 1, 2, 4, 5]) {
+    const routes = parseTransitBinary(buildSampleKtrn());
+    routes.mode[0] = mode;
+    const sim = new PublicTransportSimulation(routes, { transit: Array(6).fill({ cruiseMs: 9 }) });
+    const step = () => sim.step(0.05, { x: 400, y: 12, z: 0 }, 1);
+    step();
+    const a = sim.getAgents()[0];
+    Object.assign(a, { dist: 455, speed: 9 });
+    for (let i = 0; i < 250 && !a.terminalTime; i++) step();
+    assert(a.terminalTime > 0 && a.speed === 0 && a.dir === 1);
+    const d = a.dist;
+    const yaw = a.currYaw;
+    for (let i = 0; i < 100; i++) step();
+    assert.equal(a.dist, d);
+    assert.equal(a.currYaw === yaw, mode >= 4);
+    for (let i = 0; i < 30; i++) step();
+    assert(a.dist < d && a.dir === -1 && a.speed < 2);
+  }
+});
+
+test('sagged contacts preserve rod length in both directions and supports cull', () => {
+  const routes = parseTransitBinary(buildSampleKtrn());
+  Object.assign(routes, {
+    points: [0,12,0, 10,12,0, 20,12,0, 30,12,0],
+    pointCountPerRoute: [4], cumDist: [0,10,20,30], lengthMeters: [30], mode: [2],
+  });
+  const c = new TransitCorridors(routes);
+  c.update(15, 0, 100);
+  assert.equal(c.supports.count, 4);
+  for (const dir of [-1, 1]) for (const side of [-1, 1]) {
+    const body = new Matrix4().makeRotationY(-dir * Math.PI / 2).setPosition(15, 12, 0);
+    const tip = new Vector3();
+    c.collector(0, 15, dir, side, body, tip);
+    assert(tip.y < 17.07 && Math.abs(tip.z - dir * side * 0.32) < 1e-5);
+    const base = new Vector3(side * 0.32, 3.32, -0.2).applyMatrix4(body);
+    assert(Math.abs(tip.distanceTo(base) - Math.hypot(4.6, 1.85)) < 0.003);
+  }
+  c.update(1000, 0, 100);
+  assert.equal(c.supports.count, 0);
+  c.dispose();
+});
+
+test('blocked leaders reroute before timeout and a closed unsignalized cycle frees one slot', () => {
+  const { graph, lead, tail, approach, exit, tick } = setupQueue();
+  approach.tile.flags[0] = 0;
+  const alternative = parseRoadGraphBinary('alternative', buildSampleKrgd());
+  alternative.startHash[1] = 0;
+  alternative.endHash[1] = 1234;
+  graph.addTile(alternative);
+  Object.assign(lead, { nextLane: exit, stuckTime: 11, speed: 0 });
+  Object.assign(tail, { laneRef: exit, distAlongLane: 1, speed: 0, desiredSpeed: 0 });
+  tick();
+  assert.equal(lead.nextLane, graph.getTileRefs('alternative')[1]);
+  const q = setupQueue();
+  q.approach.tile.flags.fill(0);
+  q.approach.tile.lengthMeters.fill(6);
+  for (const a of [q.lead, q.tail]) Object.assign(a, {
+    laneRef: a === q.lead ? q.approach : q.exit, nextLane: a === q.lead ? q.exit : q.approach,
+    speed: 0, stuckTime: 36, distAlongLane: 1,
+  });
+  q.tick();
+  assert.equal([q.lead, q.tail].filter(a => a.active).length, 1);
+});
+
+test('mapped loops continue through the seam and platform gaps stay explicit', () => {
+  const bytes = readFileSync(new URL('../../public/world/traffic/transit_routes.bin', import.meta.url));
+  const routes = parseTransitBinary(new Uint8Array(bytes).buffer);
+  assert.equal(routes.loop.reduce((a, b) => a + b), 15);
+  const platforms = tramPlatforms(routes);
+  const corridor = new TransitCorridors(routes, platforms);
+  const missing = [];
+  for (let route = 0; route < routes.routeCount; route++) {
+    if (routes.mode[route] < 4) continue;
+    for (let i = 0; i < routes.stopCountPerRoute[route]; i++) {
+      const d = routes.stopDists[routes.stopOffset[route] + i];
+      const p = {}, dir = {};
+      sampleTramPose(routes, route, d, p, dir, {});
+      corridor.update(p.x, p.z, 80);
+      if (!corridor.boardingSide(p.x, p.y, p.z, Math.atan2(-dir.x, -dir.z))) missing.push(route);
+    }
+  }
+  assert.deepEqual(missing, [580]);
+  corridor.dispose();
+
+  const r = parseTransitBinary(buildSampleKtrn());
+  r.loop[0] = 1;
+  for (const dir of [-1, 1]) {
+    const sim = new PublicTransportSimulation(r, { transit: Array(6).fill({ cruiseMs: 9 }) });
+    const step = () => sim.step(0.05, { x: 250, y: 12, z: 0 }, 1);
+    step();
+    const a = sim.getAgents()[0];
+    Object.assign(a, { dir, dist: dir > 0 ? 499.9 : 0.1, speed: 9 });
+    step();
+    assert.equal(a.dir, dir);
+    assert.equal(a.terminalTime, 0);
+    assert(Math.abs(a.dist - a.prevDist - dir * 0.45) < 1e-4);
+    assert(dir > 0 ? a.dist < 1 : a.dist > 499);
+  }
 });

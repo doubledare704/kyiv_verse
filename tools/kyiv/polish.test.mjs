@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BoxGeometry, PerspectiveCamera, Vector4 } from 'three';
+import { BoxGeometry, BufferAttribute, PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { chooseTreeLod, treeFits, includeGround } from '../../src/render/VegetationLod.ts';
 import { ENVIRONMENT_QUALITY_PRESETS } from '../../src/world/environment/EnvironmentTypes.ts';
 import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStreamer.ts';
@@ -10,10 +10,10 @@ import { registerHooks } from 'node:module';
 import { lampWarmth } from '../../src/render/StreetLighting.ts';
 import { createStreetGrade } from '../../src/world/environment/StreetGrade.ts';
 
-// Load GLSL as text just as Vite does for raw shader imports.
-const rawShaders = registerHooks({
+// Mirror Vite raw imports for GLSL and the signal audit.
+const rawImports = registerHooks({
   load(url, context, nextLoad) {
-    if (!/\.(vert|frag)\?raw$/.test(url)) return nextLoad(url, context);
+    if (!/\.(vert|frag|csv)\?raw$/.test(url)) return nextLoad(url, context);
     const text = readFileSync(new URL(url), 'utf8');
     return { format: 'module', shortCircuit: true, source: `export default ${JSON.stringify(text)}` };
   },
@@ -21,7 +21,8 @@ const rawShaders = registerHooks({
 const { EnvironmentLighting } = await import('../../src/render/EnvironmentLighting.ts');
 const { StreetPropRenderer } = await import('../../src/render/StreetPropRenderer.ts');
 const { VegetationRenderer } = await import('../../src/render/VegetationRenderer.ts');
-rawShaders.deregister();
+const { PublicTransportRenderer } = await import('../../src/render/PublicTransportRenderer.ts');
+rawImports.deregister();
 
 test('season changes start from the displayed mix and converge to an exact endpoint', () => {
   const weights = new Vector4();
@@ -229,4 +230,79 @@ test('clusters fade individually inside one cell and only active buffer prefixes
   renderer.update(camera);
   assert.equal(pool.visible, false);
   renderer.dispose();
+});
+
+test('audited poles ignore nearby lanes while streamed signals rebind with a static camera', () => {
+  const props = Array.from({ length: 6 }, (_, i) => ({
+    id: 'prop' + i, category: 'traffic', cullDist: 260, isLamp: false,
+  }));
+  const renderer = new StreetPropRenderer({
+    catalog: { props }, geometries: props.map(() => new BoxGeometry()), dispose() {},
+  }, {}, 'high');
+  const camera = new PerspectiveCamera();
+  camera.position.set(400, 0, -240);
+  camera.updateMatrixWorld();
+  renderer.addTile({
+    id: 'test', propKind: [5, 5], propScale: [1, 1], propYaw: [0, 0],
+    propPos: [400.74, 0, -253.95, 400, 0, -260], propColorVar: [100, 100],
+    cells: [{ centerX: 400, centerZ: -250, propOffset: 0, propCount: 2 }],
+  });
+  const graph = {
+    signalRevision: 0,
+    matchSignal(x) {
+      assert.equal(x, 400);
+      if (this.signalRevision !== 1) return null;
+      return { yaw: 0, ref: { laneIdx: 0, tile: { flags: [0], endHash: [0], laneIndex: [0] } } };
+    },
+  };
+  const meta = renderer.group.children[5].geometry.getAttribute('aInstMeta');
+  renderer.update(camera, graph, 0);
+  assert.deepEqual([meta.getZ(0), meta.getZ(1)], [2, -1]);
+  graph.signalRevision++;
+  renderer.update(camera, graph, 0.6);
+  assert.deepEqual([meta.getZ(0), meta.getZ(1)], [-1, 3]);
+  renderer.update(camera, graph, 50);
+  assert.deepEqual([meta.getZ(1), meta.getW(1)], [1, 1]);
+  graph.signalRevision++;
+  renderer.update(camera, graph, 50);
+  assert.deepEqual([meta.getZ(1), meta.getW(1)], [-1, -1]);
+  renderer.dispose();
+});
+
+test('both transit LODs feed independent section directions to the articulation shader', () => {
+  const routes = {
+    routeCount: 1, pointOffset: [0], pointCountPerRoute: [3], mode: [5], loop: [0],
+    minX: [0], minZ: [0], maxX: [30], maxZ: [30], lengthMeters: [60],
+    points: [0,0,0, 30,0,0, 30,3,30], cumDist: [0,30,60],
+  };
+  const transit = Array.from({ length: 6 }, (_, i) => ({ id: 't' + i, length: 20 }));
+  const geom = new BoxGeometry();
+  geom.setAttribute('_veh', new BufferAttribute(new Float32Array(geom.attributes.position.count * 2), 2));
+  const lib = { catalog: { transit }, lod0: transit.map(() => geom), lod1: transit.map(() => geom), dispose() {} };
+  const original = globalThis.document;
+  let renderer;
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => null }) };
+    renderer = new PublicTransportRenderer(lib, routes, [], undefined, {});
+  } finally {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  }
+  const camera = new PerspectiveCamera();
+  for (const mode of [1, 5]) for (const lod of [0, 1]) {
+    camera.position.z = lod * 200;
+    const agent = { active: true, mode, routeIdx: 0, routeNumber: 1, dist: 30, prevDist: 30, dir: 1 };
+    renderer.update({
+      getAgents: () => [agent], getAlpha: () => 1,
+      interpolatePose: () => ({ yaw: 0, pitch: 0 }),
+    }, camera, 0);
+    const mesh = renderer.group.getObjectByName('transit_t' + mode + '_lod' + lod);
+    assert.equal(mesh.count, 1);
+    const front = new Vector3().fromBufferAttribute(mesh.geometry.getAttribute('aLeftContact'), 0);
+    const rear = new Vector3().fromBufferAttribute(mesh.geometry.getAttribute('aRightContact'), 0);
+    assert(Math.abs(front.length() - 1) < 1e-6 && Math.abs(rear.length() - 1) < 1e-6);
+    assert(front.dot(rear) < 0.3 && front.y < 0);
+  }
+  renderer.dispose();
+  geom.dispose();
 });

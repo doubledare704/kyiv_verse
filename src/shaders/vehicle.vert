@@ -9,6 +9,7 @@ attribute vec4 aInstMeta;  // rgb = sRGB instance paint color, a = night marker 
   attribute vec2 aPanel;
   attribute vec3 aLeftContact, aRightContact;
   varying vec2 vPanel;
+  varying vec3 vLocal;
 #endif
 varying vec3 vPoint, vForm, vTint;
 varying vec2 vVeh;
@@ -40,11 +41,23 @@ void main() {
   #endif
   #ifdef TRANSIT
     vPanel = aPanel;
+    vLocal = position;
+    // Local +Z points aft. Rotate rigid sections at the GLB bellows.
+    bool bus = aInstMeta.g == 1.0;
+    if (bus || (aInstMeta.g == 5.0 && abs(pos.z) > 4.1)) {
+      float hinge = bus ? 1.95 : sign(pos.z) * 4.1;
+      vec3 back = pos.z < hinge ? aLeftContact : aRightContact;
+      vec3 right = normalize(vec3(back.z, 0.0, -back.x));
+      m[3].xyz += (m[2].xyz - back) * hinge;
+      m[0].xyz = right;
+      m[1].xyz = cross(back, right);
+      m[2].xyz = back;
+    }
   #endif
   vec4 worldPos = m * vec4(pos, 1.0);
   #ifdef TRANSIT
     // Only the upper rings of the trolley poles move. Retain their cross section.
-    if (aInstMeta.g > 1.5 && position.y > 5.0) {
+    if (aInstMeta.g == 2.0 && position.y > 5.0) {
       vec3 tip = position.x < 0.0 ? aLeftContact : aRightContact;
       vec3 rest = vec3(sign(position.x) * 0.32, 5.17, 4.4);
       worldPos.xyz = tip + mat3(m) * (position - rest);
@@ -65,6 +78,9 @@ void main() {
   // Convert Blender linear vertex color to approximate sRGB to match wash.frag palette math.
   vTint = pow(max(color.rgb, vec3(0.0)), vec3(1.0 / 2.2));
   vVeh = _veh;
+  #ifdef TRANSIT
+    if (aInstMeta.g >= 4.0 && aInstMeta.b < 0.0 && abs(_veh.x - 3.5) < 0.6) vVeh.x = 7.0 - _veh.x;
+  #endif
   vMeta = aInstMeta;
 
   gl_Position = projectionMatrix * viewMatrix * worldPos;
