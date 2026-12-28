@@ -106,6 +106,8 @@ export class SwingController {
   private leapTime = 100;
   private recastDelay = 0;
   private wallRunCooldown = 0;
+  private wallClimbCooldown = 0;
+  private airJumpsRemaining: number = PLAYER_TUNING.jump.maxAirJumps;
   private shoveTimer = 0;
   private lastJump = false;
   private lastGrip = false;
@@ -160,6 +162,10 @@ export class SwingController {
   private wallRunIdle = 0;
   private wallRunBack = 0;
   private wallRunSteered = false;
+
+  // Wall-climb state
+  private wallClimbActive = false;
+  private readonly wallClimbNormal: MutableVec3 = createMutableVec3();
 
   // Pre-allocated scratch vectors & query outputs (zero hot-loop allocations)
   private readonly forward: MutableVec3 = createMutableVec3();
@@ -272,7 +278,10 @@ export class SwingController {
     this.catchAge = Infinity;
 
     this.clearWallRun();
+    this.clearWallClimb();
     this.hasSpentWall = false;
+    this.wallClimbCooldown = 0;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
 
     // Snap onto ground if spawned right above a floor
     if (this.probeGround(this.position.x, this.position.y, this.position.z, 0.35, this.rayHit)) {
@@ -311,6 +320,7 @@ export class SwingController {
     this.releaseAge += fixedDt;
     this.age += fixedDt;
     this.wallRunCooldown = Math.max(0, this.wallRunCooldown - fixedDt);
+    this.wallClimbCooldown = Math.max(0, this.wallClimbCooldown - fixedDt);
     this.recastDelay = Math.max(0, this.recastDelay - fixedDt);
     this.leapTime += fixedDt;
     this.jumpBuffer = Math.max(0, this.jumpBuffer - fixedDt);
@@ -393,6 +403,8 @@ export class SwingController {
       this.stepAir(fixedDt, input, grip, viewPitch);
       if (this.wallRunActive) {
         this.faceDirection(this.wallRunAlong.x, this.wallRunAlong.z, fixedDt);
+      } else if (this.wallClimbActive) {
+        this.faceDirection(-this.wallClimbNormal.x, -this.wallClimbNormal.z, fixedDt);
       } else {
         this.faceDirection(this.velocity.x, this.velocity.z, fixedDt);
       }
@@ -597,6 +609,21 @@ export class SwingController {
       return;
     }
 
+    // Check grounded wall-climb entry when pressing squarely into a building/bridge wall
+    if (
+      this.wallContact.hit &&
+      !input.walk &&
+      !input.dive &&
+      !grip &&
+      !input.grip &&
+      !input.jump &&
+      this.jumpBuffer <= 0 &&
+      this.wallClimbCooldown <= 0 &&
+      this.tryStartWallClimb(true)
+    ) {
+      return;
+    }
+
     if (!this.grounded) {
       this.setMode('air');
     } else {
@@ -645,6 +672,10 @@ export class SwingController {
       this.stepWallRun(dt, input, grip);
       return;
     }
+    if (this.wallClimbActive) {
+      this.stepWallClimb(dt, input, grip);
+      return;
+    }
 
     const { dive } = input;
     const tuningG = PLAYER_TUNING.gravity;
@@ -688,6 +719,27 @@ export class SwingController {
         this.releaseRope(0);
       }
       this.setMode('air');
+    }
+
+    // Mid-air jump (double jump) when unattached and not on a wall
+    if (
+      !this.anchorActive &&
+      !this.wallRunActive &&
+      !this.wallClimbActive &&
+      this.jumpBuffer > 0 &&
+      this.airJumpsRemaining > 0 &&
+      this.leapTime >= PLAYER_TUNING.jump.airJumpMinLeapTime
+    ) {
+      this.airJumpsRemaining -= 1;
+      this.diveActive = false;
+      this.cancelReleaseFollow();
+      const lift = Math.max(this.velocity.y + 8, PLAYER_TUNING.jump.airJumpLift);
+      if (intentAmount > 0.05) {
+        const carry = Math.max(flatBefore, PLAYER_TUNING.jump.airJumpHorizontalKick);
+        this.velocity.x = this.heading.x * carry;
+        this.velocity.z = this.heading.z * carry;
+      }
+      this.takeOff(lift);
     }
 
     if (this.mode === 'jump' && this.age >= PLAYER_TUNING.jump.jumpModeDuration) {
@@ -822,6 +874,22 @@ export class SwingController {
       this.wallContact.hit &&
       this.wallContact.impactSpeed < 0.7 * speedIn &&
       this.tryStartWallRun(speedIn, false)
+    ) {
+      return;
+    }
+
+    // Pressing into a vertical building/bridge wall in air sticks to climb
+    if (
+      !grip &&
+      !dive &&
+      !hitHead &&
+      !this.grounded &&
+      !this.anchorActive &&
+      !input.grip &&
+      this.wallClimbCooldown <= 0 &&
+      this.jumpBuffer <= 0 &&
+      this.wallContact.hit &&
+      this.tryStartWallClimb(false)
     ) {
       return;
     }
@@ -1012,6 +1080,7 @@ export class SwingController {
     copyVec3(this.swingCourse, courseDir);
     copyVec3(this.anchorPoint, this.anchorCandidate.point);
     this.anchorActive = true;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
     this.ropeLength = dist;
     const crossY = this.ropeAxis.x * this.swingCourse.z - this.ropeAxis.z * this.swingCourse.x;
     this.hand = crossY > 0 ? 1 : crossY < 0 ? -1 : this.nextHand;
@@ -1454,6 +1523,7 @@ export class SwingController {
     this.grounded = false;
     this.grace = 0;
     this.hasSpentWall = false;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
     setVec3(this.wallRunNormal, unx, 0, unz);
     setVec3(this.wallRunAlong, alongX, 0, alongZ);
     this.wallRunSpeed = clamp(
@@ -1600,6 +1670,167 @@ export class SwingController {
     this.wallRunSteered = false;
   }
 
+  private tryStartWallClimb(fromGround: boolean): boolean {
+    const wc = PLAYER_TUNING.wallClimb;
+    if (!this.wallContact.hit) return false;
+    if (this.wallContact.surfaceTag !== 'building' && this.wallContact.surfaceTag !== 'bridge') {
+      return false;
+    }
+    if (this.wallClimbCooldown > 0) return false;
+
+    const nx = this.wallContact.normal.x;
+    const nz = this.wallContact.normal.z;
+    const horizNormalLen = Math.hypot(nx, nz);
+    if (horizNormalLen < 0.85) return false;
+    const unx = nx / horizNormalLen;
+    const unz = nz / horizNormalLen;
+
+    const press = -(this.heading.x * unx + this.heading.z * unz);
+    const minPress = fromGround ? wc.enterPressGround : wc.enterPressAir;
+    if (press < minPress || lengthSqVec3(this.intent) <= 0.04) {
+      return false;
+    }
+
+    // Confirm solid vertical wall at chest height
+    setVec3(this.rayOrigin, this.position.x, this.position.y + 1.0, this.position.z);
+    setVec3(this.rayDir, -unx, 0, -unz);
+    if (
+      !this.physics.raycastInto(
+        this.rayOrigin,
+        this.rayDir,
+        wc.wallReach + PLAYER_TUNING.body.radius,
+        this.auxRayHit,
+      )
+    ) {
+      return false;
+    }
+
+    this.wallClimbActive = true;
+    this.grounded = false;
+    this.grace = 0;
+    this.diveActive = false;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
+    setVec3(this.wallClimbNormal, unx, 0, unz);
+    setVec3(this.velocity, 0, 0, 0);
+    this.position.x = this.auxRayHit.point.x + unx * wc.standoff;
+    this.position.z = this.auxRayHit.point.z + unz * wc.standoff;
+    this.setMode('wallclimb');
+    this.setMove('wallclimb');
+    return true;
+  }
+
+  private stepWallClimb(dt: number, input: InputSnapshot, grip: boolean): void {
+    const wc = PLAYER_TUNING.wallClimb;
+    const unx = this.wallClimbNormal.x;
+    const unz = this.wallClimbNormal.z;
+    // Player's right vector when facing into the wall (-wallNormal)
+    const rightX = -unz;
+    const rightZ = unx;
+
+    // Jump off wall
+    if (this.jumpBuffer > 0) {
+      setVec3(
+        this.velocity,
+        unx * wc.kickOutSpeed + rightX * (input.moveX * 4),
+        wc.kickUpBoost,
+        unz * wc.kickOutSpeed + rightZ * (input.moveX * 4),
+      );
+      copyVec3(this.wallRunNormal, this.wallClimbNormal);
+      this.clearWallClimb();
+      this.wallClimbCooldown = wc.reattachCooldown;
+      this.shoveTimer = wc.kickShoveDuration;
+      this.takeOff(this.velocity.y);
+      return;
+    }
+
+    // Detach on grip (E) or dive (Q)
+    if (grip || input.dive) {
+      setVec3(this.velocity, unx * wc.detachOutSpeed, 0, unz * wc.detachOutSpeed);
+      this.clearWallClimb();
+      this.wallClimbCooldown = wc.reattachCooldown;
+      this.setMode('air');
+      return;
+    }
+
+    const upSpeed = input.moveY * (input.run ? wc.sprintClimbSpeed : wc.climbSpeed);
+    const latSpeed = input.moveX * wc.strafeSpeed;
+    setVec3(this.velocity, rightX * latSpeed, upSpeed, rightZ * latSpeed);
+
+    this.position.x += this.velocity.x * dt;
+    this.position.y += this.velocity.y * dt;
+    this.position.z += this.velocity.z * dt;
+
+    // Climbing down onto ground
+    if (upSpeed < -0.1) {
+      const floorY = this.probeFloorY(this.position.x, this.position.y + 0.35, this.position.z, 0.55);
+      if (floorY >= this.position.y - 0.05) {
+        this.position.y = floorY;
+        this.clearWallClimb();
+        this.wallClimbCooldown = 0.2;
+        this.grounded = true;
+        this.velocity.y = 0;
+        this.setMode('ground');
+        return;
+      }
+    }
+
+    // Probe wall continuity at chest height
+    setVec3(this.rayOrigin, this.position.x, this.position.y + 1.0, this.position.z);
+    setVec3(this.rayDir, -unx, 0, -unz);
+    const hasWall = this.physics.raycastInto(
+      this.rayOrigin,
+      this.rayDir,
+      wc.wallReach + PLAYER_TUNING.body.radius,
+      this.auxRayHit,
+    );
+
+    if (hasWall) {
+      const hLen = Math.hypot(this.auxRayHit.normal.x, this.auxRayHit.normal.z);
+      if (hLen >= 0.85) {
+        const nnx = this.auxRayHit.normal.x / hLen;
+        const nnz = this.auxRayHit.normal.z / hLen;
+        this.wallClimbNormal.x = nnx;
+        this.wallClimbNormal.z = nnz;
+        this.position.x = this.auxRayHit.point.x + nnx * wc.standoff;
+        this.position.z = this.auxRayHit.point.z + nnz * wc.standoff;
+      }
+      return;
+    }
+
+    // Reached top edge while climbing up -> mantle onto rooftop if present
+    if (input.moveY > 0.1) {
+      const mantleDist = PLAYER_TUNING.body.radius + wc.mantleForwardOffset;
+      const mx = this.position.x - unx * mantleDist;
+      const mz = this.position.z - unz * mantleDist;
+      const roofY = this.probeFloorY(
+        mx,
+        this.position.y + wc.mantleProbeHeight,
+        mz,
+        wc.mantleMaxDrop,
+      );
+      if (roofY > PLAYER_TUNING.body.worldFloorFallbackY + 0.1) {
+        this.position.x = mx;
+        this.position.z = mz;
+        this.position.y = roofY + 0.05;
+        setVec3(this.velocity, -unx * 4, 2.5, -unz * 4);
+        this.clearWallClimb();
+        this.wallClimbCooldown = 0.25;
+        this.setMode('air');
+        return;
+      }
+    }
+
+    // Slid off side edge of wall
+    setVec3(this.velocity, unx * 1.5, 0, unz * 1.5);
+    this.clearWallClimb();
+    this.wallClimbCooldown = 0.25;
+    this.setMode('air');
+  }
+
+  private clearWallClimb(): void {
+    this.wallClimbActive = false;
+  }
+
   private handleLanding(downwardImpact: number): void {
     if (this.blockedOverhead) {
       this.blockedOverhead = false;
@@ -1607,6 +1838,8 @@ export class SwingController {
     }
     this.releaseRope(0);
     this.clearWallRun();
+    this.clearWallClimb();
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
     this.shoveTimer = 0;
     this.velocity.y = 0;
     this.setMode('land');
@@ -1830,7 +2063,11 @@ export class SwingController {
     out.impact = this.impact;
     out.clearance = this.clearance;
     out.drop = this.drop;
-    out.wallNormal = this.wallRunActive ? this.wallRunNormal : null;
+    out.wallNormal = this.wallRunActive
+      ? this.wallRunNormal
+      : this.wallClimbActive
+        ? this.wallClimbNormal
+        : null;
   }
 
   public getLastAnchorDistance(): number {

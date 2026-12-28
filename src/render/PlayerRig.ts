@@ -537,6 +537,54 @@ export class PlayerRig {
         lShZ = 0.85;
         lElX = -0.5;
       }
+    } else if (mode === 'climb') {
+      // Spider-Man wall-climb / wall-cling pose (facing into the wall along +Z)
+      if (speed3 < 0.35) {
+        const breathe = Math.sin(snapshot.time * 2.4);
+        pelvisZ = 0.12;
+        pelvisY = 0.94 + breathe * 0.01;
+        spineRotX = -0.1;
+        chestRotX = -0.05;
+        headRotX = -0.35;
+        lHipX = -0.92;
+        lHipZ = 0.52;
+        lKneeX = 1.45;
+        lFootX = -0.45;
+        rHipX = -0.82;
+        rHipZ = -0.52;
+        rKneeX = 1.38;
+        rFootX = -0.45;
+        lShX = -2.05;
+        lShZ = 0.62;
+        lElX = -0.68;
+        rShX = -1.92;
+        rShZ = -0.62;
+        rElX = -0.72;
+      } else {
+        this.stridePhase += dt * (4.2 + clamp(speed3 * 0.75, 0, 7.5));
+        const s = Math.sin(this.stridePhase);
+        pelvisZ = 0.12;
+        pelvisY = 0.94 + Math.abs(Math.cos(this.stridePhase)) * 0.03;
+        pelvisRotZ = s * 0.08;
+        spineRotX = -0.1;
+        chestRotY = -s * 0.16;
+        headRotX = -0.35;
+        // Diagonal opposite limbs advance together
+        lHipX = -0.85 + s * 0.48;
+        lHipZ = 0.46;
+        lKneeX = 1.25 - s * 0.45;
+        lFootX = -0.4;
+        rHipX = -0.85 - s * 0.48;
+        rHipZ = -0.46;
+        rKneeX = 1.25 + s * 0.45;
+        rFootX = -0.4;
+        lShX = -1.95 + s * 0.55;
+        lShZ = 0.58;
+        lElX = -0.65 - Math.max(0, -s) * 0.45;
+        rShX = -1.95 - s * 0.55;
+        rShZ = -0.58;
+        rElX = -0.65 - Math.max(0, s) * 0.45;
+      }
     } else if (mode === 'wall') {
       // Rapid high-knee wall-run banked away from the wall normal
       this.stridePhase += dt * (11 + clamp(speed3 * 0.45, 0, 8));

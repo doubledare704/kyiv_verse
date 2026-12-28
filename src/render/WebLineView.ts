@@ -4,6 +4,7 @@ import {
   ensureWashGeometryAttributes,
 } from './materialBinder';
 import { PlayerRig } from './PlayerRig';
+import { SkinnedPlayerRig } from './SkinnedPlayerRig';
 import type {
   RenderFrameSnapshot,
   SharedWashUniforms,
@@ -59,6 +60,7 @@ function smoothstep(x: number, edge0: number, edge1: number): number {
 export class WebLineView {
   readonly group: THREE.Group;
   readonly playerRig: PlayerRig;
+  readonly skinnedRig: SkinnedPlayerRig;
   readonly playerRoot: THREE.Group;
   readonly webMesh: THREE.Mesh;
 
@@ -94,6 +96,9 @@ export class WebLineView {
     this.playerRig = new PlayerRig(this.actorMaterial, ensureWashGeometryAttributes);
     this.playerRoot = this.playerRig.root;
     this.group.add(this.playerRoot);
+
+    this.skinnedRig = new SkinnedPlayerRig(sharedUniforms);
+    this.group.add(this.skinnedRig.root);
 
     // Pre-allocate ribbon geometry: (WEB_SEGMENTS + 1) * 2 vertices
     const vertexCount = (WEB_SEGMENTS + 1) * 2;
@@ -151,19 +156,38 @@ export class WebLineView {
     this.group.add(this.webMesh);
   }
 
+  async loadCharacter(id: string, url: string): Promise<void> {
+    await this.skinnedRig.loadCharacter(id, url);
+    if (this.skinnedRig.hasActiveCharacter) {
+      this.playerRig.root.visible = false;
+    }
+  }
+
   /**
-   * Updates articulated player rig and dynamic web ribbon strictly from
-   * the immutable `RenderFrameSnapshot`. Zero heap allocations.
+   * Updates active player rig (realistic skinned GLB when loaded, else procedural fallback)
+   * and dynamic web ribbon strictly from the immutable `RenderFrameSnapshot`. Zero heap allocations.
    */
   update(snapshot: RenderFrameSnapshot): void {
-    // 1. Update articulated character rig and pose
-    this.playerRig.update(snapshot);
-
-    // Compute world-space wrist anchor on the active animated hand
+    // 1. Update active character rig and pose
     const handSide = snapshot.webHand;
+    if (this.skinnedRig.hasActiveCharacter) {
+      this.playerRig.root.visible = false;
+      this.skinnedRig.update(snapshot);
+      if (!this.skinnedRig.getWristWorldPosition(handSide, this.wrist)) {
+        this.wrist.set(
+          snapshot.playerPosition.x,
+          snapshot.playerPosition.y + 1.25,
+          snapshot.playerPosition.z,
+        );
+      }
+    } else {
+      this.playerRig.root.visible = true;
+      this.playerRig.update(snapshot);
+      this.playerRig.getWristWorldPosition(handSide, this.wrist);
+    }
+
     const cosYaw = Math.cos(snapshot.playerYaw);
     const sinYaw = Math.sin(snapshot.playerYaw);
-    this.playerRig.getWristWorldPosition(handSide, this.wrist);
 
     // 2. Update web ribbon state
     const anchor = snapshot.webActive ? snapshot.webAnchor : null;
@@ -300,6 +324,7 @@ export class WebLineView {
   }
 
   dispose(): void {
+    this.skinnedRig.dispose();
     this.playerRig.dispose();
     this.actorMaterial.dispose();
     this.webGeometry.dispose();

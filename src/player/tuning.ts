@@ -62,6 +62,10 @@ export const PLAYER_TUNING = {
     gripRunHorizontalKick: 25.0,
     jumpModeDuration: 0.32,
     minLeapBeforeAttach: 0.1,
+    maxAirJumps: 1,
+    airJumpLift: 17.5,
+    airJumpHorizontalKick: 12.0,
+    airJumpMinLeapTime: 0.14,
   },
 
   air: {
@@ -142,5 +146,23 @@ export const PLAYER_TUNING = {
     reattachCooldown: 0.25,
     kickShoveDuration: 0.5,
     hopShoveDuration: 0.35,
+  },
+
+  wallClimb: {
+    climbSpeed: 5.5,
+    sprintClimbSpeed: 10.5,
+    strafeSpeed: 4.5,
+    wallReach: 0.65,
+    standoff: 0.42,
+    enterPressAir: 0.45,
+    enterPressGround: 0.65,
+    kickOutSpeed: 11.0,
+    kickUpBoost: 15.5,
+    detachOutSpeed: 3.5,
+    reattachCooldown: 0.28,
+    kickShoveDuration: 0.35,
+    mantleForwardOffset: 0.65,
+    mantleProbeHeight: 1.9,
+    mantleMaxDrop: 2.0,
   },
 } as const;

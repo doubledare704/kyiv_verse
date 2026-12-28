@@ -319,7 +319,14 @@ export class SpringCamera {
         this.stepFollowAssist(stepDt, input, aerial, player);
       } else {
         this.turning = 0;
-        if (!this.pointerCaptured && !steering && aerial && planar > 4.5 && player.mode !== 'wallrun') {
+        if (
+          !this.pointerCaptured &&
+          !steering &&
+          aerial &&
+          planar > 4.5 &&
+          player.mode !== 'wallrun' &&
+          player.mode !== 'wallclimb'
+        ) {
           const turn = wrapAngle(Math.atan2(-v.x, -v.z) - this._yaw);
           const guide = smoothstep(this.yawRest, 0.56, 1.45) * smoothstep(planar, 5, 15);
           this._yaw += clamp(turn * 1.85, -1.42, 1.42) * guide * stepDt;
@@ -615,7 +622,7 @@ export class SpringCamera {
     const speed = Math.hypot(this.boundX, this.boundZ);
 
     let want = 0;
-    if (player.mode !== 'wallrun' && speed > 0.01) {
+    if (player.mode !== 'wallrun' && player.mode !== 'wallclimb' && speed > 0.01) {
       const turn = wrapAngle(Math.atan2(-this.boundX, -this.boundZ) - this._yaw);
       const fastest = aerial
         ? 1.0 + 0.4 * smoothstep(speed, 12, 42)

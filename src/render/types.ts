@@ -50,6 +50,7 @@ export type PlayerMovementMode =
   | 'air'
   | 'swing'
   | 'wall'
+  | 'climb'
   | 'vault';
 
 export type FlourishKind = 'burst' | 'lines' | 'impact';
@@ -83,7 +84,7 @@ export interface RenderFrameSnapshot {
   readonly playerYaw: number;
   readonly playerPitch: number;
   readonly mode: PlayerMovementMode;
-  readonly move?: 'skid' | 'roll' | 'wallrun' | null;
+  readonly move?: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   readonly runSpeed?: number;
   readonly modeAge?: number;
   readonly wallNormal?: Vec3 | null;

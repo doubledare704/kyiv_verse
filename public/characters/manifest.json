@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "defaultId": "spider_gwen",
+  "characters": [
+    {
+      "id": "spider_gwen",
+      "name": "Spider-Gwen",
+      "gender": "female",
+      "url": "/characters/spider_gwen.glb"
+    },
+    {
+      "id": "lynx",
+      "name": "Lynx",
+      "gender": "female",
+      "url": "/characters/lynx.glb"
+    },
+    {
+      "id": "mike",
+      "name": "Mike",
+      "gender": "male",
+      "url": "/characters/mike.glb"
+    },
+    {
+      "id": "cyber_woman",
+      "name": "Cyber Woman",
+      "gender": "female",
+      "url": "/characters/cyber_woman.glb"
+    }
+  ]
+}

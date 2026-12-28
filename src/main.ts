@@ -18,6 +18,10 @@ import { TrafficRenderer } from './render/TrafficRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
+import {
+  fetchCharacterManifest,
+  type CharacterManifestEntry,
+} from './render/SkinnedPlayerRig';
 import { Minimap } from './ui/Minimap';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 import {
@@ -68,7 +72,7 @@ interface MutableRenderFrameSnapshot {
   playerYaw: number;
   playerPitch: number;
   mode: PlayerMovementMode;
-  move: 'skid' | 'roll' | 'wallrun' | null;
+  move: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   runSpeed: number;
   modeAge: number;
   wallNormal: Vec3 | null;
@@ -93,7 +97,9 @@ interface MutableRenderFrameSnapshot {
 const DEFAULT_SPAWN: Vec3 = { x: 0, y: 26, z: 0 };
 
 function toRenderMode(mode: PlayerMode): PlayerMovementMode {
-  return mode === 'wallrun' ? 'wall' : mode;
+  if (mode === 'wallrun') return 'wall';
+  if (mode === 'wallclimb') return 'climb';
+  return mode;
 }
 
 /**
@@ -225,6 +231,76 @@ async function bootstrap(): Promise<void> {
     document.getElementById('minimap'),
     document.getElementById('minimap-canvas') as HTMLCanvasElement | null,
   );
+
+  // Realistic character picker (loads async so the city starts immediately)
+  const CHAR_STORAGE_KEY = 'kyiv_verse_character';
+  let characterList: readonly CharacterManifestEntry[] = [];
+  let activeCharacterIdx = 0;
+  const pickerEl = document.getElementById('character-picker');
+
+  const updatePickerButtons = (activeId: string): void => {
+    if (!pickerEl) return;
+    for (const child of Array.from(pickerEl.children)) {
+      if (child instanceof HTMLButtonElement) {
+        child.classList.toggle('active', child.dataset['charId'] === activeId);
+      }
+    }
+  };
+
+  const selectCharacterByIndex = (idx: number): void => {
+    if (characterList.length === 0) return;
+    const wrapped = ((idx % characterList.length) + characterList.length) % characterList.length;
+    const entry = characterList[wrapped];
+    if (!entry) return;
+    activeCharacterIdx = wrapped;
+    updatePickerButtons(entry.id);
+    try {
+      window.localStorage.setItem(CHAR_STORAGE_KEY, entry.id);
+    } catch {
+      // Ignore storage errors (private mode, etc.)
+    }
+    void webLineView.loadCharacter(entry.id, entry.url).catch((err: unknown) => {
+      console.warn(`Failed to load character '${entry.id}':`, err);
+    });
+  };
+
+  void (async () => {
+    try {
+      const charManifest = await fetchCharacterManifest('/characters/manifest.json');
+      characterList = charManifest.characters;
+      let savedId: string | null = null;
+      try {
+        savedId = window.localStorage.getItem(CHAR_STORAGE_KEY);
+      } catch {
+        savedId = null;
+      }
+      const startId = savedId ?? charManifest.defaultId;
+      const startIdx = Math.max(
+        0,
+        characterList.findIndex((c) => c.id === startId),
+      );
+      if (pickerEl) {
+        pickerEl.innerHTML = '';
+        characterList.forEach((entry, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = entry.name;
+          btn.dataset['charId'] = entry.id;
+          btn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+          });
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectCharacterByIndex(index);
+          });
+          pickerEl.appendChild(btn);
+        });
+      }
+      selectCharacterByIndex(startIdx);
+    } catch (err: unknown) {
+      console.warn('Character manifest unavailable; using procedural fallback:', err);
+    }
+  })();
 
   // Attempt to load production Kyiv district chunks; fall back to dev blockout if absent.
   let spawnPoint: Vec3 = DEFAULT_SPAWN;
@@ -490,7 +566,7 @@ async function bootstrap(): Promise<void> {
   const hudSpan = document.querySelector('#hud span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>R</kbd> reset';
   }
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
@@ -557,6 +633,8 @@ async function bootstrap(): Promise<void> {
       transitRenderer?.setQuality(nextQuality);
     } else if (event.code === 'KeyM') {
       minimap.cycleMode();
+    } else if (event.code === 'KeyC') {
+      selectCharacterByIndex(activeCharacterIdx + 1);
     }
   });
 

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MeshBasicMaterial, Vector3 } from 'three';
+import { Bone, Group, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import { SwingController } from '../../src/player/SwingController.ts';
 import { PlayerRig } from '../../src/render/PlayerRig.ts';
+import { SwingversePoseController } from '../../src/render/SwingversePoses.ts';
 import { northRimAngle, worldToRadar } from '../../src/ui/Minimap.ts';
 
 function makeSnapshot(overrides = {}) {
@@ -111,6 +113,24 @@ test('PlayerRig updates all locomotion modes cleanly with finite transforms and 
         playerVelocity: { x: 0, y: 3, z: -14 },
       }),
     ],
+    [
+      'climb_idle',
+      makeSnapshot({
+        mode: 'climb',
+        move: 'wallclimb',
+        wallNormal: { x: 0, y: 0, z: 1 },
+        playerVelocity: { x: 0, y: 0, z: 0 },
+      }),
+    ],
+    [
+      'climb_crawl',
+      makeSnapshot({
+        mode: 'climb',
+        move: 'wallclimb',
+        wallNormal: { x: 0, y: 0, z: 1 },
+        playerVelocity: { x: 0, y: 6, z: 0 },
+      }),
+    ],
     ['land', makeSnapshot({ mode: 'land', landingImpact: 16 })],
     ['roll', makeSnapshot({ mode: 'land', move: 'roll', landingImpact: 20 })],
   ];
@@ -180,4 +200,317 @@ test('Minimap worldToRadar and northRimAngle match Kyiv North (-Z) and cameraYaw
   assert.ok(Math.abs(northRimAngle(0) - -Math.PI / 2) < 1e-9);
   assert.ok(Math.abs(northRimAngle(Math.PI / 2) - 0) < 1e-9);
   assert.ok(Math.abs(Math.abs(northRimAngle(Math.PI)) - Math.PI / 2) < 1e-9);
+});
+
+function makeInput(overrides = {}) {
+  return {
+    moveX: 0,
+    moveY: 0,
+    jump: false,
+    jumpDown: false,
+    jumpUp: false,
+    grip: false,
+    gripDown: false,
+    gripUp: false,
+    run: false,
+    walk: false,
+    dive: false,
+    pointerLocked: false,
+    touchAiming: false,
+    ...overrides,
+  };
+}
+
+/**
+ * Minimal mock IPhysicsWorld: flat ground at y=0, optional vertical building
+ * wall at z = wallZ (normal pointing +Z) from y=0 to y=wallHeight.
+ */
+function makeWallPhysics({ wallZ = -1.0, wallHeight = 20 } = {}) {
+  function raycastInto(origin, dir, maxDistance, out) {
+    // Downward ground / rooftop probe
+    if (dir.y < -0.9) {
+      // Rooftop behind the wall
+      if (origin.z <= wallZ && origin.y >= wallHeight) {
+        const dist = origin.y - wallHeight;
+        if (dist <= maxDistance) {
+          out.point.x = origin.x;
+          out.point.y = wallHeight;
+          out.point.z = origin.z;
+          out.normal.x = 0;
+          out.normal.y = 1;
+          out.normal.z = 0;
+          out.distance = dist;
+          out.surfaceTag = 'building';
+          return true;
+        }
+      }
+      // Ground plane at y=0
+      if (origin.y >= 0) {
+        const dist = origin.y;
+        if (dist <= maxDistance) {
+          out.point.x = origin.x;
+          out.point.y = 0;
+          out.point.z = origin.z;
+          out.normal.x = 0;
+          out.normal.y = 1;
+          out.normal.z = 0;
+          out.distance = dist;
+          out.surfaceTag = 'terrain';
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Horizontal probe into wall at z = wallZ (facing -Z)
+    if (dir.z < -0.5 && origin.z >= wallZ && origin.y >= 0 && origin.y <= wallHeight) {
+      const dist = (origin.z - wallZ) / -dir.z;
+      if (dist >= 0 && dist <= maxDistance) {
+        out.point.x = origin.x + dir.x * dist;
+        out.point.y = origin.y;
+        out.point.z = wallZ;
+        out.normal.x = 0;
+        out.normal.y = 0;
+        out.normal.z = 1;
+        out.distance = dist;
+        out.surfaceTag = 'building';
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return {
+    raycastInto,
+    findSwingAnchorInto() {
+      return false;
+    },
+  };
+}
+
+test('SwingController supports one mid-air double jump and refreshes on landing', () => {
+  const dt = 1 / 60;
+  const physics = makeWallPhysics({ wallZ: -100 }); // no wall nearby
+  const ctrl = new SwingController(physics, { x: 0, y: 0, z: 0 });
+
+  // First jump from ground
+  let snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  assert.equal(snap.mode, 'jump');
+  for (let i = 0; i < 15; i++) {
+    snap = ctrl.step(dt, makeInput(), 0, 0);
+  }
+  const vyBeforeDouble = snap.velocity.y;
+  assert.ok(!snap.grounded, 'player should be airborne');
+
+  // Second jump (mid-air double jump)
+  snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  assert.equal(snap.mode, 'jump');
+  assert.ok(snap.velocity.y > vyBeforeDouble + 4, 'double jump should boost upward velocity');
+
+  for (let i = 0; i < 15; i++) {
+    snap = ctrl.step(dt, makeInput(), 0, 0);
+  }
+  const vyBeforeTriple = snap.velocity.y;
+
+  // Third jump attempt in mid-air should be rejected
+  snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  assert.ok(snap.velocity.y <= vyBeforeTriple, 'triple jump should not boost upward');
+
+  // Fall back to ground and confirm double jump refreshes
+  for (let i = 0; i < 240 && !snap.grounded; i++) {
+    snap = ctrl.step(dt, makeInput(), 0, 0);
+  }
+  assert.ok(snap.grounded, 'player should land back on ground');
+
+  snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  for (let i = 0; i < 15; i++) {
+    snap = ctrl.step(dt, makeInput(), 0, 0);
+  }
+  const vyBeforeRefreshDouble = snap.velocity.y;
+  snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  assert.ok(snap.velocity.y > vyBeforeRefreshDouble + 4, 'double jump should work again after landing');
+});
+
+test('SwingController sticks to building walls, climbs, clings, wall-jumps, and mantles', () => {
+  const dt = 1 / 60;
+  const physics = makeWallPhysics({ wallZ: -1.0, wallHeight: 6.0 });
+  const ctrl = new SwingController(physics, { x: 0, y: 0, z: -0.2 });
+
+  // Run straight into the wall to stick and climb
+  let snap = ctrl.getSnapshot();
+  for (let i = 0; i < 40 && snap.mode !== 'wallclimb'; i++) {
+    snap = ctrl.step(dt, makeInput({ moveY: 1, run: true }), 0, 0);
+  }
+  assert.equal(snap.mode, 'wallclimb', 'player should enter wallclimb on vertical building wall');
+  assert.ok(snap.wallNormal !== null, 'wallNormal should be populated during wallclimb');
+
+  // Cling motionless when no input is held
+  for (let i = 0; i < 10; i++) {
+    snap = ctrl.step(dt, makeInput(), 0, 0);
+  }
+  const clingY = snap.position.y;
+  assert.equal(snap.mode, 'wallclimb', 'player should remain clinging on wall');
+  assert.ok(Math.abs(snap.velocity.y) < 1e-6, 'cling velocity.y should be zero');
+
+  // Climb upward
+  for (let i = 0; i < 15; i++) {
+    snap = ctrl.step(dt, makeInput({ moveY: 1 }), 0, 0);
+  }
+  assert.ok(snap.position.y > clingY + 0.8, 'player should climb upward along wall');
+
+  // Jump off wall
+  const prevZ = snap.position.z;
+  snap = ctrl.step(dt, makeInput({ jump: true, jumpDown: true }), 0, 0);
+  assert.equal(snap.mode, 'jump', 'Space should kick off wall into jump');
+  assert.ok(snap.velocity.z > 5, 'wall-jump should push player outward along wallNormal (+Z)');
+  assert.ok(snap.velocity.y > 10, 'wall-jump should kick upward');
+
+  // Mantle onto rooftop test on a fresh climb
+  ctrl.reset({ x: 0, y: 4.5, z: -0.5 }, Math.PI);
+  for (let i = 0; i < 80; i++) {
+    snap = ctrl.step(dt, makeInput({ moveY: 1, run: true }), 0, 0);
+    if (snap.position.y >= 5.9 && snap.position.z < -1.0) break;
+  }
+  assert.ok(snap.position.y >= 5.9, `expected player to mantle onto roof (y=${snap.position.y})`);
+  assert.ok(snap.position.z < -1.0, `expected player past wall edge onto roof (z=${snap.position.z})`);
+  assert.ok(Number.isFinite(prevZ));
+});
+
+function buildSyntheticSkeleton(isAPose) {
+  const root = new Group();
+  const makeBone = (name, parent, x, y, z) => {
+    const b = new Bone();
+    b.name = name;
+    b.position.set(x, y, z);
+    parent.add(b);
+    return b;
+  };
+  const bRoot = makeBone('root', root, 0, 0, 0);
+  const hip = makeBone('hip', bRoot, 0, 0.95, 0);
+  const sp1 = makeBone('spine_01', hip, 0, 0.14, 0);
+  const sp2 = makeBone('spine_02', sp1, 0, 0.14, 0);
+  const sp3 = makeBone('spine_03', sp2, 0, 0.14, 0);
+  const neck = makeBone('neck', sp3, 0, 0.14, 0);
+  makeBone('head', neck, 0, 0.12, 0);
+
+  for (const s of [1, -1]) {
+    const k = s > 0 ? '_l' : '_r';
+    const sh = makeBone(`shoulder${k}`, sp3, s * 0.06, 0.08, 0);
+    const ua = makeBone(`upperarm${k}`, sh, s * 0.12, 0, 0);
+    const dy = isAPose ? -0.19 : 0;
+    const dx = isAPose ? s * 0.19 : s * 0.27;
+    const la = makeBone(`lowerarm${k}`, ua, dx, dy, 0);
+    makeBone(`hand${k}`, la, dx, dy, 0);
+
+    const ul = makeBone(`upperleg${k}`, hip, s * 0.1, -0.04, 0);
+    const ll = makeBone(`lowerleg${k}`, ul, 0, -0.43, 0);
+    const ft = makeBone(`foot${k}`, ll, 0, -0.42, 0);
+    makeBone(`ball${k}`, ft, 0, -0.06, 0.14);
+  }
+  root.updateMatrixWorld(true);
+  return root;
+}
+
+test('SwingversePoseController produces finite normalized quaternions for T-pose and A-pose rigs', () => {
+  for (const [label, isAPose] of [['T-pose', false], ['A-pose', true]]) {
+    const model = buildSyntheticSkeleton(isAPose);
+    const ctrl = new SwingversePoseController(model);
+    assert.ok(ctrl.isValid, `${label} skeleton should be recognized as valid`);
+
+    const poses = [
+      ['swing', makeSnapshot({ mode: 'swing', webActive: true, webHand: 1, webTension: 0.85, webAnchor: { x: 20, y: 45, z: -25 }, playerVelocity: { x: 4, y: 5, z: -24 } })],
+      ['dive', makeSnapshot({ mode: 'air', diving: true, playerVelocity: { x: 0, y: -38, z: -20 } })],
+      ['air', makeSnapshot({ mode: 'air', releaseAge: 0.4, playerVelocity: { x: 2, y: 8, z: -22 } })],
+      ['climb', makeSnapshot({ mode: 'climb', move: 'wallclimb', wallNormal: { x: 0, y: 0, z: 1 }, playerVelocity: { x: 0, y: 5.5, z: 0 } })],
+    ];
+
+    for (const [poseName, snap] of poses) {
+      for (let i = 0; i < 6; i++) {
+        ctrl.update({ ...snap, time: 1 + i * (1 / 60), modeAge: i * (1 / 60) });
+      }
+      model.traverse((obj) => {
+        if (obj instanceof Bone) {
+          const q = obj.quaternion;
+          assert.ok(Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.z) && Number.isFinite(q.w), `${label}:${poseName}:${obj.name} finite quat`);
+          const len = Math.hypot(q.x, q.y, q.z, q.w);
+          assert.ok(Math.abs(len - 1) < 0.01, `${label}:${poseName}:${obj.name} unit quat (len=${len})`);
+        }
+      });
+    }
+  }
+});
+
+test('SwingversePoseController propagates parent poses cleanly through intermediate bones', () => {
+  const buildWithIntermediates = () => {
+    const root = new Group();
+    const makeBone = (name, parent, x, y, z) => {
+      const b = new Bone();
+      b.name = name;
+      b.position.set(x, y, z);
+      parent.add(b);
+      return b;
+    };
+    const bRoot = makeBone('root', root, 0, 0, 0);
+    const hip = makeBone('hip', bRoot, 0, 0.95, 0);
+    const pelvis = makeBone('CC_Base_Pelvis', hip, 0, 0, 0);
+    const sp1 = makeBone('spine_01', hip, 0, 0.14, 0);
+    const sp2 = makeBone('spine_02', sp1, 0, 0.14, 0);
+    const sp3 = makeBone('spine_03', sp2, 0, 0.14, 0);
+    const sp4 = makeBone('spine_04', sp3, 0, 0, 0);
+    const sp5 = makeBone('spine_05', sp4, 0, 0, 0);
+    const neck = makeBone('neck', sp5, 0, 0.14, 0);
+    makeBone('head', neck, 0, 0.12, 0);
+
+    for (const s of [1, -1]) {
+      const k = s > 0 ? '_l' : '_r';
+      const sh = makeBone(`shoulder${k}`, sp5, s * 0.06, 0.08, 0);
+      const ua = makeBone(`upperarm${k}`, sh, s * 0.12, 0, 0);
+      const la = makeBone(`lowerarm${k}`, ua, s * 0.27, 0, 0);
+      makeBone(`hand${k}`, la, s * 0.27, 0, 0);
+
+      const ul = makeBone(`upperleg${k}`, pelvis, s * 0.1, -0.04, 0);
+      const ll = makeBone(`lowerleg${k}`, ul, 0, -0.43, 0);
+      const ft = makeBone(`foot${k}`, ll, 0, -0.42, 0);
+      makeBone(`ball${k}`, ft, 0, -0.06, 0.14);
+    }
+    root.updateMatrixWorld(true);
+    return root;
+  };
+
+  const baseModel = buildSyntheticSkeleton(false);
+  const extraModel = buildWithIntermediates();
+  const baseCtrl = new SwingversePoseController(baseModel);
+  const extraCtrl = new SwingversePoseController(extraModel);
+  assert.ok(baseCtrl.isValid && extraCtrl.isValid);
+
+  const findWorldQuat = (root, name) => {
+    root.updateMatrixWorld(true);
+    let found = null;
+    root.traverse((obj) => {
+      if (obj instanceof Bone && obj.name === name) {
+        found = obj.getWorldQuaternion(new Quaternion());
+      }
+    });
+    assert.ok(found, `missing bone ${name}`);
+    return found;
+  };
+
+  const modes = [
+    ['swing', makeSnapshot({ mode: 'swing', webActive: true, webHand: 1, webTension: 0.85, webAnchor: { x: 20, y: 45, z: -25 }, playerVelocity: { x: 4, y: 5, z: -24 } })],
+    ['dive', makeSnapshot({ mode: 'air', diving: true, playerVelocity: { x: 0, y: -38, z: -20 } })],
+  ];
+
+  for (const [modeName, snap] of modes) {
+    baseCtrl.update(snap);
+    extraCtrl.update(snap);
+    for (const boneName of ['upperleg_l', 'upperarm_l']) {
+      const qa = findWorldQuat(baseModel, boneName);
+      const qb = findWorldQuat(extraModel, boneName);
+      const dot = Math.abs(qa.x * qb.x + qa.y * qb.y + qa.z * qb.z + qa.w * qb.w);
+      assert.ok(
+        1 - dot < 1e-4,
+        `${modeName}:${boneName} world quat mismatch with intermediate bones (dot=${dot})`,
+      );
+    }
+  }
 });

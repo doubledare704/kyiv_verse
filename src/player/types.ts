@@ -1,8 +1,15 @@
 import type { Vec3 } from '../physics/contracts.ts';
 
-export type PlayerMode = 'ground' | 'land' | 'jump' | 'air' | 'swing' | 'wallrun';
+export type PlayerMode =
+  | 'ground'
+  | 'land'
+  | 'jump'
+  | 'air'
+  | 'swing'
+  | 'wallrun'
+  | 'wallclimb';
 
-export type PlayerMove = 'skid' | 'roll' | 'wallrun' | null;
+export type PlayerMove = 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
 
 export type SwingHand = -1 | 0 | 1;
 
