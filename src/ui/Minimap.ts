@@ -1,5 +1,6 @@
 import type { RenderFrameSnapshot } from '../render/types.ts';
 import type { WorldManifest } from '../world/manifest.ts';
+import { METRO_LINE_BY_ID, METRO_STATIONS } from '../world/metroStations.ts';
 import type { PublicTransportSimulation } from '../world/traffic/PublicTransport.ts';
 import { FLAG_BRIDGE, type RoadGraph } from '../world/traffic/RoadGraph.ts';
 
@@ -282,6 +283,28 @@ export class Minimap {
       ctx.beginPath();
       ctx.arc(p.x, p.y, lm.isBridge ? 2.5 : 3.2, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Layer 3b: Kyiv Metro stations (line-colored M circles)
+    for (let i = 0; i < METRO_STATIONS.length; i++) {
+      const st = METRO_STATIONS[i]!;
+      const dx = st.x - px;
+      const dz = st.z - pz;
+      if (dx * dx + dz * dz > rangeSq * 1.15) continue;
+      const p = worldToRadar(st.x, st.z, px, pz, camYaw, scale, this.scratchPoint);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = METRO_LINE_BY_ID[st.line].color;
+      ctx.fill();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 7px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('M', p.x, p.y + 0.5);
     }
 
     // Layer 4: Nearby public transport vehicles

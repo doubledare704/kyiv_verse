@@ -86,6 +86,9 @@ export interface RenderFrameSnapshot {
   readonly mode: PlayerMovementMode;
   readonly move?: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   readonly runSpeed?: number;
+  readonly sprintMultiplier?: number;
+  readonly sprintTier?: 1 | 2 | 3 | 4;
+  readonly sprintCharge?: number;
   readonly modeAge?: number;
   readonly wallNormal?: Vec3 | null;
   readonly flow?: number;

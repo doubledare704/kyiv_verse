@@ -23,10 +23,13 @@ import {
   type CharacterManifestEntry,
 } from './render/SkinnedPlayerRig';
 import { Minimap } from './ui/Minimap';
+import { MetroMenu } from './ui/MetroMenu';
+import { SpeedHud } from './ui/SpeedHud';
+import { MetroMarkerView } from './render/MetroMarkerView';
+import { findNearestMetroStation, type MetroStation } from './world/metroStations';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 import {
   ENVIRONMENT_QUALITY_PRESETS,
-  QUALITY_ORDER,
   SEASON_ORDER,
   type EnvironmentQuality,
   type Season,
@@ -74,6 +77,9 @@ interface MutableRenderFrameSnapshot {
   mode: PlayerMovementMode;
   move: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   runSpeed: number;
+  sprintMultiplier: number;
+  sprintTier: 1 | 2 | 3 | 4;
+  sprintCharge: number;
   modeAge: number;
   wallNormal: Vec3 | null;
   flow: number;
@@ -206,12 +212,38 @@ async function bootstrap(): Promise<void> {
   const physics = new RapierWorld();
   await physics.init();
 
+  const UI_QUALITY_ORDER: readonly EnvironmentQuality[] = ['low', 'medium', 'high'];
+  const QUALITY_MAX_DPR: Readonly<Record<EnvironmentQuality, number>> = {
+    low: 1.0,
+    medium: 1.5,
+    high: 2.0,
+    ultra: 2.0,
+  };
+  const QUALITY_PAINTERLY_LEVEL: Readonly<Record<EnvironmentQuality, 0 | 1 | 2>> = {
+    low: 0,
+    medium: 1,
+    high: 2,
+    ultra: 2,
+  };
+  const getTargetPixelRatio = (quality: EnvironmentQuality): number =>
+    Math.min(window.devicePixelRatio || 1, QUALITY_MAX_DPR[quality]);
+
+  let seasonIdx = SEASON_ORDER.indexOf('summer');
+  let qualityIdx = UI_QUALITY_ORDER.indexOf('high');
+  const qualityBadgeEl = document.getElementById('quality-badge');
+  const updateQualityBadge = (quality: EnvironmentQuality): void => {
+    if (!qualityBadgeEl) return;
+    const dpr = getTargetPixelRatio(quality).toFixed(2).replace(/\.00$/, '');
+    qualityBadgeEl.textContent = `Graphics: ${quality.toUpperCase()} (${dpr}×)`;
+  };
+  updateQualityBadge(UI_QUALITY_ORDER[qualityIdx] ?? 'high');
+
   const events = new EventBus();
   const pipeline = new PainterlyPipeline({
     canvas,
     width: window.innerWidth,
     height: window.innerHeight,
-    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    pixelRatio: getTargetPixelRatio(UI_QUALITY_ORDER[qualityIdx] ?? 'high'),
   });
 
   const audioManager = new ThreeAudioManager();
@@ -231,6 +263,12 @@ async function bootstrap(): Promise<void> {
     document.getElementById('minimap'),
     document.getElementById('minimap-canvas') as HTMLCanvasElement | null,
   );
+  const speedHud = new SpeedHud(document.getElementById('sprint-hud'));
+  const metroMarkerView = new MetroMarkerView((x, z) => {
+    const hit = physics.raycast({ x, y: 240, z }, { x: 0, y: -1, z: 0 }, 340);
+    return hit ? hit.point.y : null;
+  });
+  pipeline.scene.add(metroMarkerView.group);
 
   // Realistic character picker (loads async so the city starts immediately)
   const CHAR_STORAGE_KEY = 'kyiv_verse_character';
@@ -325,8 +363,6 @@ async function bootstrap(): Promise<void> {
   let transitSim: PublicTransportSimulation | null = null;
   let transitRenderer: PublicTransportRenderer | null = null;
   let envLighting: EnvironmentLighting | null = null;
-  let seasonIdx = SEASON_ORDER.indexOf('summer');
-  let qualityIdx = QUALITY_ORDER.indexOf('high');
 
   try {
     const manifest = await fetchWorldManifest('/world/manifest.json');
@@ -376,6 +412,94 @@ async function bootstrap(): Promise<void> {
 
   const inputRig = new InputRig(canvas, { onReset: resetSession });
 
+  let isTeleporting = false;
+  let currentNearbyMetro: MetroStation | null = null;
+  const resolveMetroGround = (x: number, z: number): Vec3 => {
+    const offsets: readonly (readonly [number, number])[] = [
+      [0, 0],
+      [8, 0],
+      [-8, 0],
+      [0, 8],
+      [0, -8],
+    ];
+    let fallback: Vec3 | null = null;
+    for (const [ox, oz] of offsets) {
+      const px = x + ox;
+      const pz = z + oz;
+      const hit = physics.raycast({ x: px, y: 240, z: pz }, { x: 0, y: -1, z: 0 }, 340);
+      if (hit) {
+        if (hit.surfaceTag === 'terrain') {
+          return { x: px, y: hit.point.y + 0.12, z: pz };
+        }
+        if (!fallback) {
+          fallback = { x: px, y: hit.point.y + 0.12, z: pz };
+        }
+      }
+    }
+    return fallback ?? { x, y: spawnPoint.y, z };
+  };
+
+  const metroMenu = new MetroMenu(
+    {
+      prompt: document.getElementById('metro-prompt'),
+      overlay: document.getElementById('metro-menu'),
+      fade: document.getElementById('teleport-fade'),
+    },
+    (station) => {
+      if (isTeleporting) return;
+      isTeleporting = true;
+      metroMenu.close();
+      inputRig.reset();
+      void (async () => {
+        try {
+          await metroMenu.fadeOut(station);
+          if (stream) {
+            await Promise.race([
+              stream.ensureLoadedAt(station.x, station.z),
+              new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
+            ]);
+          }
+          physics.step(DEFAULT_CORE_CONFIG.fixedDt);
+          const targetPos = resolveMetroGround(station.x, station.z);
+          player.reset(targetPos, Math.PI);
+          springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: targetPos });
+          stream?.update(targetPos);
+          chunkLoader?.updateDetails(targetPos);
+          envStreamer?.update(targetPos, 0, 0);
+          propStreamer?.update(targetPos, 0, 0);
+          parkedStreamer?.update(targetPos, 0, 0);
+          trafficStreamer?.update(targetPos, 0, 0);
+          envColliders?.update(targetPos);
+          prevMode = player.getSnapshot().mode;
+          prevWebActive = false;
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
+          await metroMenu.fadeIn();
+        } finally {
+          isTeleporting = false;
+        }
+      })();
+    },
+  );
+
+  // Capture Tab before InputRig so proximity-gated Metro menu toggles cleanly
+  window.addEventListener(
+    'keydown',
+    (event: KeyboardEvent) => {
+      if (event.code !== 'KeyT' || event.repeat) return;
+      if (metroMenu.isOpen) return; // handled by MetroMenu capture listener
+      if (currentNearbyMetro !== null && !isTeleporting) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (document.pointerLockElement === canvas) {
+          document.exitPointerLock();
+        }
+        inputRig.reset();
+        metroMenu.open(currentNearbyMetro);
+      }
+    },
+    true,
+  );
+
   // Initialize citywide vegetation asynchronously (fails gracefully in blockout mode).
   void (async () => {
     try {
@@ -388,7 +512,7 @@ async function bootstrap(): Promise<void> {
       const renderer = new VegetationRenderer(
         lib,
         pipeline.sharedUniforms,
-        QUALITY_ORDER[qualityIdx] ?? 'high',
+        UI_QUALITY_ORDER[qualityIdx] ?? 'high',
         SEASON_ORDER[seasonIdx] ?? 'summer',
       );
       const colliders = new EnvironmentColliders(physics, lib.catalog);
@@ -424,7 +548,7 @@ async function bootstrap(): Promise<void> {
         const pRenderer = new StreetPropRenderer(
           propLib,
           pipeline.sharedUniforms,
-          QUALITY_ORDER[qualityIdx] ?? 'high',
+          UI_QUALITY_ORDER[qualityIdx] ?? 'high',
           streetGrade,
         );
         const lighting = new EnvironmentLighting(pipeline.sharedUniforms, propLib.catalog, streetGrade);
@@ -468,7 +592,7 @@ async function bootstrap(): Promise<void> {
         const vRenderer = new ParkedVehicleRenderer(
           vehLib,
           pipeline.sharedUniforms,
-          QUALITY_ORDER[qualityIdx] ?? 'high',
+          UI_QUALITY_ORDER[qualityIdx] ?? 'high',
         );
         colliders.setVehicleCatalog(vehLib.catalog);
         parkedVehicleRenderer = vRenderer;
@@ -492,11 +616,11 @@ async function bootstrap(): Promise<void> {
         try {
           const trafficManifest = await fetchTrafficManifest('/world/traffic/manifest.json');
           const graph = new RoadGraph();
-          const sim = new TrafficSimulation(graph, QUALITY_ORDER[qualityIdx] ?? 'high');
+          const sim = new TrafficSimulation(graph, UI_QUALITY_ORDER[qualityIdx] ?? 'high');
           const tRenderer = new TrafficRenderer(
             vehLib,
             pipeline.sharedUniforms,
-            QUALITY_ORDER[qualityIdx] ?? 'high',
+            UI_QUALITY_ORDER[qualityIdx] ?? 'high',
           );
           const vColliders = new VehicleColliders(physics, vehLib.catalog);
           roadGraph = graph;
@@ -528,7 +652,7 @@ async function bootstrap(): Promise<void> {
             const trSim = new PublicTransportSimulation(
               transitRoutes,
               transitLib.catalog,
-              QUALITY_ORDER[qualityIdx] ?? 'high',
+              UI_QUALITY_ORDER[qualityIdx] ?? 'high',
             );
             const trRenderer = new PublicTransportRenderer(
               transitLib,
@@ -536,7 +660,7 @@ async function bootstrap(): Promise<void> {
               tramPlatforms(transitRoutes),
               clearance,
               pipeline.sharedUniforms,
-              QUALITY_ORDER[qualityIdx] ?? 'high',
+              UI_QUALITY_ORDER[qualityIdx] ?? 'high',
             );
             vColliders.setTransitCatalog(transitLib.catalog);
             transitSim = trSim;
@@ -563,10 +687,10 @@ async function bootstrap(): Promise<void> {
   })();
 
   // Update HUD hint to match swinging + environment controls.
-  const hudSpan = document.querySelector('#hud span');
+  const hudSpan = document.querySelector('#hud > span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>R</kbd> reset';
   }
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
@@ -582,6 +706,9 @@ async function bootstrap(): Promise<void> {
     mode: 'air',
     move: null,
     runSpeed: 0,
+    sprintMultiplier: 1,
+    sprintTier: 1,
+    sprintCharge: 0,
     modeAge: 0,
     wallNormal: null,
     flow: 0,
@@ -621,8 +748,15 @@ async function bootstrap(): Promise<void> {
       const nextSeason: Season = SEASON_ORDER[seasonIdx] ?? 'summer';
       vegetationRenderer?.setSeason(nextSeason, true);
     } else if (event.code === 'KeyG') {
-      qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
-      const nextQuality: EnvironmentQuality = QUALITY_ORDER[qualityIdx] ?? 'high';
+      qualityIdx = (qualityIdx + 1) % UI_QUALITY_ORDER.length;
+      const nextQuality: EnvironmentQuality = UI_QUALITY_ORDER[qualityIdx] ?? 'high';
+      updateQualityBadge(nextQuality);
+      pipeline.setQuality(QUALITY_PAINTERLY_LEVEL[nextQuality]);
+      pipeline.resize(
+        window.innerWidth,
+        window.innerHeight,
+        getTargetPixelRatio(nextQuality),
+      );
       vegetationRenderer?.setQuality(nextQuality);
       envStreamer?.setCanopyRange(ENVIRONMENT_QUALITY_PRESETS[nextQuality].clusterMaxDist);
       streetPropRenderer?.setQuality(nextQuality);
@@ -639,10 +773,12 @@ async function bootstrap(): Promise<void> {
   });
 
   window.addEventListener('resize', () => {
+    const activeQuality: EnvironmentQuality = UI_QUALITY_ORDER[qualityIdx] ?? 'high';
+    updateQualityBadge(activeQuality);
     pipeline.resize(
       window.innerWidth,
       window.innerHeight,
-      Math.min(window.devicePixelRatio || 1, 2),
+      getTargetPixelRatio(activeQuality),
     );
   });
 
@@ -673,6 +809,9 @@ async function bootstrap(): Promise<void> {
     renderSnapshot.mode = toRenderMode(snap.mode);
     renderSnapshot.move = snap.move;
     renderSnapshot.runSpeed = snap.runSpeed;
+    renderSnapshot.sprintMultiplier = snap.sprintMultiplier;
+    renderSnapshot.sprintTier = snap.sprintTier;
+    renderSnapshot.sprintCharge = snap.sprintCharge;
     renderSnapshot.modeAge = snap.age;
     if (snap.wallNormal !== null) {
       renderWallNormal.x = snap.wallNormal.x;
@@ -723,6 +862,9 @@ async function bootstrap(): Promise<void> {
 
   const loop = new GameLoop({
     onFixedUpdate: (fixedDt: number) => {
+      if (metroMenu.isOpen || isTeleporting) {
+        return;
+      }
       lastInput = inputRig.sample();
       physics.step(fixedDt);
       player.step(fixedDt, lastInput, springCamera.yaw, springCamera.pitch);
@@ -775,9 +917,24 @@ async function bootstrap(): Promise<void> {
       elapsedSeconds += frameDt;
 
       const lookDelta = inputRig.consumeLook(frameDt);
-      springCamera.applyLook(lookDelta);
+      if (!metroMenu.isOpen && !isTeleporting) {
+        springCamera.applyLook(lookDelta);
+      }
 
       const playerSnap = player.getSnapshot();
+      const nearestMetro = findNearestMetroStation(
+        playerSnap.position.x,
+        playerSnap.position.z,
+        24,
+      );
+      currentNearbyMetro = nearestMetro ? nearestMetro.station : null;
+      metroMenu.setNearbyStation(currentNearbyMetro);
+      metroMarkerView.update(
+        playerSnap.position.x,
+        playerSnap.position.y,
+        playerSnap.position.z,
+        elapsedSeconds,
+      );
       stream?.update(playerSnap.position);
       chunkLoader?.updateDetails(playerSnap.position);
       envStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
@@ -808,6 +965,7 @@ async function bootstrap(): Promise<void> {
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
+      speedHud.update(frameSnapshot);
       minimap.update(frameSnapshot, roadGraph, transitSim);
       pipeline.render(frameSnapshot);
     },
@@ -818,6 +976,8 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('beforeunload', () => {
     loop.stop();
     inputRig.dispose();
+    metroMenu.dispose();
+    metroMarkerView.dispose();
     minimap.dispose();
     webLineView.dispose();
     envStreamer?.dispose();

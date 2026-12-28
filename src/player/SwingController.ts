@@ -38,6 +38,9 @@ interface MutablePlayerSnapshot {
   yaw: number;
   speed: number;
   runSpeed: number;
+  sprintMultiplier: number;
+  sprintTier: 1 | 2 | 3 | 4;
+  sprintCharge: number;
   mode: PlayerMode;
   move: PlayerMove;
   age: number;
@@ -103,6 +106,12 @@ export class SwingController {
   // Timers & edge memory
   private grace = 0;
   private jumpBuffer = 0;
+  private sprintHoldTime = 0;
+  private sprintMultiplier = 1;
+  private sprintTier: 1 | 2 | 3 | 4 = 1;
+  private sprintCharge = 0;
+  private sprintDecayStart = 1;
+  private sprintDecayElapsed = 0;
   private leapTime = 100;
   private recastDelay = 0;
   private wallRunCooldown = 0;
@@ -206,6 +215,9 @@ export class SwingController {
       yaw: this.yaw,
       speed: 0,
       runSpeed: 0,
+      sprintMultiplier: 1,
+      sprintTier: 1,
+      sprintCharge: 0,
       mode: this.mode,
       move: this.move,
       age: 0,
@@ -249,6 +261,12 @@ export class SwingController {
 
     this.grace = 0;
     this.jumpBuffer = 0;
+    this.sprintHoldTime = 0;
+    this.sprintMultiplier = 1;
+    this.sprintTier = 1;
+    this.sprintCharge = 0;
+    this.sprintDecayStart = 1;
+    this.sprintDecayElapsed = 0;
     this.leapTime = 100;
     this.recastDelay = 0;
     this.wallRunCooldown = 0;
@@ -396,6 +414,8 @@ export class SwingController {
       this.performJump(grip, input.run);
     }
 
+    this.updateSprintState(fixedDt, input);
+
     if (this.isOnFoot()) {
       this.stepGround(fixedDt, input, grip);
       this.faceDirection(this.intent.x, this.intent.z, fixedDt);
@@ -463,10 +483,82 @@ export class SwingController {
     this.move = next;
   }
 
+  private resetSprintState(): void {
+    this.sprintHoldTime = 0;
+    this.sprintMultiplier = 1;
+    this.sprintTier = 1;
+    this.sprintCharge = 0;
+    this.sprintDecayStart = 1;
+    this.sprintDecayElapsed = 0;
+  }
+
+  private updateSprintState(dt: number, input: InputSnapshot): void {
+    const s = PLAYER_TUNING.sprint;
+    if (!this.grounded) {
+      this.resetSprintState();
+      return;
+    }
+
+    if (input.run && !input.walk && flatLengthVec3(this.intent) > 0.05 && this.move === null) {
+      this.sprintHoldTime += dt;
+      let targetMult = 1;
+      let targetTier: 1 | 2 | 3 | 4 = 1;
+      let charge = 0;
+
+      if (this.sprintHoldTime >= s.tier4Time) {
+        targetMult = s.tier4Multiplier;
+        targetTier = 4;
+        charge = 1;
+      } else if (this.sprintHoldTime >= s.tier3Time) {
+        targetMult = s.tier3Multiplier;
+        targetTier = 3;
+        charge = (this.sprintHoldTime - s.tier3Time) / (s.tier4Time - s.tier3Time);
+      } else if (this.sprintHoldTime >= s.tier2Time) {
+        targetMult = s.tier2Multiplier;
+        targetTier = 2;
+        charge = (this.sprintHoldTime - s.tier2Time) / (s.tier3Time - s.tier2Time);
+      } else {
+        targetMult = 1;
+        targetTier = 1;
+        charge = this.sprintHoldTime / s.tier2Time;
+      }
+
+      if (targetMult >= this.sprintMultiplier) {
+        this.sprintMultiplier += (targetMult - this.sprintMultiplier) * (1 - Math.exp(-s.rampRate * dt));
+      } else {
+        this.sprintMultiplier = targetMult;
+      }
+      this.sprintTier = targetTier;
+      this.sprintCharge = clamp(charge, 0, 1);
+      this.sprintDecayStart = this.sprintMultiplier;
+      this.sprintDecayElapsed = 0;
+      return;
+    }
+
+    this.sprintHoldTime = 0;
+    if (this.sprintMultiplier > 1.001) {
+      this.sprintDecayElapsed += dt;
+      const t = clamp(this.sprintDecayElapsed / s.decayDuration, 0, 1);
+      this.sprintMultiplier = 1 + (this.sprintDecayStart - 1) * (1 - t);
+      this.sprintTier =
+        this.sprintMultiplier >= 4.5
+          ? 4
+          : this.sprintMultiplier >= 2.5
+            ? 3
+            : this.sprintMultiplier >= 1.5
+              ? 2
+              : 1;
+      this.sprintCharge = 0;
+    } else {
+      this.sprintMultiplier = 1;
+      this.sprintTier = 1;
+      this.sprintCharge = 0;
+    }
+  }
+
   private getTargetGroundPace(input: InputSnapshot): number {
     if (input.walk) return PLAYER_TUNING.ground.walkSpeed;
-    if (input.run) return PLAYER_TUNING.ground.runSpeed;
-    return PLAYER_TUNING.ground.jogSpeed;
+    return PLAYER_TUNING.ground.jogSpeed * this.sprintMultiplier;
   }
 
   private faceDirection(dirX: number, dirZ: number, dt: number): void {
@@ -487,13 +579,16 @@ export class SwingController {
     this.grace = 0;
     this.jumpBuffer = 0;
     this.leapTime = 0;
+    this.resetSprintState();
     this.setMode('jump');
   }
 
   private performJump(grip: boolean, run: boolean): void {
     const j = PLAYER_TUNING.jump;
+    const s = PLAYER_TUNING.sprint;
     const speed = flatLengthVec3(this.velocity);
     const hasIntent = flatLengthVec3(this.intent) > 0.05;
+    const bonusMult = Math.max(0, this.sprintMultiplier - 1);
     const kick = grip
       ? run
         ? j.gripRunHorizontalKick
@@ -505,7 +600,7 @@ export class SwingController {
         : speed;
 
     if (grip || hasIntent) {
-      const carry = Math.max(speed, kick);
+      const carry = Math.max(speed * (bonusMult > 0.1 ? s.jumpHorizontalScale : 1), kick);
       if (
         grip &&
         speed > 10 &&
@@ -520,15 +615,17 @@ export class SwingController {
       }
     }
 
-    const lift = grip
-      ? run
-        ? j.gripRunLift
-        : j.gripLift
-      : hasIntent
+    const lift =
+      (grip
         ? run
-          ? j.runLift
-          : j.movingLift
-        : j.standingLift;
+          ? j.gripRunLift
+          : j.gripLift
+        : hasIntent
+          ? run
+            ? j.runLift
+            : j.movingLift
+          : j.standingLift) +
+      bonusMult * s.jumpLiftBoostPerMultiplier;
     this.takeOff(lift);
   }
 
@@ -581,7 +678,11 @@ export class SwingController {
       scaleVec3(this.delta, grip ? 0 : Math.min(1, (1.4 * dt) / remainingLand));
     } else {
       const braking = this.velocity.x * this.delta.x + this.velocity.z * this.delta.z < 0;
-      const drive = input.walk ? g.walkAccel : input.run ? g.runAccel : g.jogAccel;
+      const baseDrive = input.walk ? g.walkAccel : input.run ? g.runAccel : g.jogAccel;
+      const drive =
+        !braking && this.sprintMultiplier > 1
+          ? baseDrive * Math.max(1, this.sprintMultiplier * 0.65)
+          : baseDrive;
       const stop = clamp(g.brakeSpeedFactor * speed0, g.brakeMin, g.brakeMax);
       clampLengthVec3(this.delta, dt * (braking ? Math.max(stop, drive) : drive));
     }
@@ -2042,6 +2143,9 @@ export class SwingController {
     const out = this.snapshot;
     out.yaw = this.yaw;
     out.runSpeed = this.runSpeed;
+    out.sprintMultiplier = this.sprintMultiplier;
+    out.sprintTier = this.sprintTier;
+    out.sprintCharge = this.sprintCharge;
     out.speed = this.isOnFoot() ? this.runSpeed : lengthVec3(this.velocity);
     out.mode = this.mode;
     out.move = this.move;

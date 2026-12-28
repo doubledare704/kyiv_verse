@@ -30,6 +30,12 @@ export interface PlayerFrameSnapshot {
   readonly speed: number;
   /** Horizontal ground speed (m/s). */
   readonly runSpeed: number;
+  /** Active ground sprint multiplier applied on top of `jogSpeed` in [1, 5]. */
+  readonly sprintMultiplier: number;
+  /** Active sprint tier (1 = base, 2 = ×2, 3 = ×3, 4 = ×5). */
+  readonly sprintTier: 1 | 2 | 3 | 4;
+  /** Progress toward the next sprint tier in [0, 1]. */
+  readonly sprintCharge: number;
   /** Coarse locomotion state. */
   readonly mode: PlayerMode;
   /** Fine locomotion sub-move (`skid`, `roll`, `wallrun`, or `null`). */

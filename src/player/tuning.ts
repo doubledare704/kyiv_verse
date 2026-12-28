@@ -50,6 +50,19 @@ export const PLAYER_TUNING = {
     maxYawStepRate: 14,
   },
 
+  sprint: {
+    tier2Time: 2.0,
+    tier2Multiplier: 2.0,
+    tier3Time: 5.0,
+    tier3Multiplier: 3.0,
+    tier4Time: 10.0,
+    tier4Multiplier: 5.0,
+    decayDuration: 0.5,
+    rampRate: 10.0,
+    jumpLiftBoostPerMultiplier: 2.4,
+    jumpHorizontalScale: 1.08,
+  },
+
   jump: {
     standingLift: 18.5,
     movingLift: 21.0,

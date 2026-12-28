@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Bone, Group, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import { GameLoop } from '../../src/core/GameLoop.ts';
+import { DEFAULT_CORE_CONFIG } from '../../src/core/config.ts';
 import { SwingController } from '../../src/player/SwingController.ts';
 import { PlayerRig } from '../../src/render/PlayerRig.ts';
 import { SwingversePoseController } from '../../src/render/SwingversePoses.ts';
 import { northRimAngle, worldToRadar } from '../../src/ui/Minimap.ts';
+import {
+  METRO_STATIONS,
+  METRO_STATIONS_BY_LINE,
+  findNearestMetroStation,
+} from '../../src/world/metroStations.ts';
 
 function makeSnapshot(overrides = {}) {
   return {
@@ -512,5 +519,132 @@ test('SwingversePoseController propagates parent poses cleanly through intermedi
         `${modeName}:${boneName} world quat mismatch with intermediate bones (dot=${dot})`,
       );
     }
+  }
+});
+
+test('SwingController multi-tier Shift sprint ramps x2/x3/x5 on jogSpeed, decays in 0.5s, resets on jump, and boosts jump', () => {
+  const dt = 1 / 60;
+  const physics = makeWallPhysics({ wallZ: -5000 });
+  const ctrl = new SwingController(physics, { x: 0, y: 0, z: 0 });
+  const runInput = makeInput({ moveY: 1, run: true });
+
+  // Measure baseline jump lift at tier 1
+  const baseJumpSnap = ctrl.step(dt, makeInput({ moveY: 1, jump: true, jumpDown: true }), 0, 0);
+  const baseLift = baseJumpSnap.velocity.y;
+  ctrl.reset({ x: 0, y: 0, z: 0 }, Math.PI);
+
+  // Hold Shift + W for 1.5s -> still tier 1 (charging)
+  let snap = ctrl.getSnapshot();
+  for (let i = 0; i < 90; i++) {
+    snap = ctrl.step(dt, runInput, 0, 0);
+  }
+  assert.equal(snap.sprintTier, 1);
+  assert.ok(snap.sprintCharge > 0.7 && snap.sprintCharge < 0.8);
+
+  // 2.2s total -> tier 2 (x2 jogSpeed = 15.2 m/s)
+  for (let i = 0; i < 42; i++) {
+    snap = ctrl.step(dt, runInput, 0, 0);
+  }
+  assert.equal(snap.sprintTier, 2);
+  assert.ok(snap.sprintMultiplier > 1.8 && snap.sprintMultiplier <= 2.01);
+
+  // 5.2s total -> tier 3 (x3 jogSpeed = 22.8 m/s)
+  for (let i = 0; i < 180; i++) {
+    snap = ctrl.step(dt, runInput, 0, 0);
+  }
+  assert.equal(snap.sprintTier, 3);
+  assert.ok(snap.sprintMultiplier > 2.8 && snap.sprintMultiplier <= 3.01);
+
+  // 10.2s total -> tier 4 (x5 jogSpeed = 38.0 m/s)
+  for (let i = 0; i < 300; i++) {
+    snap = ctrl.step(dt, runInput, 0, 0);
+  }
+  assert.equal(snap.sprintTier, 4);
+  assert.ok(snap.sprintMultiplier > 4.7 && snap.sprintMultiplier <= 5.01);
+  assert.ok(snap.runSpeed > 34, `expected near 38 m/s at x5 (got ${snap.runSpeed})`);
+
+  // Release Shift -> smooth decay over 0.5s
+  snap = ctrl.step(dt, makeInput({ moveY: 1 }), 0, 0);
+  assert.ok(snap.sprintMultiplier > 3.5, 'should still be decaying right after release');
+  for (let i = 0; i < 32; i++) {
+    snap = ctrl.step(dt, makeInput({ moveY: 1 }), 0, 0);
+  }
+  assert.equal(snap.sprintTier, 1);
+  assert.ok(Math.abs(snap.sprintMultiplier - 1) < 1e-3, 'should finish decaying after 0.5s');
+
+  // Re-charge to tier 2 and jump: should give bigger lift and reset tier immediately
+  for (let i = 0; i < 150; i++) {
+    snap = ctrl.step(dt, runInput, 0, 0);
+  }
+  assert.equal(snap.sprintTier, 2);
+  const boostedJump = ctrl.step(dt, makeInput({ moveY: 1, run: true, jump: true, jumpDown: true }), 0, 0);
+  assert.ok(boostedJump.velocity.y > baseLift + 1.5, `expected boosted jump (${boostedJump.velocity.y}) > base (${baseLift})`);
+  assert.equal(boostedJump.sprintTier, 1, 'jump should reset sprint tier');
+  assert.equal(boostedJump.sprintMultiplier, 1, 'jump should reset sprint multiplier');
+});
+
+test('Kyiv Metro catalog contains all 52 unique stations in Ukrainian and supports nearest lookup', () => {
+  assert.equal(METRO_STATIONS.length, 52);
+  assert.equal(METRO_STATIONS_BY_LINE.red.length, 18);
+  assert.equal(METRO_STATIONS_BY_LINE.blue.length, 18);
+  assert.equal(METRO_STATIONS_BY_LINE.green.length, 16);
+
+  const ids = new Set();
+  for (const s of METRO_STATIONS) {
+    assert.ok(!ids.has(s.id), `duplicate station id ${s.id}`);
+    ids.add(s.id);
+    assert.ok(s.nameUk.length > 0);
+    assert.ok(Number.isFinite(s.x) && Number.isFinite(s.z));
+  }
+
+  const zoloti = METRO_STATIONS.find((s) => s.id === 'zoloti_vorota');
+  assert.ok(zoloti);
+  assert.equal(zoloti.nameUk, 'Золоті ворота');
+  assert.equal(zoloti.line, 'green');
+
+  const near = findNearestMetroStation(zoloti.x + 10, zoloti.z - 5, 24);
+  assert.ok(near);
+  assert.equal(near.station.id, 'zoloti_vorota');
+  assert.ok(Math.abs(near.distance - Math.hypot(10, -5)) < 1e-6);
+
+  assert.equal(findNearestMetroStation(zoloti.x + 100, zoloti.z + 100, 24), null);
+});
+
+test('GameLoop caps 120 Hz ticks to ~60 Hz renders when maxFps is 60', () => {
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+  let queued = null;
+  globalThis.requestAnimationFrame = (cb) => {
+    queued = cb;
+    return 1;
+  };
+  globalThis.cancelAnimationFrame = () => {
+    queued = null;
+  };
+
+  try {
+    let renders = 0;
+    const loop = new GameLoop(
+      {
+        onFixedUpdate() {},
+        onRender() {
+          renders += 1;
+        },
+      },
+      { ...DEFAULT_CORE_CONFIG, maxFps: 60 },
+    );
+    loop.start();
+    const start = performance.now();
+    // Simulate 120 frames at 120 Hz (8.333 ms apart = 1 second)
+    for (let i = 1; i <= 120; i++) {
+      const cb = queued;
+      assert.ok(cb, 'expected queued rAF callback');
+      cb(start + i * (1000 / 120));
+    }
+    loop.stop();
+    assert.ok(renders >= 55 && renders <= 65, `expected ~60 renders at 120 Hz input, got ${renders}`);
+  } finally {
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCaf;
   }
 });

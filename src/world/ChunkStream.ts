@@ -28,6 +28,7 @@ export class ChunkStream {
   private readonly actions: ChunkActions;
   private readonly resident = new Set<DistrictChunkDescriptor>();
   private readonly pending = new Set<DistrictChunkDescriptor>();
+  private readonly pendingPromises = new Map<DistrictChunkDescriptor, Promise<void>>();
   private readonly retryAt = new Map<DistrictChunkDescriptor, number>();
   private readonly spawn: DistrictChunkDescriptor;
   private x = Infinity;
@@ -46,6 +47,34 @@ export class ChunkStream {
   async start(): Promise<void> {
     await this.actions.load(this.spawn);
     this.resident.add(this.spawn);
+  }
+
+  /**
+   * Immediately trigger streaming around `(x, z)` and wait until the primary
+   * district chunk containing that point is resident (used by fast-travel).
+   */
+  async ensureLoadedAt(x: number, z: number): Promise<void> {
+    if (this.stopped) return;
+    this.x = Infinity;
+    this.z = Infinity;
+    this.nextCheck = 0;
+    this.update({ x, y: 0, z });
+
+    const target = this.chunks.find(
+      (c) => !c.id.startsWith('streets_') && distance(c, x, z) === 0,
+    );
+    if (!target || this.resident.has(target)) return;
+
+    const existing = this.pendingPromises.get(target);
+    if (existing) {
+      await existing;
+      return;
+    }
+
+    this.pending.add(target);
+    const task = this.load(target);
+    this.pendingPromises.set(target, task);
+    await task;
   }
 
   update(position: Vec3): void {
@@ -82,7 +111,7 @@ export class ChunkStream {
       }
       if (!nearest) return;
       this.pending.add(nearest);
-      void this.load(nearest);
+      this.pendingPromises.set(nearest, this.load(nearest));
     }
   }
 
@@ -102,6 +131,7 @@ export class ChunkStream {
       }
     } finally {
       this.pending.delete(chunk);
+      this.pendingPromises.delete(chunk);
       this.fill();
     }
   }

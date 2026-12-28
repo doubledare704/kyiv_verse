@@ -346,7 +346,8 @@ export class SkinnedPlayerRig {
         this.playClip(entry, 'fall', 1.0);
         targetLeanX = clamp(planarSpeed * 0.008 - snapshot.playerVelocity.y * 0.003, -0.12, 0.2);
       } else if (planarSpeed >= 0.4) {
-        const rate = clamp(0.65 + planarSpeed * 0.075, 0.65, 1.85);
+        const sprintMult = clamp(snapshot.sprintMultiplier ?? 1, 1, 5);
+        const rate = clamp((0.72 + planarSpeed * 0.032) * (1 + (sprintMult - 1) * 0.35), 0.72, 3.0);
         this.playClip(entry, 'run', rate);
       } else {
         this.playClip(entry, 'idle', 1.0);

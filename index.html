@@ -7,8 +7,28 @@
   </head>
   <body>
     <div id="hud">
-      <strong>Kyiv Verse</strong>
+      <div class="hud-title">
+        <strong>Kyiv Verse</strong>
+        <span id="quality-badge"></span>
+      </div>
       <span>Drag to orbit · Scroll to zoom · <kbd>Space</kbd> spawn · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>R</kbd> reset</span>
+    </div>
+    <div id="sprint-hud" aria-label="Sprint speed tier">
+      <div class="sprint-top">
+        <span class="sprint-tier">×1</span>
+        <span class="sprint-speed">0 km/h</span>
+      </div>
+      <div class="sprint-bar">
+        <div class="sprint-fill"></div>
+      </div>
+    </div>
+    <button id="metro-prompt" type="button" aria-label="Open Kyiv Metro teleport menu"></button>
+    <div id="metro-menu" role="dialog" aria-modal="true" aria-label="Київський метрополітен"></div>
+    <div id="teleport-fade" aria-hidden="true">
+      <div class="fade-content">
+        <span class="fade-line-badge">M3</span>
+        <span class="fade-station-name">Золоті ворота</span>
+      </div>
     </div>
     <div id="character-picker" aria-label="Character selection"></div>
     <div id="minimap" aria-label="Kyiv radar minimap">

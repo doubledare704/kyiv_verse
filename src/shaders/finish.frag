@@ -173,14 +173,15 @@ void main() {
 
   // Depth-based ink outlines, concave creases, and lit convex edges.
   float nib = clamp(stepSize.x > stepSize.y ? 0.00091 / stepSize.x : 0.00091 / stepSize.y, 0.95, 2.2);
-  vec2 ix = px * vec2(1.04, 1.15) * nib;
-  vec2 ex = vec2(ix.x, 0.0);
-  vec2 ey = vec2(0.0, ix.y);
+  float stepX = max(1.0, floor(1.04 * nib + 0.5));
+  float stepY = max(1.0, floor(1.15 * nib + 0.5));
+  vec2 ex = vec2(px.x * stepX, 0.0);
+  vec2 ey = vec2(0.0, px.y * stepY);
   vec4 Z = vec4(meters(p - ex), meters(p + ex), meters(p - ey), meters(p + ey));
 
   float edges = max(max(Z.x, Z.y), max(Z.z, Z.w)) / max(0.05, z) - 1.0;
   vec4 R = 1.0 / max(Z, vec4(0.05));
-  float fold = (R.x + R.y + R.z + R.w - 4.0 / max(0.05, z)) * z / (stepSize.y * 1.1 * nib);
+  float fold = (R.x + R.y + R.z + R.w - 4.0 / max(0.05, z)) * z / (stepSize.y * stepY);
   float behind = step(min(min(Z.x, Z.y), min(Z.z, Z.w)), z * 0.985);
   float reach = 1.0 - smoothstep(26.0, 92.0, z);
 
