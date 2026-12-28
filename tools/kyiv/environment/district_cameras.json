@@ -1,0 +1,9 @@
+[
+  { "id": "01_khreshchatyk", "name": "Chestnut avenue", "x": -205, "y": 70, "z": -167, "yaw": -0.35, "pitch": 0.12 },
+  { "id": "03_podil", "name": "Historic street", "x": -258, "y": 15, "z": -1831, "yaw": 0.28, "pitch": 0.08 },
+  { "id": "05_shelter", "name": "Bessarabska shelter", "x": -272, "y": 62.5, "z": 329, "yaw": 2.68, "pitch": 0.12 },
+  { "id": "07_obolon", "name": "Waterfront", "x": -106, "y": 17, "z": -5510, "yaw": -2.2, "pitch": 0.06 },
+  { "id": "08_holosiiv", "name": "Holosiiv residential edge", "x": -1086, "y": 110, "z": 6554, "yaw": -0.32, "pitch": 0.16 },
+  { "id": "10_leftbank", "name": "Pozniaky crossing", "x": 7360, "y": 10, "z": 4744, "yaw": 0.2, "pitch": 0.14 },
+  { "id": "21_kiosk", "name": "Central kiosk", "x": 90, "y": 80, "z": -283, "yaw": 0.22, "pitch": 0.09 }
+]

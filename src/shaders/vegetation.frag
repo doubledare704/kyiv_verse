@@ -66,6 +66,15 @@ vec3 applySeason(vec3 base, float isLeaf, float colorVar, float species, float i
   varied.r += colorVar * 0.035;
   varied.g += colorVar * 0.02;
 
+  if (species < 0.0) {
+    vec3 fresh = varied * vec3(1.09, 1.15, 0.91);
+    vec3 straw = vegGray(varied) * vec3(1.28, 1.01, 0.58);
+    vec3 dormant = vegGray(varied) * vec3(0.86, 0.83, 0.79);
+    vec3 seasonal = fresh * uSeason.x + varied * uSeason.y
+                  + mix(varied, straw, 0.72) * uSeason.z + dormant * uSeason.w;
+    return mix(base, seasonal, leafMask);
+  }
+
   if (isEvergreen > 0.5) {
     // Pines & spruces darken gently in autumn/winter and brighten slightly in spring.
     vec3 springTint = varied * vec3(1.06, 1.12, 0.95);
@@ -153,13 +162,19 @@ void main() {
 
   // Subtle local lantern pool response at night
   if (lightCount > 0 && dist < 45.0) {
+    vec3 lampLight = vec3(0.0);
     for (int i = 0; i < 6; i++) {
       if (i >= lightCount) break;
       vec3 d = lantern[i].xyz - p;
       float rad2 = dot(d, d);
       float fang = max(0.0, 1.0 - rad2 * lantern[i].w);
-      lit += flare[i].rgb * fang * fang * flare[i].w * base * (0.28 + 0.55 * night);
+      float facing = max(0.0, dot(N, d) * inversesqrt(max(0.001, rad2)));
+      float diffuse = mix(0.12 + 0.88 * facing, 0.32 + 0.68 * facing, isLeaf);
+      lampLight += flare[i].rgb * fang * fang * flare[i].w * diffuse;
     }
+    // Compress overlapping pools together to preserve the lamp hue and crown shading.
+    float peak = max(lampLight.r, max(lampLight.g, lampLight.b));
+    lit += base * lampLight * (1.0 - smoothstep(34.0, 45.0, dist)) / (1.0 + peak);
   }
 
   vec3 finalCol = vegAir(max(lit, vec3(0.002)), p);

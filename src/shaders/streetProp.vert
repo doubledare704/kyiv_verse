@@ -1,5 +1,5 @@
 attribute vec2 _prop;      // x = emissiveNight [0..2.2], y = surfaceKind [0..3]
-attribute vec4 aInstMeta;  // x = colorVar [-0.5..+0.5], y = lightWarmth [0..1]
+attribute vec4 aInstMeta;  // x = colorVar [-0.5..+0.5], y = lamp warmth [0..1] or -1 other, -2 kiosk, -3 shelter, -4 crossing
 
 varying vec3 vPoint, vForm, vTint;
 varying vec2 vProp;

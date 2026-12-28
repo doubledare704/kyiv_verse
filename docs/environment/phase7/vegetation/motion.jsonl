@@ -1,0 +1,8 @@
+{"quality":"high","mode":"walk","metres":12.6,"frames":105,"attached":0,"trees":[1250,1254],"ground":[130,140],"clusters":[110,114]}
+{"quality":"high","mode":"swing","metres":40.3,"frames":105,"attached":97,"trees":[712,968],"ground":[13,19],"clusters":[103,130]}
+{"quality":"ultra","mode":"walk","metres":12.7,"frames":105,"attached":0,"trees":[1461,1469],"ground":[172,179],"clusters":[172,177]}
+{"quality":"ultra","mode":"swing","metres":40.3,"frames":105,"attached":97,"trees":[964,1273],"ground":[23,42],"clusters":[149,188]}
+{"quality":"low","mode":"walk","metres":12.6,"frames":104,"attached":0,"trees":[748,753],"ground":[15,18],"clusters":[52,54]}
+{"quality":"low","mode":"swing","metres":40.4,"frames":104,"attached":96,"trees":[366,523],"ground":[0,0],"clusters":[50,57]}
+{"quality":"medium","mode":"walk","metres":12.6,"frames":104,"attached":0,"trees":[1046,1056],"ground":[56,60],"clusters":[66,67]}
+{"quality":"medium","mode":"swing","metres":40.3,"frames":105,"attached":97,"trees":[554,768],"ground":[1,2],"clusters":[68,81]}

@@ -1,3 +1,5 @@
+import type { StreetGrade } from '../world/environment/StreetGrade.ts';
+import { lampWarmth } from './StreetLighting.ts';
 import * as THREE from 'three';
 import streetPropVert from '../shaders/streetProp.vert?raw';
 import streetPropFrag from '../shaders/streetProp.frag?raw';
@@ -13,6 +15,7 @@ import { laneSignal } from '../world/traffic/TrafficSignals.ts';
 import type { SharedWashUniforms } from './types.ts';
 
 const SIGNAL_KIND = 5;
+const CROSSING = -4;
 const POOL_CAPS = {
   lighting: 2600,
   traffic: 1200,
@@ -28,6 +31,7 @@ interface PropPool {
   readonly cullDist: number;
   readonly isLamp: boolean;
   readonly lightWarmth: number;
+  readonly lightingCode: number;
   count: number;
 }
 
@@ -38,7 +42,7 @@ function createPropPool(
   cullDist: number,
   isLamp: boolean,
   lightWarmth: number,
-  name: string,
+  id: string,
 ): PropPool {
   const geom = sourceGeom.clone();
   const meta = new Float32Array(capacity * 4);
@@ -47,11 +51,14 @@ function createPropPool(
   geom.setAttribute('aInstMeta', metaAttr);
 
   const mesh = new THREE.InstancedMesh(geom, material, capacity);
-  mesh.name = name;
+  mesh.name = `prop_${id}`;
   mesh.count = 0;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, meta, metaAttr, capacity, cullDist, isLamp, lightWarmth, count: 0 };
+  const lightingCode = id === 'kiosk' ? -2
+    : id.startsWith('bus_stop_') ? -3
+    : id === 'zebra_crossing' ? CROSSING : -1;
+  return { mesh, meta, metaAttr, capacity, cullDist, isLamp, lightWarmth, lightingCode, count: 0 };
 }
 
 /**
@@ -77,10 +84,13 @@ export class StreetPropRenderer {
   private readonly signalRefs: (LaneRef | null)[] = [];
   private visibleProps = 0;
 
+  private readonly streetGrade: StreetGrade;
+  private readonly groundNormal = new THREE.Vector3();
   private readonly scratchMat = new THREE.Matrix4();
   private readonly scratchQuat = new THREE.Quaternion();
   private readonly scratchPos = new THREE.Vector3();
   private readonly scratchScale = new THREE.Vector3();
+  private readonly tilt = new THREE.Quaternion();
   private readonly scratchUp = new THREE.Vector3(0, 1, 0);
   private readonly scratchForward = new THREE.Vector3();
   private readonly scratchFrustum = new THREE.Frustum();
@@ -90,8 +100,10 @@ export class StreetPropRenderer {
   public constructor(
     lib: PropGeometrySet,
     sharedUniforms: SharedWashUniforms,
-    initialQuality: EnvironmentQuality = 'high',
+    initialQuality: EnvironmentQuality,
+    streetGrade: StreetGrade,
   ) {
+    this.streetGrade = streetGrade;
     this.group.name = 'kyiv_street_props_group';
     this.lib = lib;
     this.quality = initialQuality;
@@ -131,7 +143,7 @@ export class StreetPropRenderer {
         entry.cullDist,
         entry.isLamp,
         entry.lightWarmth,
-        `prop_${entry.id}`,
+        entry.id,
       );
       this.group.add(pool.mesh);
       this.pools.push(pool);
@@ -262,13 +274,23 @@ export class StreetPropRenderer {
             facing = approach?.yaw ?? facing;
           }
           this.scratchQuat.setFromAxisAngle(this.scratchUp, facing);
+          if (pool.lightingCode === CROSSING) {
+            // KPRP uses +20 cm throughout. Blosm center roads sit at +30 cm.
+            if (tile.id === 'center') this.scratchPos.y += 0.10;
+            const distanceSq = dx * dx + dz * dz;
+            if (distanceSq < 90 * 90 && this.streetGrade(x, y - 0.20, z, this.groundNormal)) {
+              const fade = THREE.MathUtils.smoothstep(distanceSq, 65 * 65, 90 * 90);
+              this.groundNormal.lerp(this.scratchUp, fade).normalize();
+              this.scratchQuat.premultiply(this.tilt.setFromUnitVectors(this.scratchUp, this.groundNormal));
+            }
+          }
           this.scratchScale.set(scale, scale, scale);
           this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
           pool.mesh.setMatrixAt(idx, this.scratchMat);
 
           const m4 = idx * 4;
           pool.meta[m4] = tile.propColorVar[i]! / 255 - 0.5;
-          pool.meta[m4 + 1] = pool.lightWarmth;
+          pool.meta[m4 + 1] = pool.isLamp ? lampWarmth(x, z, pool.lightWarmth) : pool.lightingCode;
           pool.meta[m4 + 2] = 0;
           pool.meta[m4 + 3] = 0;
           total += 1;

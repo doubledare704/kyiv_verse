@@ -1,0 +1,8 @@
+[
+  { "id": "park", "name": "Mariinsky Park", "x": 907, "z": -278, "agl": 18, "yaw": -1.9, "pitch": 0.12 },
+  { "id": "forest", "name": "Holosiiv trail", "x": -945, "z": 6825, "y": 91, "yaw": 0.6, "pitch": 0.09 },
+  { "id": "canopy", "name": "Holosiiv canopy", "x": -1365, "z": 7245, "y": 124, "yaw": -1.12, "pitch": 0.38 },
+  { "id": "pines", "name": "Eastern forest", "x": 14805, "z": -9975, "y": 81, "yaw": 0.3, "pitch": 0.25 },
+  { "id": "obolon", "name": "Waterfront vegetation", "x": 105, "z": -5565, "y": 13, "yaw": 0.98, "pitch": 0.15 },
+  { "id": "centre", "name": "Maidan", "x": -20, "z": -550, "y": 76, "yaw": 2.7, "pitch": 0.15 }
+]

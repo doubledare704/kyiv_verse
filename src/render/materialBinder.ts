@@ -370,7 +370,7 @@ export function resolveSurfaceType(
     return SurfaceType.Glass;
   }
   if (
-    lower.includes('park') ||
+    (lower.includes('park') && !lower.includes('parking')) ||
     lower.includes('grass') ||
     lower.includes('tree') ||
     lower.includes('leaf') ||
@@ -509,6 +509,7 @@ export function createWashShaderMaterial(
   }
 
   const uniforms: WashUniforms = {
+    uSeason: sharedUniforms.uSeason,
     time: sharedUniforms.time,
     wind: sharedUniforms.wind,
     paint: sharedUniforms.paint,
@@ -586,6 +587,7 @@ export function bindGlbMaterials(
     const paving = /^Kyiv_(areas_|paths_footway|roads_pedestrian|paths_steps)/.test(obj.name);
     const spec = paving || primarySource.name === 'street_paving' ? landmarkSpec(WeaveKind.Stone)
       : primarySource.name === 'game_terrain' ? landmarkSpec(WeaveKind.Asphalt)
+      : primarySource.name === 'street_paint' ? landmarkSpec(WeaveKind.Paint, -0.18)
       : primarySource.name.startsWith('street_') ? landmarkSpec(WeaveKind.Paint)
       : LANDMARK_SPECS.get(primarySource.name) ??
       (primarySource.name.startsWith(PAINT_PREFIX) ? PAINT_SPEC : getSurfaceSpec(surfaceType));

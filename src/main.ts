@@ -20,6 +20,7 @@ import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 import {
+  ENVIRONMENT_QUALITY_PRESETS,
   QUALITY_ORDER,
   SEASON_ORDER,
   type EnvironmentQuality,
@@ -32,6 +33,7 @@ import {
   fetchParkedTile,
 } from './world/environment/ParkedVehicleLoader';
 import { ParkedVehicleStreamer } from './world/environment/ParkedVehicleStreamer';
+import { createStreetGrade } from './world/environment/StreetGrade';
 import { PropStreamer } from './world/environment/PropStreamer';
 import {
   RoadGraph,
@@ -315,6 +317,7 @@ async function bootstrap(): Promise<void> {
           colliders.removeTile(id);
         },
       });
+      streamer.setCanopyRange(ENVIRONMENT_QUALITY_PRESETS[renderer.getQuality()].clusterMaxDist);
       envStreamer = streamer;
       streamer.update(player.getSnapshot().position);
 
@@ -327,12 +330,14 @@ async function bootstrap(): Promise<void> {
           fetchPropManifest('/world/environment/props_manifest.json'),
           pLoader.loadLibrary('/environment/street_props/catalog.json'),
         ]);
+        const streetGrade = createStreetGrade(physics);
         const pRenderer = new StreetPropRenderer(
           propLib,
           pipeline.sharedUniforms,
           QUALITY_ORDER[qualityIdx] ?? 'high',
+          streetGrade,
         );
-        const lighting = new EnvironmentLighting(pipeline.sharedUniforms, propLib.catalog);
+        const lighting = new EnvironmentLighting(pipeline.sharedUniforms, propLib.catalog, streetGrade);
         colliders.setPropCatalog(propLib.catalog);
         streetPropRenderer = pRenderer;
         envLighting = lighting;
@@ -511,15 +516,16 @@ async function bootstrap(): Promise<void> {
       resetSession();
     } else if (event.code === 'KeyN') {
       nightMode = !nightMode;
-      pipeline.setNight(nightMode ? 1 : 0);
+      pipeline.setNight(nightMode ? 1 : 0, true);
     } else if (event.code === 'KeyV') {
       seasonIdx = (seasonIdx + 1) % SEASON_ORDER.length;
       const nextSeason: Season = SEASON_ORDER[seasonIdx] ?? 'summer';
-      vegetationRenderer?.setSeason(nextSeason);
+      vegetationRenderer?.setSeason(nextSeason, true);
     } else if (event.code === 'KeyG') {
       qualityIdx = (qualityIdx + 1) % QUALITY_ORDER.length;
       const nextQuality: EnvironmentQuality = QUALITY_ORDER[qualityIdx] ?? 'high';
       vegetationRenderer?.setQuality(nextQuality);
+      envStreamer?.setCanopyRange(ENVIRONMENT_QUALITY_PRESETS[nextQuality].clusterMaxDist);
       streetPropRenderer?.setQuality(nextQuality);
       parkedVehicleRenderer?.setQuality(nextQuality);
       trafficSim?.setQuality(nextQuality);
@@ -670,14 +676,15 @@ async function bootstrap(): Promise<void> {
         vehicleColliders?.updateTransit(transitSim, playerSnap.position);
       }
       springCamera.update(frameDt, alpha, playerSnap, lastInput);
-      vegetationRenderer?.update(pipeline.camera);
+      const night = pipeline.advanceNight(frameDt);
+      vegetationRenderer?.update(pipeline.camera, frameDt);
       streetPropRenderer?.update(pipeline.camera, roadGraph, trafficSim?.getSimTime() ?? 0);
       parkedVehicleRenderer?.update(pipeline.camera);
       if (trafficSim) {
-        trafficRenderer?.update(trafficSim, pipeline.camera, nightMode ? 1 : 0);
+        trafficRenderer?.update(trafficSim, pipeline.camera, night);
       }
       if (transitSim) {
-        transitRenderer?.update(transitSim, pipeline.camera, nightMode ? 1 : 0);
+        transitRenderer?.update(transitSim, pipeline.camera, night);
       }
       envLighting?.update(playerSnap.position.x, playerSnap.position.z);
 

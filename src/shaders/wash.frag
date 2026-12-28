@@ -1,3 +1,4 @@
+uniform vec4 uSeason;
 uniform float time, wind, paint, night, coverage, cutoff;
 uniform vec3 sun;
 uniform vec4 tone, grade;
@@ -153,7 +154,8 @@ vec3 lamplight(vec3 p, vec3 n, vec3 eye, vec3 base, float rough) {
     vec3 pool = flare[i].rgb * fang * fang * flare[i].w;
     lit += pool * ((0.18 + 0.82 * max(0.0, dot(n, l))) * (0.10 + 0.67 * base) + rough * hot * hot * 0.75);
   }
-  return lit;
+  float peak = max(lit.r, max(lit.g, lit.b));
+  return lit / (1.0 + 1.25 * peak);
 }
 
 // Surface-locked halftone dot and hatching screen with octave spacing transitions.
@@ -472,6 +474,16 @@ void main() {
     spec = mix(spec, 0.57, glass);
   #endif
   float strength = mix(1.0, 0.45, glass);
+  if (k == 10) {
+    // Break up broad lawns with world-locked patches sampled from the existing brush atlas.
+    float patchTone = texture2D(strokeSheet, p.xz * 0.006).r - 0.5;
+    base *= vec3(0.86, 0.94, 0.86) + patchTone * vec3(0.40, 0.23, 0.26);
+    float value = gray(base);
+    vec3 straw = value * vec3(1.26, 1.0, 0.62);
+    vec3 dormant = value * vec3(0.88, 0.85, 0.81);
+    base = base * (uSeason.y + uSeason.x * vec3(1.09, 1.15, 0.91))
+         + mix(base, straw, 0.65) * uSeason.z + mix(base, dormant, 0.87) * uSeason.w;
+  }
   float silk = k == 10 ? 0.52 : 0.0;
   base *= 1.0 + strength * ((w.r - 0.5) * 0.88 + wash * paint);
   base += strength * (w.g - 0.5) * vec3(0.135, 0.016, -0.10) * (0.38 + 0.62 * base);
