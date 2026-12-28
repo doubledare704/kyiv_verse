@@ -1,6 +1,6 @@
 # Kyiv Environment Implementation Progress (Task 6)
 
-Last updated: 2026-12-27 (branch `feat/kyiv-public-transport` from `origin/main` @ `62c5d65` — PR #3 merged)
+Last updated 2026-12-28 on `fix/phase-8-environment-verification`, based on `fb534f3`.
 
 ## Completed Phases
 
@@ -259,12 +259,12 @@ BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environ
 ---
 
 ## Known Issues & Caveats
-- Baseline camera `08_holosiiv_forest_ground.jpg` and `09_holosiiv_canopy_rooftop.jpg` are slightly obstructed / low-contrast against the distant grid terrain in Holosiiv where building density is sparse; revisit camera placement during Phase 8 verification.
+- Phase 8 resolved the Holosiiv camera obstructions in bookmarks 08 and 09. The original baseline remains available for comparison.
 - Maidan Square lamps/fountains come from the existing hand-modeled `landmark_maidan_square` chunk and remain cleanly preserved.
 
 ## Full-map acceptance work (Phase 8)
-1. Revisit obstructed baseline cameras (`08`, `09`) and capture full seasonal (`spring`, `summer`, `autumn`, `winter`) + day/night QA pass.
-2. Fine-tune any visual balance, road/curb contact, or LOD transition thresholds from player-eye swinging tests across central Kyiv, Podil, Obolon, Left Bank, Holosiiv, and the Dnipro bridges.
+
+See the [final verification report](phase8/README.md) for gameplay, camera, streaming and performance results.
 
 ## Integrated 6B street surfaces
 
@@ -342,7 +342,7 @@ BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_screenshots.cjs docs/environ
 - Single-arm pools and nearby lights follow the fixture's scaled, rotated arm. Twin arms still share a central light. The wash compresses overlapping contributions. The street prop shader lights shelters and benches, varies kiosk opening by stable instance seed, and lifts zebra stripes at night. Lane dashes use a small night glow.
 - The vehicle shader now reads the packed inverse squared radius consistently with the wash. The previous clamp effectively restricted street lamp response to one metre. Transit cabin glass has a softer warm response.
 - [StreetGrade.ts](../../src/world/environment/StreetGrade.ts) samples shallow terrain via the physics interface when nearby instance buffers rebuild. Crossings and light pools tilt to the grade, fading to flat at 90 m and 70 m respectively. The existing offline street surface interpolator found a median 0.100 m gap between the road and 287 matched crossing origins in the center tile. The center correction is applied before the stripe model's own clearance. It restored the missing stripes on the kiosk slope. This is an approximation on uneven roads, bridges and where a prop blocks the terrain query.
-- The [street bookmarks](../../tools/kyiv/environment/district_cameras.json) use explicit elevations near released fixtures. The original Holosiiv bookmark 08 landed below ground during inspection. The new Holosiiv view checks a residential edge. Reframe the original forest views in Phase 8.
+- The [street bookmarks](../../tools/kyiv/environment/district_cameras.json) use explicit elevations near released fixtures. The original Holosiiv bookmark 08 landed below ground during inspection. The new Holosiiv view checks a residential edge. Phase 8 reframed both original forest views.
 - Chrome captured seven paired views with six local lights and 21–116 pools per night view, within the 320-instance budget. The table links the actual game pipeline captures. Moving agents can vary across captures.
 
 | View | Day | Night |
@@ -401,7 +401,7 @@ node tools/kyiv/env_profile.cjs capped /tmp/kyiv-73.json
 
 Typecheck, production build, 38 Node tests, seven Python tests and the interrupted season/night check with eight Mariinsky captures passed. Vite continues to warn about chunk size.
 
-**Next step — Phase 8.** Reframe baseline cameras 08 and 09, run the full seasonal and day/night matrix, and complete extended cross-district gameplay and uncapped performance checks before the final report.
+**Phase 8 follow-up.** See [final verification](phase8/README.md).
 
 ## Phase 6D follow-up after Phase 7
 
@@ -439,3 +439,17 @@ Extending those same runs to ten minutes per district produced 2,174, 1,804 and 
 Typecheck, production build, 47 Node tests, seven Python tests and both road and transit binary verifiers passed. Vite retains its large-chunk warning. Repeat the commands from the original Phase 6D section using the current dev server URL and `docs/environment/phase6d/followup.json` for the profile output.
 
 The [final capped Chrome run](phase6d/followup.json) matched [Phase 7.3](phase7/vegetation/metrics.json) at 60 FPS on all seven routes, 16.7–16.8 ms p95 and no frames over 33.4 ms. Median draw calls rose by one in Holosiiv and on the Dnipro bridge and were unchanged elsewhere. Four post-GC cycles held at 18.8 MB JS heap and 167.3–167.4 MB backing storage, up about 0.2 MB and 0.7 MB respectively. The frame cap leaves GPU headroom unmeasured. The ten-minute simulation checks do not establish extended browser gameplay stability.
+
+## Phase 8 — Final verification
+
+[Final report and reproduction commands](phase8/README.md) · [Screenshots](phase8/screenshots/) · [Swing results](phase8/gameplay/swings.json)
+
+- [x] Reframed Holosiiv 08 and 09 and removed the silent fallback for missing terrain.
+- [x] Captured 20 bookmarks in four seasons, each by day and night. All 80 day/night brightness checks passed.
+- [x] Verified 18 keyboard-driven swings across central Kyiv, Podil, Obolon, the Left Bank, Holosiiv and 13 bridges.
+- [x] Completed [11 minutes 20 seconds of uninterrupted streaming](phase8/endurance.json) across 105 chunks on a scripted flight. Both laps held 60 FPS with no intervals over 33.4 ms.
+- [x] Fixed traffic below bridge decks and reduced instance uploads. The [first uncapped run](phase8/before_upload_fix.json) had 12 intervals above 33.4 ms. The [final run](phase8/routes_uncapped.json) had none.
+- [x] Compared both original route sets. [Seven capped routes](phase8/metrics.json) held 60 FPS. Uncapped averages were 152.7–169.3 FPS, 5.0–11.7% below the original. Four post-GC cycles held at 18.8–18.9 MB JS heap and 167.4 MB backing storage. The original environment used less memory.
+- [x] Refreshed screenshots and documentation. Typecheck, build, 47 Node tests, 15 Python tests and five binary verifiers passed. Vite still reports a large bundle.
+
+These checks cover local desktop Chrome. The gameplay runs were individual launches. Continuous player-controlled travel, mobile devices and longer-term memory behavior remain unverified.

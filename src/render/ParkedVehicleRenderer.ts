@@ -1,3 +1,4 @@
+import { createPool, flushPool, type InstancedPool } from './InstancedPool.ts';
 import * as THREE from 'three';
 import vehicleVert from '../shaders/vehicle.vert?raw';
 import vehicleFrag from '../shaders/vehicle.frag?raw';
@@ -33,34 +34,6 @@ const VEHICLE_PALETTE_SRGB: readonly (readonly [number, number, number])[] = [
 const LOD0_CAP = 520;
 const LOD1_CAP = 900;
 
-interface VehiclePool {
-  readonly mesh: THREE.InstancedMesh;
-  readonly meta: Float32Array;
-  readonly metaAttr: THREE.InstancedBufferAttribute;
-  readonly capacity: number;
-  count: number;
-}
-
-function createVehiclePool(
-  sourceGeom: THREE.BufferGeometry,
-  material: THREE.ShaderMaterial,
-  capacity: number,
-  name: string,
-): VehiclePool {
-  const geom = sourceGeom.clone();
-  const meta = new Float32Array(capacity * 4);
-  const metaAttr = new THREE.InstancedBufferAttribute(meta, 4);
-  metaAttr.setUsage(THREE.DynamicDrawUsage);
-  geom.setAttribute('aInstMeta', metaAttr);
-
-  const mesh = new THREE.InstancedMesh(geom, material, capacity);
-  mesh.name = name;
-  mesh.count = 0;
-  mesh.frustumCulled = false;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, meta, metaAttr, capacity, count: 0 };
-}
-
 /**
  * GPU-instanced painterly renderer for Kyiv parked vehicles (10 kinds × 2 LODs = 20 pools).
  * Cell-level frustum culling, distance LOD switching, quality density scaling,
@@ -72,8 +45,8 @@ export class ParkedVehicleRenderer {
   private readonly lib: VehicleGeometrySet;
   private readonly material: THREE.ShaderMaterial;
   private readonly tiles = new Map<string, ParsedParkedTile>();
-  private readonly lod0Pools: VehiclePool[] = [];
-  private readonly lod1Pools: VehiclePool[] = [];
+  private readonly lod0Pools: InstancedPool[] = [];
+  private readonly lod1Pools: InstancedPool[] = [];
 
   private quality: EnvironmentQuality = 'high';
   private preset: QualityPresetConfig = ENVIRONMENT_QUALITY_PRESETS.high;
@@ -130,8 +103,8 @@ export class ParkedVehicleRenderer {
       const g0 = lib.lod0[i];
       const g1 = lib.lod1[i];
       if (!entry || !g0 || !g1) continue;
-      const p0 = createVehiclePool(g0, this.material, LOD0_CAP, `parked_${entry.id}_lod0`);
-      const p1 = createVehiclePool(g1, this.material, LOD1_CAP, `parked_${entry.id}_lod1`);
+      const p0 = createPool(g0, this.material, LOD0_CAP, `parked_${entry.id}_lod0`);
+      const p1 = createPool(g1, this.material, LOD1_CAP, `parked_${entry.id}_lod1`);
       this.group.add(p0.mesh);
       this.group.add(p1.mesh);
       this.lod0Pools.push(p0);
@@ -252,20 +225,8 @@ export class ParkedVehicleRenderer {
     }
 
     for (let i = 0; i < this.lod0Pools.length; i += 1) {
-      const p0 = this.lod0Pools[i]!;
-      p0.mesh.count = p0.count;
-      p0.mesh.visible = p0.count > 0;
-      if (p0.count > 0) {
-        p0.mesh.instanceMatrix.needsUpdate = true;
-        p0.metaAttr.needsUpdate = true;
-      }
-      const p1 = this.lod1Pools[i]!;
-      p1.mesh.count = p1.count;
-      p1.mesh.visible = p1.count > 0;
-      if (p1.count > 0) {
-        p1.mesh.instanceMatrix.needsUpdate = true;
-        p1.metaAttr.needsUpdate = true;
-      }
+      flushPool(this.lod0Pools[i]!);
+      flushPool(this.lod1Pools[i]!);
     }
     this.visibleVehicles = total;
   }

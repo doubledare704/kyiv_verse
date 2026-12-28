@@ -1,0 +1,52 @@
+{
+  "mode": "uncapped",
+  "routes": {
+    "A": {
+      "fps": 165.9,
+      "minFps": 59.5,
+      "low1": 73.6,
+      "p95": 11.2,
+      "p99": 12.3,
+      "over33": 0,
+      "over50": 0,
+      "calls": 219,
+      "maxCalls": 296,
+      "kTris": 1009.5,
+      "maxKTris": 1202.7,
+      "peakMB": 208,
+      "lods": 2
+    },
+    "B": {
+      "fps": 169.3,
+      "minFps": 59.5,
+      "low1": 76.8,
+      "p95": 10.8,
+      "p99": 11.8,
+      "over33": 0,
+      "over50": 0,
+      "calls": 236,
+      "maxCalls": 263,
+      "kTris": 854.7,
+      "maxKTris": 1063.8,
+      "peakMB": 255.4,
+      "lods": 19
+    },
+    "D": {
+      "fps": 152.7,
+      "minFps": 38.5,
+      "low1": 63.4,
+      "p95": 12,
+      "p99": 13.6,
+      "over33": 0,
+      "over50": 0,
+      "calls": 245,
+      "maxCalls": 269,
+      "kTris": 852.7,
+      "maxKTris": 1070.1,
+      "peakMB": 229.6,
+      "lods": 20
+    }
+  },
+  "cycles": [],
+  "startMs": 447
+}

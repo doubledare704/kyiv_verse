@@ -1,3 +1,4 @@
+import { markInstances } from './InstancedPool.ts';
 import * as THREE from 'three';
 import { routeDistance, TRANSIT_MAX_AGENTS, type ParsedTransitRoutes } from '../world/traffic/PublicTransport.ts';
 import { PlatformClearance, type TramPlatform } from '../world/traffic/TramPlatforms.ts';
@@ -19,6 +20,7 @@ function pool(name: string, color: number): THREE.InstancedMesh<THREE.BoxGeometr
 
 /** Bounded visual pools following the same elevated KTRN polylines as vehicles. */
 export class TransitCorridors {
+  private readonly platformsRange = { start: 0, count: 0 };
   readonly platforms = pool('tram_platforms', 0xa89c85);
   private readonly clearance: PlatformClearance;
   private lastVersion = -1;
@@ -26,13 +28,16 @@ export class TransitCorridors {
   private readonly opposite = { length: 0, shift: 0 };
   private readonly incline = new THREE.Matrix4();
   private readonly stops: readonly TramPlatform[];
+  private readonly railsRange = { start: 0, count: 0 };
   readonly rails = pool('tram_rails', 0x777e87);
   readonly wheels = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.29, 0.29, 0.135, 12),
     new THREE.MeshBasicMaterial({ color: 0x363944 }), TRANSIT_MAX_AGENTS * 4);
+  private readonly supportsRange = { start: 0, count: 0 };
   readonly supports = pool('trolley_supports', 0x575864);
   private readonly sag: Float32Array;
   private readonly anchors = new Set<number>();
+  private readonly wiresRange = { start: 0, count: 0 };
   readonly wires = pool('trolley_wires', 0x34323c);
   private readonly routes: ParsedTransitRoutes;
   private readonly start = new THREE.Vector3();
@@ -191,7 +196,7 @@ export class TransitCorridors {
       );
       this.platforms.setMatrixAt(this.platforms.count++, this.matrix);
     }
-    this.platforms.instanceMatrix.needsUpdate = true;
+    markInstances(this.platforms.instanceMatrix, this.platforms.count, this.platformsRange);
     this.anchors.clear();
     this.rails.count = this.wires.count = this.supports.count = 0;
     const r = this.routes;
@@ -231,9 +236,9 @@ export class TransitCorridors {
         }
       }
     }
-    this.rails.instanceMatrix.needsUpdate = true;
-    this.supports.instanceMatrix.needsUpdate = true;
-    this.wires.instanceMatrix.needsUpdate = true;
+    markInstances(this.rails.instanceMatrix, this.rails.count, this.railsRange);
+    markInstances(this.supports.instanceMatrix, this.supports.count, this.supportsRange);
+    markInstances(this.wires.instanceMatrix, this.wires.count, this.wiresRange);
   }
 
   dispose(): void {

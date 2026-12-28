@@ -1,3 +1,4 @@
+import { createPool, flushPool, type InstancedPool } from './InstancedPool.ts';
 import type { StreetGrade } from '../world/environment/StreetGrade.ts';
 import { lampWarmth } from './StreetLighting.ts';
 import * as THREE from 'three';
@@ -25,16 +26,11 @@ const POOL_CAPS = {
   urban: 1200,
 } as const;
 
-interface PropPool {
-  readonly mesh: THREE.InstancedMesh;
-  readonly meta: Float32Array;
-  readonly metaAttr: THREE.InstancedBufferAttribute;
-  readonly capacity: number;
+interface PropPool extends InstancedPool {
   readonly cullDist: number;
   readonly isLamp: boolean;
   readonly lightWarmth: number;
   readonly lightingCode: number;
-  count: number;
 }
 
 function createPropPool(
@@ -46,21 +42,10 @@ function createPropPool(
   lightWarmth: number,
   id: string,
 ): PropPool {
-  const geom = sourceGeom.clone();
-  const meta = new Float32Array(capacity * 4);
-  const metaAttr = new THREE.InstancedBufferAttribute(meta, 4);
-  metaAttr.setUsage(THREE.DynamicDrawUsage);
-  geom.setAttribute('aInstMeta', metaAttr);
-
-  const mesh = new THREE.InstancedMesh(geom, material, capacity);
-  mesh.name = `prop_${id}`;
-  mesh.count = 0;
-  mesh.frustumCulled = false;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const lightingCode = id === 'kiosk' ? -2
     : id.startsWith('bus_stop_') ? -3
     : id === 'zebra_crossing' ? CROSSING : -1;
-  return { mesh, meta, metaAttr, capacity, cullDist, isLamp, lightWarmth, lightingCode, count: 0 };
+  return { ...createPool(sourceGeom, material, capacity, `prop_${id}`), cullDist, isLamp, lightWarmth, lightingCode };
 }
 
 /**
@@ -303,13 +288,7 @@ export class StreetPropRenderer {
     }
 
     for (let i = 0; i < this.pools.length; i += 1) {
-      const pool = this.pools[i]!;
-      pool.mesh.count = pool.count;
-      pool.mesh.visible = pool.count > 0;
-      if (pool.count > 0) {
-        pool.mesh.instanceMatrix.needsUpdate = true;
-        pool.metaAttr.needsUpdate = true;
-      }
+      flushPool(this.pools[i]!);
     }
     this.refreshSignals(time);
     this.visibleProps = total;

@@ -6,6 +6,7 @@ Reads:
   - ~/Desktop/kyiv_map/osm_cache/kyiv_props.jsonl (cached transit_stop points)
   - ~/Desktop/kyiv_map/blosm_cache/terrain/N50E030.hgt.gz
   - public/world/kyiv_center_visual.glb & tools/kyiv/landmarks/survey.json
+  - public/world/manifest.json & landmark bridge LOD0 carriageways
 
 Writes:
   - public/world/traffic/transit_routes.bin (KTRN v1)
@@ -25,11 +26,13 @@ from pyproj import Proj
 import shapely as sh
 
 sys.path.insert(0, str(Path(__file__).parent))
+from bridge_decks import BridgeDeckSampler, align_bridge_decks
 from generate_vegetation import (
     CACHE,
     CENTER_VISUAL,
     HGT,
     SURVEY_JSON,
+    WORLD_MANIFEST,
     TerrainSampler,
 )
 
@@ -202,16 +205,7 @@ def main():
 
     print("Loading terrain sampler & bridge corridors...", flush=True)
     terrain = TerrainSampler(HGT, CENTER_VISUAL)
-    bridge_corridors = []
-    if SURVEY_JSON.exists():
-        sdoc = json.loads(SURVEY_JSON.read_text())
-        for info in sdoc.values():
-            if not isinstance(info, dict):
-                continue
-            for coords in (info.get("lines") or {}).values():
-                if isinstance(coords, list) and len(coords) >= 2:
-                    bridge_corridors.append(sh.LineString(coords).buffer(24.0))
-    bridge_union = sh.union_all(bridge_corridors) if bridge_corridors else None
+    decks = BridgeDeckSampler(WORLD_MANIFEST, SURVEY_JSON)
 
     # 1. Load cached transit stop positions
     stops: list[tuple[float, float]] = []
@@ -333,7 +327,7 @@ def main():
             pts_3d: list[tuple[float, float, float]] = []
             for px, pz in simp:
                 ty = terrain.height(px, pz)
-                if bridge_union is not None and bridge_union.contains(sh.Point(px, pz)):
+                if decks.in_bridge_corridor(px, pz):
                     py = max(ty, 9.5) + 0.08
                 else:
                     py = ty + 0.05
@@ -395,7 +389,12 @@ def main():
             ))
             mode_counts[MODE_NAMES[mode]] += 1
 
-    align_electric_routes(routes_meta, all_points, bridge_union)
+    align_electric_routes(routes_meta, all_points, decks.corridor_union)
+    for start, count, _, _, _, mode, *_ in routes_meta:
+        if mode not in (MODE_TRAM_CLASSIC, MODE_TRAM_MODERN):
+            route = all_points[start:start + count]
+            align_bridge_decks(route, [decks.deck_height(x, z) for x, _, z in route], terrain=terrain)
+            all_points[start:start + count] = route
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     buf = bytearray()
     buf.extend(
