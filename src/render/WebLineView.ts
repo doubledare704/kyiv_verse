@@ -3,30 +3,15 @@ import {
   createActorWashMaterial,
   ensureWashGeometryAttributes,
 } from './materialBinder';
-import {
-  WeaveKind,
-  type RenderFrameSnapshot,
-  type SharedWashUniforms,
-  type SurfaceBindingSpec,
+import { PlayerRig } from './PlayerRig';
+import type {
+  RenderFrameSnapshot,
+  SharedWashUniforms,
 } from './types';
 
 const WEB_SEGMENTS = 36;
 const CAST_FLIGHT_SECONDS = 0.1;
 const RECOIL_SECONDS = 0.18;
-
-const ACTOR_SUIT_PRIMARY: SurfaceBindingSpec = {
-  kind: WeaveKind.Cloth,
-  glow: 0,
-  grip: 1.0,
-  defaultColor: [0.84, 0.14, 0.22],
-};
-
-const ACTOR_SUIT_SECONDARY: SurfaceBindingSpec = {
-  kind: WeaveKind.Cloth,
-  glow: 0,
-  grip: 1.0,
-  defaultColor: [0.11, 0.14, 0.34],
-};
 
 const WEB_RIBBON_VERT = /* glsl */ `
 attribute float aWidth;
@@ -73,6 +58,7 @@ function smoothstep(x: number, edge0: number, edge1: number): number {
  */
 export class WebLineView {
   readonly group: THREE.Group;
+  readonly playerRig: PlayerRig;
   readonly playerRoot: THREE.Group;
   readonly webMesh: THREE.Mesh;
 
@@ -82,7 +68,6 @@ export class WebLineView {
   private readonly webUniforms: WebRibbonUniforms;
   private readonly webPositions: Float32Array;
   private readonly webPositionAttr: THREE.BufferAttribute;
-  private readonly disposedGeometries: THREE.BufferGeometry[] = [];
 
   // Persistent web-line animation state (visual only; never mutates gameplay)
   private active = false;
@@ -106,7 +91,8 @@ export class WebLineView {
     this.group.name = 'kyiv_player_and_web';
 
     this.actorMaterial = createActorWashMaterial(sharedUniforms, 'kyiv_runner_actor');
-    this.playerRoot = this.buildPlayerProxy();
+    this.playerRig = new PlayerRig(this.actorMaterial, ensureWashGeometryAttributes);
+    this.playerRoot = this.playerRig.root;
     this.group.add(this.playerRoot);
 
     // Pre-allocate ribbon geometry: (WEB_SEGMENTS + 1) * 2 vertices
@@ -165,70 +151,19 @@ export class WebLineView {
     this.group.add(this.webMesh);
   }
 
-  private buildPlayerProxy(): THREE.Group {
-    const root = new THREE.Group();
-    root.name = 'kyiv_player_proxy';
-
-    const addPart = (
-      geometry: THREE.BufferGeometry,
-      spec: SurfaceBindingSpec,
-      x: number,
-      y: number,
-      z: number,
-    ): THREE.Mesh => {
-      ensureWashGeometryAttributes(geometry, spec);
-      this.disposedGeometries.push(geometry);
-      const mesh = new THREE.Mesh(geometry, this.actorMaterial);
-      mesh.position.set(x, y, z);
-      root.add(mesh);
-      return mesh;
-    };
-
-    // Compact articulated runner silhouette (~1.75m tall, origin at feet)
-    addPart(new THREE.CapsuleGeometry(0.19, 0.42, 6, 12), ACTOR_SUIT_PRIMARY, 0, 1.05, 0);
-    addPart(new THREE.SphereGeometry(0.145, 12, 10), ACTOR_SUIT_PRIMARY, 0, 1.54, 0.02);
-    addPart(new THREE.CapsuleGeometry(0.065, 0.44, 4, 8), ACTOR_SUIT_SECONDARY, -0.27, 1.02, 0.04);
-    addPart(new THREE.CapsuleGeometry(0.065, 0.44, 4, 8), ACTOR_SUIT_SECONDARY, 0.27, 1.02, 0.04);
-    addPart(new THREE.CapsuleGeometry(0.085, 0.56, 4, 8), ACTOR_SUIT_SECONDARY, -0.11, 0.42, 0);
-    addPart(new THREE.CapsuleGeometry(0.085, 0.56, 4, 8), ACTOR_SUIT_SECONDARY, 0.11, 0.42, 0);
-
-    return root;
-  }
-
   /**
-   * Updates player proxy transform and dynamic web ribbon strictly from
+   * Updates articulated player rig and dynamic web ribbon strictly from
    * the immutable `RenderFrameSnapshot`. Zero heap allocations.
    */
   update(snapshot: RenderFrameSnapshot): void {
-    // 1. Update player proxy transform
-    this.playerRoot.position.set(
-      snapshot.playerPosition.x,
-      snapshot.playerPosition.y,
-      snapshot.playerPosition.z,
-    );
+    // 1. Update articulated character rig and pose
+    this.playerRig.update(snapshot);
 
-    const speed = Math.hypot(
-      snapshot.playerVelocity.x,
-      snapshot.playerVelocity.y,
-      snapshot.playerVelocity.z,
-    );
-    const leanPitch = snapshot.diving
-      ? 0.85
-      : snapshot.mode === 'swing'
-        ? Math.min(0.45, speed * 0.012)
-        : snapshot.playerPitch * 0.35;
-
-    this.playerRoot.rotation.set(leanPitch, snapshot.playerYaw, 0, 'YXZ');
-
-    // Compute world-space wrist anchor on the active hand
+    // Compute world-space wrist anchor on the active animated hand
     const handSide = snapshot.webHand;
     const cosYaw = Math.cos(snapshot.playerYaw);
     const sinYaw = Math.sin(snapshot.playerYaw);
-    this.wrist.set(
-      snapshot.playerPosition.x + handSide * 0.28 * cosYaw,
-      snapshot.playerPosition.y + 1.25,
-      snapshot.playerPosition.z - handSide * 0.28 * sinYaw,
-    );
+    this.playerRig.getWristWorldPosition(handSide, this.wrist);
 
     // 2. Update web ribbon state
     const anchor = snapshot.webActive ? snapshot.webAnchor : null;
@@ -365,10 +300,7 @@ export class WebLineView {
   }
 
   dispose(): void {
-    for (const geom of this.disposedGeometries) {
-      geom.dispose();
-    }
-    this.disposedGeometries.length = 0;
+    this.playerRig.dispose();
     this.actorMaterial.dispose();
     this.webGeometry.dispose();
     this.webMaterial.dispose();

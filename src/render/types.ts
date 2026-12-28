@@ -83,6 +83,13 @@ export interface RenderFrameSnapshot {
   readonly playerYaw: number;
   readonly playerPitch: number;
   readonly mode: PlayerMovementMode;
+  readonly move?: 'skid' | 'roll' | 'wallrun' | null;
+  readonly runSpeed?: number;
+  readonly modeAge?: number;
+  readonly wallNormal?: Vec3 | null;
+  readonly flow?: number;
+  readonly hang?: number;
+  readonly releaseAge?: number;
   readonly diving: boolean;
   readonly landingImpact: number;
   readonly webActive: boolean;
@@ -94,6 +101,7 @@ export interface RenderFrameSnapshot {
   readonly cameraLookAt: Vec3;
   readonly cameraFov: number;
   readonly cameraRoll?: number;
+  readonly cameraYaw?: number;
   readonly focusDistance: number;
 }
 

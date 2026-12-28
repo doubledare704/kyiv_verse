@@ -58,6 +58,24 @@ canvas {
   font-size: 11px;
 }
 
+#minimap {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 10;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  box-shadow: 0 8px 28px rgba(2, 6, 23, 0.55);
+  pointer-events: none;
+  user-select: none;
+}
+
+#minimap canvas {
+  display: block;
+  border-radius: 50%;
+}
+
 #attribution {
   position: fixed;
   right: 8px;

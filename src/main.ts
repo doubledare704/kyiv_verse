@@ -18,6 +18,7 @@ import { TrafficRenderer } from './render/TrafficRenderer';
 import { VegetationRenderer } from './render/VegetationRenderer';
 import type { PlayerMovementMode, RenderFrameSnapshot } from './render/types';
 import { WebLineView } from './render/WebLineView';
+import { Minimap } from './ui/Minimap';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
 import {
   ENVIRONMENT_QUALITY_PRESETS,
@@ -67,6 +68,13 @@ interface MutableRenderFrameSnapshot {
   playerYaw: number;
   playerPitch: number;
   mode: PlayerMovementMode;
+  move: 'skid' | 'roll' | 'wallrun' | null;
+  runSpeed: number;
+  modeAge: number;
+  wallNormal: Vec3 | null;
+  flow: number;
+  hang: number;
+  releaseAge: number;
   diving: boolean;
   landingImpact: number;
   webActive: boolean;
@@ -78,6 +86,7 @@ interface MutableRenderFrameSnapshot {
   readonly cameraLookAt: MutableVec3;
   cameraFov: number;
   cameraRoll: number;
+  cameraYaw: number;
   focusDistance: number;
 }
 
@@ -212,6 +221,10 @@ async function bootstrap(): Promise<void> {
 
   const webLineView = new WebLineView(pipeline.sharedUniforms);
   pipeline.scene.add(webLineView.group);
+  const minimap = new Minimap(
+    document.getElementById('minimap'),
+    document.getElementById('minimap-canvas') as HTMLCanvasElement | null,
+  );
 
   // Attempt to load production Kyiv district chunks; fall back to dev blockout if absent.
   let spawnPoint: Vec3 = DEFAULT_SPAWN;
@@ -242,6 +255,7 @@ async function bootstrap(): Promise<void> {
   try {
     const manifest = await fetchWorldManifest('/world/manifest.json');
     spawnPoint = manifest.spawnPoint;
+    minimap.setLandmarks(manifest);
     const loader = new ChunkLoader({ dracoDecoderPath: manifest.dracoDecoderPath });
     chunkLoader = loader;
     const city = new ChunkStream(manifest.chunks, spawnPoint, {
@@ -476,11 +490,12 @@ async function bootstrap(): Promise<void> {
   const hudSpan = document.querySelector('#hud span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>R</kbd> reset';
   }
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
   const renderAnchor: MutableVec3 = { x: 0, y: 0, z: 0 };
+  const renderWallNormal: MutableVec3 = { x: 0, y: 0, z: 0 };
   const renderSnapshot: MutableRenderFrameSnapshot = {
     time: 0,
     dt: 1 / 60,
@@ -489,6 +504,13 @@ async function bootstrap(): Promise<void> {
     playerYaw: Math.PI,
     playerPitch: 0,
     mode: 'air',
+    move: null,
+    runSpeed: 0,
+    modeAge: 0,
+    wallNormal: null,
+    flow: 0,
+    hang: 0,
+    releaseAge: 99,
     diving: false,
     landingImpact: 0,
     webActive: false,
@@ -500,6 +522,7 @@ async function bootstrap(): Promise<void> {
     cameraLookAt: { x: spawnPoint.x, y: spawnPoint.y + 1.4, z: spawnPoint.z },
     cameraFov: pipeline.camera.fov,
     cameraRoll: 0,
+    cameraYaw: 0,
     focusDistance: springCamera.focus,
   };
   const scratchForward = new THREE.Vector3();
@@ -532,6 +555,8 @@ async function bootstrap(): Promise<void> {
       trafficRenderer?.setQuality(nextQuality);
       transitSim?.setQuality(nextQuality);
       transitRenderer?.setQuality(nextQuality);
+    } else if (event.code === 'KeyM') {
+      minimap.cycleMode();
     }
   });
 
@@ -568,6 +593,20 @@ async function bootstrap(): Promise<void> {
       planarSpeed > 0.5 ? Math.atan2(snap.velocity.y, planarSpeed) * 0.4 : 0;
 
     renderSnapshot.mode = toRenderMode(snap.mode);
+    renderSnapshot.move = snap.move;
+    renderSnapshot.runSpeed = snap.runSpeed;
+    renderSnapshot.modeAge = snap.age;
+    if (snap.wallNormal !== null) {
+      renderWallNormal.x = snap.wallNormal.x;
+      renderWallNormal.y = snap.wallNormal.y;
+      renderWallNormal.z = snap.wallNormal.z;
+      renderSnapshot.wallNormal = renderWallNormal;
+    } else {
+      renderSnapshot.wallNormal = null;
+    }
+    renderSnapshot.flow = snap.flow;
+    renderSnapshot.hang = snap.hang;
+    renderSnapshot.releaseAge = snap.releaseAge;
     renderSnapshot.diving = snap.dive;
     renderSnapshot.landingImpact = snap.impact;
 
@@ -598,6 +637,7 @@ async function bootstrap(): Promise<void> {
 
     renderSnapshot.cameraFov = pipeline.camera.fov;
     renderSnapshot.cameraRoll = pipeline.camera.rotation.z;
+    renderSnapshot.cameraYaw = springCamera.yaw;
     renderSnapshot.focusDistance = focus;
 
     return renderSnapshot;
@@ -690,6 +730,7 @@ async function bootstrap(): Promise<void> {
 
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
+      minimap.update(frameSnapshot, roadGraph, transitSim);
       pipeline.render(frameSnapshot);
     },
   });
@@ -699,6 +740,7 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('beforeunload', () => {
     loop.stop();
     inputRig.dispose();
+    minimap.dispose();
     webLineView.dispose();
     envStreamer?.dispose();
     propStreamer?.dispose();
