@@ -5,7 +5,7 @@ Reads:
   - ~/Desktop/kyiv_map/blosm_cache/terrain/N50E030.hgt.gz
   - public/world/kyiv_center_visual.glb & public/world/manifest.json
   - tools/kyiv/landmarks/survey.json (bridge deck corridors)
-  - public/world/landmark_*_collider.glb (optional exact bridge deck height sampling)
+  - public/world/landmarks/*/visual_lod0.glb (carriageway grades)
 
 Writes:
   - public/world/traffic/road_<tileId>.bin (compact KRGD v1 binary per tile)
@@ -21,12 +21,11 @@ import struct
 import sys
 import zlib
 
-import numpy as np
 import osmium as osm
 from pyproj import Proj
-import shapely as sh
 
 sys.path.insert(0, str(Path(__file__).parent))
+from bridge_decks import BridgeDeckSampler, align_bridge_decks
 from generate_vegetation import (
     CACHE,
     CENTER_VISUAL,
@@ -171,73 +170,28 @@ def offset_polyline(pts: list[tuple[float, float]], right_offset: float) -> list
     return out
 
 
-class BridgeDeckSampler:
-    """Samples exact deck height from bridge collider GLBs when available, with abutment fallback."""
+def align_road_decks(tile_lanes, tile_points, samples, terrain):
+    """Share the same deck elevation at each connected lane end, even across tiles."""
+    joints = {}
+    for tid, lanes in tile_lanes.items():
+        for start, end, offset, *_ in lanes:
+            heights = samples.get((tid, offset))
+            if heights:
+                if heights[0] is not None:
+                    joints[start] = heights[0]
+                if heights[-1] is not None:
+                    joints[end] = heights[-1]
 
-    def __init__(self, manifest_chunks: list[dict], survey_path: Path):
-        self.boxes: list[tuple[float, float, float, float, object]] = []
-        self.corridors = []
-        if survey_path.exists():
-            sdoc = json.loads(survey_path.read_text())
-            for info in sdoc.values():
-                if not isinstance(info, dict):
-                    continue
-                for coords in (info.get("lines") or {}).values():
-                    if isinstance(coords, list) and len(coords) >= 2:
-                        self.corridors.append(sh.LineString(coords).buffer(24.0))
-        self.corridor_union = sh.union_all(self.corridors) if self.corridors else None
-
-        try:
-            import trimesh
-        except ImportError:
-            return
-
-        for c in manifest_chunks:
-            if not c["id"].startswith("landmark_") or c.get("surfaceTag") != "bridge":
+    for tid, lanes in tile_lanes.items():
+        for start, end, offset, count, *_ in lanes:
+            heights = samples.get((tid, offset))
+            if heights is None and start not in joints and end not in joints:
                 continue
-            col_url = c.get("colliderUrl")
-            if not col_url:
-                continue
-            p = REPO / "public" / col_url.lstrip("/")
-            if not p.exists():
-                continue
-            try:
-                scene = trimesh.load(str(p), force="mesh")
-                if scene is None or len(scene.vertices) == 0:
-                    continue
-                b = c["bounds"]
-                self.boxes.append((
-                    b["min"]["x"] - 4.0,
-                    b["min"]["z"] - 4.0,
-                    b["max"]["x"] + 4.0,
-                    b["max"]["z"] + 4.0,
-                    scene,
-                ))
-            except Exception:
-                continue
-
-    def in_bridge_corridor(self, x: float, z: float) -> bool:
-        if self.corridor_union is None:
-            return False
-        return bool(self.corridor_union.contains(sh.Point(x, z)))
-
-    def deck_height(self, x: float, z: float, min_y: float) -> float | None:
-        for minx, minz, maxx, maxz, mesh in self.boxes:
-            if minx <= x <= maxx and minz <= z <= maxz:
-                try:
-                    locs, _ri, _ti = mesh.ray.intersects_location(
-                        ray_origins=np.array([[x, 180.0, z]], dtype=np.float64),
-                        ray_directions=np.array([[0.0, -1.0, 0.0]], dtype=np.float64),
-                        multiple_hits=True,
-                    )
-                    if len(locs) > 0:
-                        # Choose highest hit within plausible deck height (< 48 m above datum)
-                        valid = [float(loc[1]) for loc in locs if min_y <= loc[1] <= 48.0]
-                        if valid:
-                            return max(valid)
-                except Exception:
-                    continue
-        return None
+            heights = list(heights) if heights else [None] * count
+            heights[0], heights[-1] = joints.get(start), joints.get(end)
+            points = tile_points[tid][offset:offset + count]
+            align_bridge_decks(points, heights, allow_isolated=True, terrain=terrain)
+            tile_points[tid][offset:offset + count] = points
 
 
 def main():
@@ -248,8 +202,7 @@ def main():
     print("Loading terrain & bridge samplers...", flush=True)
     terrain = TerrainSampler(HGT, CENTER_VISUAL)
     manifest = json.loads(WORLD_MANIFEST.read_text())
-    bridge_sampler = BridgeDeckSampler(manifest["chunks"], SURVEY_JSON)
-    print(f"Loaded {len(bridge_sampler.boxes)} bridge collider meshes.", flush=True)
+    bridge_sampler = BridgeDeckSampler(WORLD_MANIFEST, SURVEY_JSON)
 
     tile_boxes = {}
     for c in manifest["chunks"]:
@@ -331,6 +284,7 @@ def main():
     tile_lanes: dict[str, list[tuple]] = {tid: [] for tid in tile_boxes}
     tile_points: dict[str, list[tuple[float, float, float]]] = {tid: [] for tid in tile_boxes}
     tile_signals: dict[str, int] = defaultdict(int)
+    deck_samples = {}
     bridge_lane_count = 0
     signal_lane_count = 0
     class_counts: Counter[int] = Counter()
@@ -366,26 +320,21 @@ def main():
         if not tid:
             return
 
-        # Elevate points (exact bridge deck raycast or smooth abutment interpolation on bridges)
+        # Keep the endpoint ramp for unmapped spans. Only mapped bridge ways
+        # sample the deck itself, so crossing streets can pass underneath it.
         pts_3d: list[tuple[float, float, float]] = []
         any_bridge = is_bridge or bridge_sampler.in_bridge_corridor(mx, mz)
         if any_bridge:
-            y0 = terrain.height(off_pts[0][0], off_pts[0][1])
-            y1 = terrain.height(off_pts[-1][0], off_pts[-1][1])
-            deck_y_start = bridge_sampler.deck_height(off_pts[0][0], off_pts[0][1], max(y0, 4.0))
-            deck_y_end = bridge_sampler.deck_height(off_pts[-1][0], off_pts[-1][1], max(y1, 4.0))
-            base0 = deck_y_start if deck_y_start is not None else max(y0, 9.5)
-            base1 = deck_y_end if deck_y_end is not None else max(y1, 9.5)
-            n = len(off_pts)
+            base0 = max(terrain.height(*off_pts[0]), 9.5)
+            base1 = max(terrain.height(*off_pts[-1]), 9.5)
             for k, (px, pz) in enumerate(off_pts):
-                ty = terrain.height(px, pz)
-                dy = bridge_sampler.deck_height(px, pz, max(ty, 4.0))
-                if dy is not None:
-                    py = dy + 0.05
-                else:
-                    t = k / max(1, n - 1)
-                    py = max(ty, base0 * (1.0 - t) + base1 * t) + 0.05
+                t = k / (len(off_pts) - 1)
+                py = max(terrain.height(px, pz), base0 * (1.0 - t) + base1 * t) + 0.05
                 pts_3d.append((px, py, pz))
+            if is_bridge:
+                heights = [bridge_sampler.deck_height(x, z) for x, z in off_pts]
+                if any(h is not None for h in heights):
+                    deck_samples[tid, len(tile_points[tid])] = heights
         else:
             for px, pz in off_pts:
                 pts_3d.append((px, terrain.height(px, pz) + 0.03, pz))
@@ -469,6 +418,7 @@ def main():
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
 
+    align_road_decks(tile_lanes, tile_points, deck_samples, terrain)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest_tiles = []
     total_lanes = 0

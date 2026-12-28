@@ -1,5 +1,5 @@
 // Environment profiling routes against Vite dev:
-//   BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs [capped|uncapped] [out.json]
+//   BASE_URL=http://127.0.0.1:5173/ node tools/kyiv/env_profile.cjs [capped|uncapped|endurance] [out.json]
 // Instruments src/main.ts in-memory so zero probe hooks ship in production.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -289,6 +289,15 @@ async function resources(page, session) {
     const { page, errors } = await open(browser);
     const session = await page.context().newCDPSession(page);
     out.startMs = Math.round(await page.evaluate(() => probe.ready));
+    if (process.argv[2] === 'endurance') {
+      out.mode = 'endurance';
+      Object.assign(out, await require('./env_endurance.cjs')(page, session, summary, resources));
+      out.errors = errors;
+      if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(out, null, 2) + '\n');
+      console.table(out.routes);
+      assert.deepEqual(errors, []);
+      return;
+    }
     for (const [name, route] of Object.entries(ROUTES)) {
       console.log('Route:', name);
       out.routes[name] = await fly(page, route);

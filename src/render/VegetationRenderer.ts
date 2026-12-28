@@ -1,3 +1,4 @@
+import { createPool, flushPool, type InstancedPool } from './InstancedPool.ts';
 import { chooseTreeLod, includeGround, treeFits, VARIANT_COUNTS } from './VegetationLod.ts';
 import { SeasonBlend } from './SeasonBlend.ts';
 import * as THREE from 'three';
@@ -17,55 +18,6 @@ const TREE_BUCKET_CAP = [700, 1400, 3200, 6000] as const;
 const GROUND_BUCKET_CAP = 5000;
 const CLUSTER_BUCKET_CAP = 3500;
 const TWO_PI = Math.PI * 2;
-
-interface InstancedPool {
-  readonly mesh: THREE.InstancedMesh;
-  readonly meta: Float32Array;
-  readonly metaAttr: THREE.InstancedBufferAttribute;
-  readonly capacity: number;
-  readonly matrixRange: { start: number; count: number };
-  readonly metaRange: { start: number; count: number };
-  count: number;
-}
-
-function createPool(
-  sourceGeometry: THREE.BufferGeometry,
-  material: THREE.ShaderMaterial,
-  capacity: number,
-  name: string,
-): InstancedPool {
-  const geom = sourceGeometry.clone();
-  const meta = new Float32Array(capacity * 4);
-  const metaAttr = new THREE.InstancedBufferAttribute(meta, 4);
-  metaAttr.setUsage(THREE.DynamicDrawUsage);
-  geom.setAttribute('aInstMeta', metaAttr);
-
-  const mesh = new THREE.InstancedMesh(geom, material, capacity);
-  mesh.name = name;
-  mesh.count = 0;
-  mesh.frustumCulled = false; // We perform cell-level frustum culling ourselves.
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return {
-    mesh, meta, metaAttr, capacity, count: 0,
-    matrixRange: { start: 0, count: 0 },
-    metaRange: { start: 0, count: 0 },
-  };
-}
-
-function flushPool(pool: InstancedPool): void {
-  const { mesh, metaAttr, count, matrixRange, metaRange } = pool;
-  mesh.count = count;
-  mesh.visible = count > 0;
-  if (!count) return;
-
-  // Three clears updateRanges after upload. Reuse the same prefix descriptors on each rebuild.
-  matrixRange.count = count * mesh.instanceMatrix.itemSize;
-  metaRange.count = count * metaAttr.itemSize;
-  mesh.instanceMatrix.updateRanges[0] = matrixRange;
-  metaAttr.updateRanges[0] = metaRange;
-  mesh.instanceMatrix.needsUpdate = true;
-  metaAttr.needsUpdate = true;
-}
 
 function createClusterGeometry(): THREE.BufferGeometry {
   const geom = new THREE.OctahedronGeometry(1.0, 1);

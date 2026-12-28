@@ -1,0 +1,447 @@
+{
+  "centre": {
+    "start": {
+      "x": -15,
+      "y": 72.5793,
+      "z": 990
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9973,
+    "peakSpeed": 53.2464,
+    "anchor": {
+      "x": -0.5059,
+      "y": 97.1022,
+      "z": 942.4799
+    },
+    "end": {
+      "x": -13.8405,
+      "y": 89.521,
+      "z": 912.8794
+    },
+    "metresXZ": 77.1293
+  },
+  "podil": {
+    "start": {
+      "x": -238,
+      "y": 14.1964,
+      "z": -1791
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9864,
+    "peakSpeed": 49.4527,
+    "anchor": {
+      "x": -264.8161,
+      "y": 29.4274,
+      "z": -1841.6473
+    },
+    "end": {
+      "x": -284.3015,
+      "y": 12.7209,
+      "z": -1836.7674
+    },
+    "metresXZ": 65.1036
+  },
+  "obolon": {
+    "start": {
+      "x": -270,
+      "y": 5.8475,
+      "z": -5570
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9984,
+    "peakSpeed": 51.9394,
+    "anchor": {
+      "x": -237.4122,
+      "y": 39.4272,
+      "z": -5631.9757
+    },
+    "end": {
+      "x": -214.0761,
+      "y": 6.8955,
+      "z": -5627.5148
+    },
+    "metresXZ": 80.2212
+  },
+  "leftbank": {
+    "start": {
+      "x": 7400,
+      "y": 4.8717,
+      "z": 4724
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9999,
+    "peakSpeed": 54.5456,
+    "anchor": {
+      "x": 7342.0657,
+      "y": 36.4319,
+      "z": 4693.4713
+    },
+    "end": {
+      "x": 7341.2549,
+      "y": 4.5289,
+      "z": 4666.7793
+    },
+    "metresXZ": 82.0073
+  },
+  "holosiiv": {
+    "start": {
+      "x": -1146,
+      "y": 102.2053,
+      "z": 6554
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9997,
+    "peakSpeed": 51.6323,
+    "anchor": {
+      "x": -1197.8869,
+      "y": 128.7724,
+      "z": 6538.0872
+    },
+    "end": {
+      "x": -1225.742,
+      "y": 108.6171,
+      "z": 6552.8357
+    },
+    "metresXZ": 79.7505
+  },
+  "pivdennyi": {
+    "start": {
+      "x": 4170,
+      "y": -0.98,
+      "z": 5494
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9918,
+    "peakSpeed": 53.2318,
+    "anchor": {
+      "x": 4130.4055,
+      "y": 23.15,
+      "z": 5522.7535
+    },
+    "bridgeErrorM": 0.0002,
+    "end": {
+      "x": 4107.28,
+      "y": 10.7291,
+      "z": 5539.5472
+    },
+    "metresXZ": 77.5136
+  },
+  "darnytskyi": {
+    "start": {
+      "x": 4511,
+      "y": -0.98,
+      "z": 3227
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 66,
+    "releases": 1,
+    "peakTension": 0.9897,
+    "peakSpeed": 52.4512,
+    "anchor": {
+      "x": 4528.0251,
+      "y": 18.902,
+      "z": 3191.6235
+    },
+    "bridgeErrorM": 0.0002,
+    "end": {
+      "x": 4524.3935,
+      "y": 5.0376,
+      "z": 3149.9425
+    },
+    "metresXZ": 78.2128
+  },
+  "darnytsia_rail": {
+    "start": {
+      "x": 4213,
+      "y": -0.98,
+      "z": 3217
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9483,
+    "peakSpeed": 43.5972,
+    "anchor": {
+      "x": 4195.7642,
+      "y": 11.6142,
+      "z": 3258.6105
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 4187.5313,
+      "y": 2.8355,
+      "z": 3278.4862
+    },
+    "metresXZ": 66.5522
+  },
+  "paton": {
+    "start": {
+      "x": 3920,
+      "y": -0.98,
+      "z": 1990
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 75,
+    "releases": 1,
+    "peakTension": 0.995,
+    "peakSpeed": 57.3669,
+    "anchor": {
+      "x": 3963.9657,
+      "y": 21.0937,
+      "z": 1994.3627
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 3994.7142,
+      "y": 10.0153,
+      "z": 2018.1584
+    },
+    "metresXZ": 79.8443
+  },
+  "metro": {
+    "start": {
+      "x": 2960,
+      "y": -0.98,
+      "z": 158
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.942,
+    "peakSpeed": 47.6356,
+    "anchor": {
+      "x": 3012.8444,
+      "y": 13.4138,
+      "z": 149.6183
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 3027.2204,
+      "y": -1,
+      "z": 147.3381
+    },
+    "metresXZ": 68.0607
+  },
+  "venetian": {
+    "start": {
+      "x": 3534,
+      "y": -0.98,
+      "z": -360
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9533,
+    "peakSpeed": 44.9518,
+    "anchor": {
+      "x": 3576.7455,
+      "y": 12.6985,
+      "z": -333.7926
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 3591.4465,
+      "y": 1.0053,
+      "z": -324.7793
+    },
+    "metresXZ": 67.3839
+  },
+  "rusanivka_metro": {
+    "start": {
+      "x": 4183,
+      "y": -0.98,
+      "z": -302
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 86,
+    "releases": 1,
+    "peakTension": 0.8227,
+    "peakSpeed": 35.1596,
+    "anchor": {
+      "x": 4209.4112,
+      "y": 12.7813,
+      "z": -345.0778
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 4219.5473,
+      "y": -0.7991,
+      "z": -345.3907
+    },
+    "metresXZ": 56.7314
+  },
+  "glass": {
+    "start": {
+      "x": 269,
+      "y": 42.9867,
+      "z": -1174
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9978,
+    "peakSpeed": 55.249,
+    "anchor": {
+      "x": 226.1333,
+      "y": 70.8298,
+      "z": -1136.2219
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 226.6896,
+      "y": 60.8221,
+      "z": -1106.8619
+    },
+    "metresXZ": 79.358
+  },
+  "parkovyi": {
+    "start": {
+      "x": 704,
+      "y": -0.98,
+      "z": -1340
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9974,
+    "peakSpeed": 53.9825,
+    "anchor": {
+      "x": 661.2002,
+      "y": 23.7156,
+      "z": -1313.759
+    },
+    "bridgeErrorM": 0,
+    "end": {
+      "x": 636.8951,
+      "y": 7.6655,
+      "z": -1298.8573
+    },
+    "metresXZ": 78.7133
+  },
+  "havanskyi": {
+    "start": {
+      "x": 144,
+      "y": -0.98,
+      "z": -2746
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9537,
+    "peakSpeed": 41.6463,
+    "anchor": {
+      "x": 136.3532,
+      "y": 12.4164,
+      "z": -2697.7898
+    },
+    "bridgeErrorM": 0.0003,
+    "end": {
+      "x": 133.7752,
+      "y": 2.9904,
+      "z": -2681.5365
+    },
+    "metresXZ": 65.2694
+  },
+  "podilskyi": {
+    "start": {
+      "x": 780,
+      "y": -0.98,
+      "z": -3006
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9987,
+    "peakSpeed": 51.5466,
+    "anchor": {
+      "x": 766.4126,
+      "y": 25.65,
+      "z": -3058.6897
+    },
+    "bridgeErrorM": 0,
+    "end": {
+      "x": 739.2813,
+      "y": 5.5915,
+      "z": -3074.677
+    },
+    "metresXZ": 79.8407
+  },
+  "rybalskyi_rail": {
+    "start": {
+      "x": 1582,
+      "y": 6.9093,
+      "z": -4335
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9983,
+    "peakSpeed": 48.8381,
+    "anchor": {
+      "x": 1538.4182,
+      "y": 31.825,
+      "z": -4309.3617
+    },
+    "bridgeErrorM": 0.0001,
+    "end": {
+      "x": 1508.4818,
+      "y": 20.6635,
+      "z": -4316.1759
+    },
+    "metresXZ": 75.8898
+  },
+  "pivnichnyi": {
+    "start": {
+      "x": 740,
+      "y": -0.98,
+      "z": -5104
+    },
+    "surface": "terrain",
+    "steps": 125,
+    "attached": 88,
+    "releases": 1,
+    "peakTension": 0.9924,
+    "peakSpeed": 51.2391,
+    "anchor": {
+      "x": 787.3672,
+      "y": 22.7163,
+      "z": -5111.513
+    },
+    "bridgeErrorM": 0.0002,
+    "end": {
+      "x": 814.4022,
+      "y": 14.194,
+      "z": -5115.801
+    },
+    "metresXZ": 75.3323
+  }
+}

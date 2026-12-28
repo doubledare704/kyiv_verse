@@ -146,7 +146,12 @@ test('crossing keeps its yaw on terrain and ignores steep or non-terrain hits', 
     slope = incline;
     renderer.addTile(tile);
     renderer.update(camera, null, 0);
-    const matrix = renderer.group.children[0].instanceMatrix.array;
+    const mesh = renderer.group.children[0];
+    assert.deepEqual(mesh.instanceMatrix.updateRanges, [{ start: 0, count: 16 }]);
+    assert.deepEqual(mesh.geometry.getAttribute('aInstMeta').updateRanges, [{ start: 0, count: 4 }]);
+    mesh.instanceMatrix.clearUpdateRanges();
+    mesh.geometry.getAttribute('aInstMeta').clearUpdateRanges();
+    const matrix = mesh.instanceMatrix.array;
     assert.ok(Math.abs(matrix[4] - expected) < 1e-6);
     assert.equal(matrix[2], -1);
   }

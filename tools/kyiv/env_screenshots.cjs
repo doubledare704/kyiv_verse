@@ -12,6 +12,7 @@ const filter = process.argv[3] || '';
 const seasonal = process.argv[4] === 'seasons';
 // 'districts' captures summer day/night pairs across the Phase 7.2 street and park views.
 const districts = process.argv[4] === 'districts';
+const bridges = process.argv[4] === 'bridges';
 const vegetation = process.argv[4] === 'vegetation';
 const motion = process.argv[4] === 'motion';
 const qualities = ['high', 'ultra', 'low', 'medium'];
@@ -84,6 +85,7 @@ async function checkMovement(page) {
 
 async function main() {
   const bookmarks = vegetation ? path.join(__dirname, 'environment/vegetation_cameras.json')
+    : bridges ? path.join(__dirname, 'environment/bridge_cameras.json')
     : districts ? path.join(__dirname, 'environment/district_cameras.json') : CAMERAS_PATH;
   const cameras = JSON.parse(fs.readFileSync(bookmarks, 'utf8')).filter(c =>
     !filter || c.id.includes(filter) || c.name.toLowerCase().includes(filter.toLowerCase())
@@ -177,7 +179,7 @@ async function main() {
             if (hit.surfaceTag === 'terrain') return hit.point.y;
             y = hit.point.y - 0.05;
           }
-          return 25;
+          throw new Error(`No terrain beneath ${c.id} at (${x}, ${z}). Check the bookmark or specify an absolute elevation.`);
         };
 
         // Pre-stream the target tile first
