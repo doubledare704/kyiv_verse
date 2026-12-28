@@ -13,6 +13,7 @@ import type {
   TransitGeometrySet,
 } from '../world/traffic/PublicTransport.ts';
 import type { PlatformClearance, TramPlatform } from '../world/traffic/TramPlatforms.ts';
+import { sampleRoutePose } from '../world/traffic/PublicTransport.ts';
 import { TransitCorridors } from './TransitCorridors.ts';
 import type { SharedWashUniforms } from './types.ts';
 
@@ -100,6 +101,10 @@ function createBeamTexture(): THREE.CanvasTexture {
 export class PublicTransportRenderer {
   public readonly group = new THREE.Group();
 
+  private readonly routes: ParsedTransitRoutes;
+  private readonly end = new THREE.Vector3();
+  private readonly joint = new THREE.Vector3();
+  private readonly tangent = new THREE.Vector3();
   private readonly corridors: TransitCorridors;
   private readonly lib: TransitGeometrySet;
   private readonly material: THREE.ShaderMaterial;
@@ -138,9 +143,10 @@ export class PublicTransportRenderer {
     initialQuality: EnvironmentQuality = 'high',
   ) {
     this.group.name = 'kyiv_public_transport_group';
+    this.routes = routes;
     this.lib = lib;
     this.corridors = new TransitCorridors(routes, platforms, clearance);
-    this.group.add(this.corridors.rails, this.corridors.wires, this.corridors.platforms);
+    this.group.add(this.corridors.wheels, this.corridors.rails, this.corridors.wires, this.corridors.supports, this.corridors.platforms);
     this.halfLengths = lib.catalog.transit.map((t) => t.length * 0.5);
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];
 
@@ -210,6 +216,7 @@ export class PublicTransportRenderer {
     const alpha = sim.getAlpha();
     const camX = camera.position.x;
     const camZ = camera.position.z;
+    this.corridors.wheels.count = 0;
     this.corridors.update(camX, camZ, this.preset.trafficMaxDist);
     const maxDistSq = Math.max(this.preset.trafficMaxDist + 180, 620) ** 2;
 
@@ -245,29 +252,49 @@ export class PublicTransportRenderer {
 
       const m4 = idx * 4;
       pool.meta[m4] = a.routeNumber;
-      pool.meta[m4 + 1] = a.mode === 2 ? 2 : 1;
+      pool.meta[m4 + 1] = a.mode;
+      const d = a.prevDist + (a.dist - a.prevDist) * alpha;
+      if (a.mode === 1 || a.mode === 5) {
+        // Reuse the trolley contact attributes for the outer section tangents.
+        const dir = a.mode === 5 ? 1 : a.dir;
+        const hinge = a.mode === 5 ? 4.1 : 1.95;
+        for (let side = -1; side <= 1; side += 2) {
+          const attr = side < 0 ? pool.left : pool.right;
+          const pivot = a.mode === 5 ? side * hinge : hinge;
+          const extent = a.mode === 5 ? 11.8 : 9.25;
+          sampleRoutePose(this.routes, a.routeIdx, d - dir * pivot, dir, this.joint, this.tangent);
+          sampleRoutePose(this.routes, a.routeIdx, d - dir * side * extent, dir, this.end, this.tangent);
+          this.end.sub(this.joint).multiplyScalar(side);
+          if (this.end.lengthSq() < 0.01 || a.terminalTime > 0) this.end.setFromMatrixColumn(this.scratchMat, 2);
+          this.end.normalize();
+          attr.setXYZ(idx, this.end.x, this.end.y, this.end.z);
+        }
+      }
       if (a.mode === 2) {
-        const d = a.prevDist + (a.dist - a.prevDist) * alpha;
         const tip = this.scratchPos;
-        this.corridors.contact(a.routeIdx, d, a.dir, -1, tip);
+        this.corridors.collector(a.routeIdx, d, a.dir, -1, this.scratchMat, tip);
         pool.left.setXYZ(idx, tip.x, tip.y, tip.z);
-        this.corridors.contact(a.routeIdx, d, a.dir, 1, tip);
+        this.corridors.collector(a.routeIdx, d, a.dir, 1, this.scratchMat, tip);
         pool.right.setXYZ(idx, tip.x, tip.y, tip.z);
       }
-      pool.meta[m4 + 2] = 1.0;
+      if (a.mode >= 4 && dSq <= LOD0_DIST_SQ) this.corridors.addWheels(a.routeIdx, d);
+      const doors = a.mode >= 4 && (a.dwellTimer > 0 || a.terminalTime > 0)
+        ? this.corridors.boardingSide(this.scratchInterp.x, this.scratchInterp.y, this.scratchInterp.z, yaw) : 0;
+      pool.meta[m4 + 2] = a.dir * (2 + doors);
       pool.meta[m4 + 3] = a.braking ? 3.0 : 2.0;
       visCount += 1;
 
       if (night > 0.08 && dSq <= BEAM_MAX_DIST_SQ && beamCount < MAX_BEAMS) {
-        const fx = -Math.sin(yaw);
-        const fz = -Math.cos(yaw);
+        const beamYaw = a.mode >= 4 && a.dir < 0 ? yaw + Math.PI : yaw;
+        const fx = -Math.sin(beamYaw);
+        const fz = -Math.cos(beamYaw);
         const forwardOff = (this.halfLengths[a.mode] ?? 6.0) + 5.8;
         this.scratchBeamPos.set(
           this.scratchInterp.x + fx * forwardOff,
           this.scratchInterp.y + 0.16,
           this.scratchInterp.z + fz * forwardOff,
         );
-        this.scratchBeamQuat.setFromAxisAngle(this.scratchUp, yaw).multiply(this.scratchBeamRotX);
+        this.scratchBeamQuat.setFromAxisAngle(this.scratchUp, beamYaw).multiply(this.scratchBeamRotX);
         this.scratchMat.compose(this.scratchBeamPos, this.scratchBeamQuat, this.scratchBeamScale);
         this.beamMesh.setMatrixAt(beamCount++, this.scratchMat);
       }
@@ -280,7 +307,7 @@ export class PublicTransportRenderer {
       if (p0.count > 0) {
         p0.mesh.instanceMatrix.needsUpdate = true;
         p0.metaAttr.needsUpdate = true;
-        if (i === 2) p0.left.needsUpdate = p0.right.needsUpdate = true;
+        if (i === 1 || i === 2 || i === 5) p0.left.needsUpdate = p0.right.needsUpdate = true;
       }
       const p1 = this.lod1Pools[i]!;
       p1.mesh.count = p1.count;
@@ -288,10 +315,11 @@ export class PublicTransportRenderer {
       if (p1.count > 0) {
         p1.mesh.instanceMatrix.needsUpdate = true;
         p1.metaAttr.needsUpdate = true;
-        if (i === 2) p1.left.needsUpdate = p1.right.needsUpdate = true;
+        if (i === 1 || i === 2 || i === 5) p1.left.needsUpdate = p1.right.needsUpdate = true;
       }
     }
 
+    this.corridors.wheels.instanceMatrix.needsUpdate = true;
     this.beamMat.opacity = night * 0.48;
     this.beamMesh.count = beamCount;
     this.beamMesh.visible = beamCount > 0 && night > 0.08;

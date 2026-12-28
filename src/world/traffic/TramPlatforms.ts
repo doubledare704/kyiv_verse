@@ -1,5 +1,5 @@
 import type { ParsedPropTile } from '../environment/EnvironmentTypes.ts';
-import { sampleRoutePose, type ParsedTransitRoutes } from './PublicTransport.ts';
+import { sampleTramPose, type ParsedTransitRoutes } from './PublicTransport.ts';
 
 export interface TramPlatform {
   readonly x: number;
@@ -18,11 +18,12 @@ export function tramPlatforms(routes: ParsedTransitRoutes): TramPlatform[] {
   const stops: TramPlatform[] = [];
   const pos = { x: 0, y: 0, z: 0 };
   const dir = { ...pos };
+  const rear = { ...pos };
   for (let r = 0; r < routes.routeCount; r++) {
     if (routes.mode[r]! < 4) continue;
     for (let s = 0; s < routes.stopCountPerRoute[r]!; s++) {
       const d = routes.stopDists[routes.stopOffset[r]! + s]!;
-      sampleRoutePose(routes, r, d, 1, pos, dir);
+      sampleTramPose(routes, r, d, pos, dir, rear);
       const { x, y, z } = pos;
       const length = Math.hypot(dir.x, dir.z);
       if (!length || stops.some(p => Math.hypot(x - p.x, z - p.z) < 2)) continue;
@@ -99,7 +100,7 @@ export class PlatformClearance {
       for (const item of items) {
         const dx = item.x - stop.x;
         const dz = item.z - stop.z;
-        const lateral = Math.abs(dx * stop.nx + dz * stop.nz - 2.95 * side);
+        const lateral = Math.abs(dx * stop.nx + dz * stop.nz - 2.75 * side);
         if (lateral > item.radius + 1.4) continue;
         const along = dx * stop.nz - dz * stop.nx;
         if (along > 0) max = Math.min(max, along - item.radius);

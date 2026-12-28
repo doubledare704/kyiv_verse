@@ -402,3 +402,40 @@ node tools/kyiv/env_profile.cjs capped /tmp/kyiv-73.json
 Typecheck, production build, 38 Node tests, seven Python tests and the interrupted season/night check with eight Mariinsky captures passed. Vite continues to warn about chunk size.
 
 **Next step — Phase 8.** Reframe baseline cameras 08 and 09, run the full seasonal and day/night matrix, and complete extended cross-district gameplay and uncapped performance checks before the final report.
+
+## Phase 6D follow-up after Phase 7
+
+Based on merged Phase 7 at `8f0f85f`. This section supersedes the Phase 6D timing, recovery and transit descriptions above. KRGD, KTRN, GLBs, player movement, Phase 7 lighting and vegetation remain unchanged. The game uses the local [pole audit](phase6d/signals.csv) bundled by Vite. No runtime data service is required.
+
+### Signals and intersection queues
+
+- The full-city regression checks all 1,476 pole coordinates against the audit and the 249 released tiles. **1,410** bind to public approaches. The 37 cycleway, 19 service and eight missing-incoming-lane poles flash caution amber without displaying a walk indication. This is a visual fallback without observed Kyiv timing. Two construction poles stay off. While graph tiles are absent, ordinary poles remain dark and rebind on the next graph revision. A stationary-camera test covers both loading and unloading.
+- The 60 s cycle gives each road axis 20 s green, 3 s yellow and 1 s all-red. Both axes stay red for 8 s of exclusive walk and 4 s of clearance. The timing and crossing assignment are inferred. KRGD has no pedestrian controller programs or protected turn arrows.
+- Unsignalized through movements with nearly parallel or opposite headings and separate exits can share a junction. Roundabout circulation, commitment, road class, turn direction, arrival time and waiting time influence priority. Green admits through and right movements together, while left turns yield. All movements check exit room. These rules approximate conflicts using headings and lane identity. They do not resolve swept vehicle footprints or encode every legal priority.
+- New cars cannot spawn ahead of a stationary queue on the same lane. After 10 s a blocked driver looks for a clear non-return exit. Recovery can recycle an immobilized agent or one member of a closed chain of blocked cars after 35 s. Signalized members must have waited at least 65 s. Waiting for a light alone cannot expire a car.
+
+Three simulated minutes per district with the ultra cap gave the following results. Crossings count connected lane transitions at signalized ends. Wait measures consecutive time below 0.35 m/s.
+
+| District | Signal crossings | Red or walk violations | Longest wait |
+| --- | ---: | ---: | ---: |
+| Central Kyiv | 728 | 0 | 53.0 s |
+| Podil | 574 | 0 | 37.1 s |
+| Left Bank | 102 | 0 | 42.0 s |
+
+The 1,404 total is 12.4% below the original 1,602 with the shorter cycle. The first follow-up trial serialized green movements and reached 151.7 s of waiting on the Left Bank. The regression now requires a wait below one full cycle and at least 80 crossings in each of these specific fixtures.
+
+Extending those same runs to ten minutes per district produced 2,174, 1,804 and 267 crossings respectively, again with no red or walk violations. Peak waits rose to 98.1, 37.1 and 98.5 s. Queues can span more than one cycle under sustained load. The longer regression checks for stalls lasting two cycles. These figures come from deterministic simulation fixtures.
+
+### Transit and corridor geometry
+
+- Fifteen routes share an endpoint with compatible entry and exit headings. Vehicles continue through these seams, with wrapped interpolation for track samples and collector contact. Other routes brake to a six-second layover. Trams hold their physical orientation and exchange headlights and tail lights. Road vehicles make a timed in-place half turn where the data lacks a return loop. This fallback cannot establish a drivable turning radius. Stops and service schedules outside the mapped data remain approximate.
+- The [articulated bus](phase6d/articulated.jpg) and three-section modern tram sample separate route tangents at their GLB bellows in both LODs. The existing kinematic collision body stays rigid. Tight bends can still give a visible mismatch between the body and collider.
+- The tram centre and deck use the same chord between bogie samples. Near wheels sample the paired rails independently. A shaded [centre doorway](phase6d/boarding.jpg) indicates boarding only on the side of a fitted platform with sufficient width at the doorway. This is a visual cue, without moving panels or a passenger interior. Before streamed shelter and metro clearance, **367 of 368** tram stop projections have a usable deck. On KTRN route index 580 at 1,527.85 m both sides fail the track clearance check. Streamed obstacles can shorten or suppress additional decks.
+- [Reverse trolleybus contact](phase6d/reverse.jpg) uses the same offset polyline and sampled parabolic sag as the wires. Cantilever supports follow route vertices at approximately 28–34 m spacing, with shorter terminal spans. Sag peaks at 14 cm. Each collector searches up to 8 m of wire behind its roof attachment for the modeled rod length. Endpoints, tight bends and terminal rotation can limit reach. Supports have inferred roadside offsets and no surveyed foundations, obstacle clearance or collision. Overlapping route lines can still duplicate infrastructure.
+- The three diagnostic Chrome views isolate the transit group without post-processing, using controlled placement on released route indices 242, 590 and 381 respectively. The normal game pipeline was exercised separately in the seven-route profile.
+
+### Verification
+
+Typecheck, production build, 47 Node tests, seven Python tests and both road and transit binary verifiers passed. Vite retains its large-chunk warning. Repeat the commands from the original Phase 6D section using the current dev server URL and `docs/environment/phase6d/followup.json` for the profile output.
+
+The [final capped Chrome run](phase6d/followup.json) matched [Phase 7.3](phase7/vegetation/metrics.json) at 60 FPS on all seven routes, 16.7–16.8 ms p95 and no frames over 33.4 ms. Median draw calls rose by one in Holosiiv and on the Dnipro bridge and were unchanged elsewhere. Four post-GC cycles held at 18.8 MB JS heap and 167.3–167.4 MB backing storage, up about 0.2 MB and 0.7 MB respectively. The frame cap leaves GPU headroom unmeasured. The ten-minute simulation checks do not establish extended browser gameplay stability.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ParsedTransitRoutes } from '../world/traffic/PublicTransport.ts';
+import { routeDistance, TRANSIT_MAX_AGENTS, type ParsedTransitRoutes } from '../world/traffic/PublicTransport.ts';
 import { PlatformClearance, type TramPlatform } from '../world/traffic/TramPlatforms.ts';
 
 const WIRE_HEIGHT = 5.17;
@@ -27,6 +27,12 @@ export class TransitCorridors {
   private readonly incline = new THREE.Matrix4();
   private readonly stops: readonly TramPlatform[];
   readonly rails = pool('tram_rails', 0x777e87);
+  readonly wheels = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.29, 0.29, 0.135, 12),
+    new THREE.MeshBasicMaterial({ color: 0x363944 }), TRANSIT_MAX_AGENTS * 4);
+  readonly supports = pool('trolley_supports', 0x575864);
+  private readonly sag: Float32Array;
+  private readonly anchors = new Set<number>();
   readonly wires = pool('trolley_wires', 0x34323c);
   private readonly routes: ParsedTransitRoutes;
   private readonly start = new THREE.Vector3();
@@ -41,27 +47,94 @@ export class TransitCorridors {
   private lastRadius = 0;
 
   constructor(routes: ParsedTransitRoutes, stops: readonly TramPlatform[] = [], clearance = new PlatformClearance()) {
+    this.wheels.name = 'tram_wheels';
+    this.wheels.frustumCulled = false;
+    this.wheels.count = 0;
     this.clearance = clearance;
     this.stops = stops;
     this.routes = routes;
+    this.sag = new Float32Array(routes.cumDist.length);
+    for (let k = 0; k < routes.routeCount; k++) {
+      if (routes.mode[k] !== 2) continue;
+      let anchor = routes.pointOffset[k]!;
+      const last = anchor + routes.pointCountPerRoute[k]! - 1;
+      const d = routes.cumDist;
+      for (let j = anchor + 1; j <= last; j++) {
+        if (j !== last && d[j]! - d[anchor]! < 28) continue;
+        const span = d[j]! - d[anchor]!;
+        for (let i = anchor + 1; i < j; i++) {
+          const t = (d[i]! - d[anchor]!) / Math.max(span, 0.001);
+          this.sag[i] = Math.min(0.14, span * 0.005) * 4 * t * (1 - t);
+        }
+        anchor = j;
+      }
+    }
   }
 
   private offsetPoint(out: THREE.Vector3, i: number, first: number, last: number, width: number, height: number): void {
     const p = this.routes.points;
-    const a = Math.max(first, i - 3);
-    const b = Math.min(last, i + 3);
+    const closed = p[first] === p[last] && p[first + 2] === p[last + 2];
+    const a = i > first ? i - 3 : closed ? last - 3 : first;
+    const b = i < last ? i + 3 : closed ? first + 3 : last;
     const dx = p[b]! - p[a]!;
     const dz = p[b + 2]! - p[a + 2]!;
     const f = width / Math.max(0.001, Math.hypot(dx, dz));
-    out.set(p[i]! - dz * f, p[i + 1]! + height, p[i + 2]! + dx * f);
+    out.set(p[i]! - dz * f, p[i + 1]! + height - (height === WIRE_HEIGHT ? this.sag[i / 3]! : 0), p[i + 2]! + dx * f);
   }
 
-  // Interpolate the actual wire endpoints, including lateral shifts at bends.
-  contact(route: number, distance: number, dir: number, side: number, out: THREE.Vector3): void {
+  private support(i: number, first: number, last: number): void {
+    if (this.sag[i / 3] || this.supports.count + 2 > CAPACITY) return;
+    this.offsetPoint(this.start, i, first, last, 4.6, 0);
+    const key = Math.round(this.start.x) * 65536 + Math.round(this.start.z);
+    if (this.anchors.has(key)) return;
+    this.anchors.add(key);
+    const height = WIRE_HEIGHT + 0.08;
+    this.matrix.makeScale(0.13, height, 0.13).setPosition(
+      this.start.x, this.start.y + height / 2, this.start.z);
+    this.supports.setMatrixAt(this.supports.count++, this.matrix);
+    this.offsetPoint(this.end, i, first, last, -0.65, 0);
+    this.tangent.subVectors(this.end, this.start);
+    this.rotation.setFromUnitVectors(this.axis, this.tangent.normalize());
+    this.start.lerp(this.end, 0.5).y += height;
+    this.matrix.compose(this.start, this.rotation, this.scale.set(0.09, 0.12, 5.25));
+    this.supports.setMatrixAt(this.supports.count++, this.matrix);
+  }
+
+  // Solve the GLB rod length against the same piecewise-linear wire used for drawing.
+  collector(route: number, distance: number, dir: number, side: number,
+    transform: THREE.Matrix4, out: THREE.Vector3): void {
+    this.start.set(side * WIRE_OFFSET, 3.32, -0.2).applyMatrix4(transform);
+    let lo = 0;
+    let hi = this.routes.loop[route] ? 8 : Math.min(8, dir > 0 ? distance : this.routes.lengthMeters[route]! - distance);
+    for (let i = 0; i < 12; i++) {
+      const lag = (lo + hi) * 0.5;
+      this.trackPoint(route, distance - dir * lag, WIRE_OFFSET * dir * side, WIRE_HEIGHT, out);
+      if (out.distanceToSquared(this.start) < 4.6 ** 2 + 1.85 ** 2) lo = lag;
+      else hi = lag;
+    }
+  }
+
+  addWheels(route: number, distance: number): void {
+    const modern = this.routes.mode[route] === 5;
+    for (let axle = -1; axle <= 1; axle += 2) {
+      for (let side = -1; side <= 1; side += 2) {
+        const d = distance + axle * (modern ? 8.2 : 4);
+        this.trackPoint(route, d, side * 0.762, 0, this.start);
+        this.trackPoint(route, d, -side * 0.762, 0, this.tangent);
+        this.tangent.sub(this.start).normalize();
+        this.matrix.makeRotationY(Math.atan2(-this.tangent.z, this.tangent.x))
+          .multiply(this.incline.makeRotationZ(Math.PI / 2));
+        this.start.y += 0.29;
+        this.wheels.setMatrixAt(this.wheels.count++, this.matrix.setPosition(this.start));
+      }
+    }
+  }
+
+  private trackPoint(route: number, distance: number, width: number, height: number, out: THREE.Vector3): void {
     const r = this.routes;
     const first = r.pointOffset[route]!;
     const last = first + r.pointCountPerRoute[route]! - 1;
-    const d = THREE.MathUtils.clamp(distance - dir * 4.4, 0, r.lengthMeters[route]!);
+    const d = routeDistance(r, route, distance);
     let low = first;
     let high = last;
     while (high - low > 1) {
@@ -69,11 +142,27 @@ export class TransitCorridors {
       if (r.cumDist[mid]! < d) low = mid;
       else high = mid;
     }
-    const width = WIRE_OFFSET * dir * side;
-    this.offsetPoint(out, low * 3, first * 3, last * 3, width, WIRE_HEIGHT);
-    this.offsetPoint(this.end, high * 3, first * 3, last * 3, width, WIRE_HEIGHT);
+    this.offsetPoint(out, low * 3, first * 3, last * 3, width, height);
+    this.offsetPoint(this.end, high * 3, first * 3, last * 3, width, height);
     const span = r.cumDist[high]! - r.cumDist[low]!;
     out.lerp(this.end, (d - r.cumDist[low]!) / Math.max(0.001, span));
+  }
+
+  // Test the actual trimmed deck in its local frame, including streamed obstructions.
+  boardingSide(x: number, y: number, z: number, yaw: number): number {
+    const m = this.platforms.instanceMatrix.array;
+    for (let i = 0; i < this.platforms.count * 16; i += 16) {
+      const dx = m[i + 12]! - x;
+      const dy = m[i + 13]! - y;
+      const dz = m[i + 14]! - z;
+      const length = Math.hypot(m[i]!, m[i + 1]!, m[i + 2]!);
+      const along = (dx * m[i]! + dy * m[i + 1]! + dz * m[i + 2]!) / length;
+      const height = (dx * m[i + 4]! + dy * m[i + 5]! + dz * m[i + 6]!) / 0.32;
+      const lateral = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+      if (Math.abs(along) + 0.7 <= length / 2 && Math.abs(height) < 0.25 &&
+          Math.abs(Math.abs(lateral) - 2.75) < 0.22) return Math.sign(lateral);
+    }
+    return 0;
   }
 
   update(x: number, z: number, radius: number): void {
@@ -92,7 +181,7 @@ export class TransitCorridors {
       const flip = this.opposite.length > this.primary.length;
       const { length, shift } = flip ? this.opposite : this.primary;
       if (!length) continue;
-      const offset = flip ? -2.95 : 2.95;
+      const offset = flip ? -2.75 : 2.75;
       this.matrix.makeRotationY(stop.yaw).multiply(this.incline.makeRotationZ(stop.slope));
       this.matrix.scale(this.scale.set(length, 0.32, 2.8));
       this.matrix.setPosition(
@@ -103,7 +192,8 @@ export class TransitCorridors {
       this.platforms.setMatrixAt(this.platforms.count++, this.matrix);
     }
     this.platforms.instanceMatrix.needsUpdate = true;
-    this.rails.count = this.wires.count = 0;
+    this.anchors.clear();
+    this.rails.count = this.wires.count = this.supports.count = 0;
     const r = this.routes;
     for (let k = 0; k < r.routeCount; k++) {
       const mode = r.mode[k]!;
@@ -120,6 +210,10 @@ export class TransitCorridors {
         const dx = (p[i]! + p[i + 3]!) * 0.5 - x;
         const dz = (p[i + 2]! + p[i + 5]!) * 0.5 - z;
         if (dx * dx + dz * dz > reach * reach) continue;
+        if (wire) {
+          this.support(i, first, last);
+          if (i + 3 === last) this.support(last, first, last);
+        }
         for (let side = -1; side <= 1; side += 2) {
           const width = side * (wire ? WIRE_OFFSET : 0.762);
           // KTRN tram centres follow the rail head. Trolley poles end 5.17 m above the route.
@@ -138,11 +232,12 @@ export class TransitCorridors {
       }
     }
     this.rails.instanceMatrix.needsUpdate = true;
+    this.supports.instanceMatrix.needsUpdate = true;
     this.wires.instanceMatrix.needsUpdate = true;
   }
 
   dispose(): void {
-    for (const mesh of [this.rails, this.wires, this.platforms]) {
+    for (const mesh of [this.rails, this.wires, this.supports, this.platforms, this.wheels]) {
       mesh.removeFromParent();
       mesh.geometry.dispose();
       mesh.material.dispose();

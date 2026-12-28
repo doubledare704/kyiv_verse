@@ -12,6 +12,7 @@ uniform int lightCount;
 #endif
 #ifdef TRANSIT
   varying vec2 vPanel;
+  varying vec3 vLocal;
   // Each octal-style row occupies three bits, most significant row first.
   const int digits[10] = int[10](31599, 11415, 29671, 29647, 23497, 31183, 31215, 29257, 31727, 31695);
   float routePixel(float number, vec2 panel) {
@@ -158,6 +159,14 @@ void main() {
     if (part > 2.5 && part < 5.5 && vIndicator > 0.32) lit = vec3(2.1, 0.68, 0.04);
   #endif
   #ifdef TRANSIT
+    // Signed direction times (2 + boarding side). Only open at a fitted deck.
+    if (vMeta.g >= 4.0 && abs(vLocal.x) > 1.2 && abs(vLocal.z) < 0.68 && vLocal.y < 2.55) {
+      bool boarding = (abs(vMeta.b) - 2.0) * vLocal.x > 0.0;
+      bool frame = abs(vLocal.z) > 0.59 || vLocal.y > 2.45;
+      lit = frame ? vec3(0.12, 0.11, 0.10) :
+        boarding ? vec3(0.62, 0.45, 0.26) * (0.45 + night) :
+        abs(vLocal.z) < 0.035 ? vec3(0.04) : vec3(0.10, 0.17, 0.22);
+    }
     if (abs(part - 5.0) < 0.1) {
       lit = vec3(0.045, 0.038, 0.028) + vec3(1.65, 0.82, 0.09) * routePixel(vMeta.r, vPanel);
     }

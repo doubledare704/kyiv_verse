@@ -10,31 +10,55 @@ export function laneSignal(time: number, ref: LaneRef, crossing = false): Signal
   const { tile, laneIdx } = ref;
   const hash = junctionKey(ref);
   const ew = (tile.flags[laneIdx]! & FLAG_PHASE_EW) !== 0;
-  return getSignalState(time, ew !== crossing ? 1 : 0, hash);
+  if (crossing) {
+    const t = cycleTime(time, hash);
+    return t >= 48 && t < 56 ? 'green' : 'red';
+  }
+  return getSignalState(time, ew ? 1 : 0, hash);
 }
 
 export type SignalState = 'green' | 'yellow' | 'red';
 
-const CYCLE_SEC = 48;
+const CYCLE_SEC = 60;
 const HALF_CYCLE = 24;
 const GREEN_SEC = 20;
 const YELLOW_SEC = 3;
 
-/**
- * Deterministic global intersection signal controller (48 s cycle: 20 s green,
- * 3 s yellow, 1 s all-red per NS/EW phase), offset deterministically by intersection hash.
- */
+function cycleTime(time: number, hash: number): number {
+  const offset = (hash & 0xff) * (CYCLE_SEC / 256);
+  return ((time + offset) % CYCLE_SEC + CYCLE_SEC) % CYCLE_SEC;
+}
+
+// Two vehicle phases followed by exclusive walk and four seconds to clear.
 export function getSignalState(
   simTime: number,
   phaseGroup: number,
   nodeHash: number,
 ): SignalState {
-  const offset = (nodeHash & 0xff) * (CYCLE_SEC / 256);
-  const t = ((simTime + offset) % CYCLE_SEC + CYCLE_SEC) % CYCLE_SEC;
+  const t = cycleTime(simTime, nodeHash);
   const phaseStart = phaseGroup === 0 ? 0 : HALF_CYCLE;
   const local = ((t - phaseStart) % CYCLE_SEC + CYCLE_SEC) % CYCLE_SEC;
 
   if (local < GREEN_SEC) return 'green';
   if (local < GREEN_SEC + YELLOW_SEC) return 'yellow';
   return 'red';
+}
+
+// The audit and KPRP use the same centimetre-rounded pole coordinates.
+export type PoleStatus = 'cycleway' | 'service' | 'construction' | 'no public incoming lane' | 'pending';
+
+export function poleAudit(csv: string): (x: number, z: number) => PoleStatus {
+  const findings = new Map<string, PoleStatus>();
+  const key = (x: number, z: number) => Math.round(x * 100) + ',' + Math.round(z * 100);
+  for (const row of csv.split('\n')) {
+    const [, x, z, , finding] = row.split(',');
+    if (finding === 'cycleway' || finding === 'service' || finding === 'construction' ||
+        finding === 'no public incoming lane') findings.set(key(Number(x), Number(z)), finding);
+  }
+  return (x, z) => findings.get(key(x, z)) ?? 'pending';
+}
+
+export function cautionLens(status: PoleStatus, time: number): number {
+  if (status === 'pending' || status === 'construction') return -1;
+  return time % 1 < 0.5 ? 2 : -1;
 }

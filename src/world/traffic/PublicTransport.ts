@@ -27,6 +27,7 @@ export interface ParsedTransitRoutes {
   readonly routeNumber: Uint16Array;
   readonly mode: Uint8Array; // 0..5 matching transit catalog
   readonly lengthMeters: Float32Array;
+  readonly loop: Uint8Array;
   readonly minX: Float32Array;
   readonly minZ: Float32Array;
   readonly maxX: Float32Array;
@@ -97,6 +98,7 @@ export function parseTransitBinary(buffer: ArrayBuffer): ParsedTransitRoutes {
     points[p3 + 2] = view.getFloat32(o + 8, true);
   }
 
+  const loop = new Uint8Array(routeCount);
   const cumDist = new Float32Array(pointCount);
   for (let r = 0; r < routeCount; r += 1) {
     const off = pointOffset[r]!;
@@ -114,6 +116,16 @@ export function parseTransitBinary(buffer: ArrayBuffer): ParsedTransitRoutes {
       cumDist[off + k] = acc;
     }
     lengthMeters[r] = Math.max(acc, 1);
+    // A shared endpoint alone can also mean a return along the same road.
+    const a = off * 3;
+    const b = (off + cnt - 1) * 3;
+    if (cnt > 3 && points[a] === points[b] && points[a + 1] === points[b + 1] && points[a + 2] === points[b + 2]) {
+      const ax = points[a + 3]! - points[a]!;
+      const az = points[a + 5]! - points[a + 2]!;
+      const bx = points[b]! - points[b - 3]!;
+      const bz = points[b + 2]! - points[b - 1]!;
+      if (ax * bx + az * bz > 0.8 * Math.hypot(ax, az) * Math.hypot(bx, bz)) loop[r] = 1;
+    }
   }
 
   const stopDists = new Float32Array(stopCount);
@@ -131,7 +143,7 @@ export function parseTransitBinary(buffer: ArrayBuffer): ParsedTransitRoutes {
     stopCountPerRoute,
     routeNumber,
     mode,
-    lengthMeters,
+    lengthMeters, loop,
     minX,
     minZ,
     maxX,
@@ -231,6 +243,7 @@ export interface TransitAgent {
   speed: number;
   cruiseSpeed: number;
   dwellTimer: number;
+  terminalTime: number;
   lastStopIdx: number;
   braking: boolean;
   readonly prevPos: MutableVec3;
@@ -253,6 +266,7 @@ function createTransitAgent(): TransitAgent {
     speed: 0,
     cruiseSpeed: 9,
     dwellTimer: 0,
+    terminalTime: 0,
     lastStopIdx: -1,
     braking: false,
     prevPos: { x: 0, y: 0, z: 0 },
@@ -262,6 +276,12 @@ function createTransitAgent(): TransitAgent {
     prevPitch: 0,
     currPitch: 0,
   };
+}
+
+export function routeDistance(routes: ParsedTransitRoutes, route: number, distance: number): number {
+  const length = routes.lengthMeters[route]!;
+  if (routes.loop[route]) return ((distance % length) + length) % length;
+  return Math.max(0, Math.min(length, distance));
 }
 
 export function sampleRoutePose(
@@ -276,8 +296,7 @@ export function sampleRoutePose(
   const cnt = routes.pointCountPerRoute[routeIdx]!;
   const pts = routes.points;
   const cum = routes.cumDist;
-  const len = routes.lengthMeters[routeIdx]!;
-  const d = dist <= 0 ? 0 : dist >= len ? len : dist;
+  const d = routeDistance(routes, routeIdx, dist);
 
   let seg = off;
   let high = off + cnt - 1;
@@ -313,6 +332,26 @@ export function sampleRoutePose(
   outDir.z = dz * inv;
 }
 
+// Use a bogie-to-bogie chord for the rigid centre section across grade breaks.
+export function sampleTramPose(routes: ParsedTransitRoutes, route: number, distance: number,
+  pos: MutableVec3, dir: MutableVec3, rear: MutableVec3): void {
+  const reach = routes.mode[route] === 5 ? 3 : 4;
+  sampleRoutePose(routes, route, distance - reach, 1, rear, dir);
+  sampleRoutePose(routes, route, distance + reach, 1, pos, dir);
+  const dx = pos.x - rear.x;
+  const dy = pos.y - rear.y;
+  const dz = pos.z - rear.z;
+  const length = Math.hypot(dx, dy, dz);
+  if (length > 0.001) {
+    dir.x = dx / length;
+    dir.y = dy / length;
+    dir.z = dz / length;
+  }
+  pos.x = (pos.x + rear.x) / 2;
+  pos.y = (pos.y + rear.y) / 2;
+  pos.z = (pos.z + rear.z) / 2;
+}
+
 function lerpAngle(a: number, b: number, t: number): number {
   let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
   if (diff < -Math.PI) diff += Math.PI * 2;
@@ -335,6 +374,7 @@ export class PublicTransportSimulation {
   private scanCursor = 0;
 
   private readonly scratchPos: MutableVec3 = { x: 0, y: 0, z: 0 };
+  private readonly rear = { x: 0, y: 0, z: 0 };
   private readonly scratchDir: MutableVec3 = { x: 0, y: 0, z: -1 };
 
   public constructor(
@@ -426,6 +466,20 @@ export class PublicTransportSimulation {
 
       a.prevDist = a.dist;
 
+      // Trams change driving ends. Road vehicles turn slowly during layover.
+      if (a.terminalTime > 0) {
+        a.terminalTime = Math.max(0, a.terminalTime - dt);
+        if (a.mode < 4) {
+          sampleRoutePose(r, a.routeIdx, a.dist, a.dir, this.scratchPos, this.scratchDir);
+          const t = Math.min(1, Math.max(0, (5 - a.terminalTime) / 4));
+          const angle = Math.PI * t * t * (3 - 2 * t);
+          a.currYaw = Math.atan2(-this.scratchDir.x, -this.scratchDir.z) + angle;
+          a.currPitch = Math.asin(Math.max(-0.4, Math.min(0.4, this.scratchDir.y))) * Math.cos(angle);
+        }
+        if (!a.terminalTime) a.dir = a.dir === 1 ? -1 : 1;
+        continue;
+      }
+
       // Stop dwell
       if (a.dwellTimer > 0) {
         a.dwellTimer -= dt;
@@ -439,14 +493,23 @@ export class PublicTransportSimulation {
       const stopCnt = r.stopCountPerRoute[a.routeIdx]!;
 
       // Check upcoming stop along travel direction
-      let targetSpeed = a.cruiseSpeed;
-      let braking = false;
+      const inset = Math.min(routeLen / 2, a.mode === 5 ? 12 : a.mode === 4 ? 7 : a.mode === 2 ? 4.4 : 0);
+      const terminal = a.dir === 1 ? routeLen - inset : inset;
+      const loop = r.loop[a.routeIdx];
+      const remaining = loop ? Infinity : Math.max(0, (terminal - a.dist) * a.dir);
+      let targetSpeed = Math.min(a.cruiseSpeed, Math.sqrt(4.8 * remaining));
+      let braking = targetSpeed < a.speed;
       for (let k = 0; k < stopCnt; k += 1) {
         const s = a.dir === 1 ? k : stopCnt - 1 - k;
-        if (s === a.lastStopIdx) continue;
         const sd = r.stopDists[stopOff + s]!;
-        const ahead = (sd - a.dist) * a.dir;
-        if (ahead >= -1.0 && ahead < 42.0) {
+        if (s === a.lastStopIdx) {
+          const gap = Math.abs(sd - a.dist);
+          if (gap < 1 || (loop && routeLen - gap < 1)) continue;
+          a.lastStopIdx = -1;
+        }
+        let ahead = (sd - a.dist) * a.dir;
+        if (loop && ahead < -0.01) ahead += routeLen;
+        if (ahead >= -0.01 && ahead <= remaining + 0.01 && ahead < 42.0) {
           if (ahead <= Math.max(0.06, a.speed * dt)) {
             a.dist = sd;
             a.dwellTimer = STOP_DWELL_SEC;
@@ -472,18 +535,21 @@ export class PublicTransportSimulation {
       a.braking = braking || a.speed < 0.2;
       a.dist += a.speed * a.dir * dt;
 
-      // Ping-pong turnaround at route ends
-      if (a.dist >= routeLen) {
-        a.dist = routeLen;
-        a.dir = -1;
-        a.lastStopIdx = -1;
-      } else if (a.dist <= 0) {
-        a.dist = 0;
-        a.dir = 1;
-        a.lastStopIdx = -1;
+      if (loop) {
+        const wrapped = routeDistance(r, a.routeIdx, a.dist);
+        // Preserve the short interpolation path through the seam.
+        if (Math.abs(wrapped - a.prevDist) > routeLen / 2) a.prevDist -= a.dir * routeLen;
+        a.dist = wrapped;
+      } else if ((terminal - a.dist) * a.dir <= 0.01) {
+        a.dist = terminal;
+        a.speed = 0;
+        a.braking = true;
+        a.terminalTime = STOP_DWELL_SEC;
+        a.dwellTimer = 0;
       }
 
-      sampleRoutePose(r, a.routeIdx, a.dist, a.dir, this.scratchPos, this.scratchDir);
+      if (a.mode >= 4) sampleTramPose(r, a.routeIdx, a.dist, this.scratchPos, this.scratchDir, this.rear);
+      else sampleRoutePose(r, a.routeIdx, a.dist, a.dir, this.scratchPos, this.scratchDir);
       a.currPos.x = this.scratchPos.x;
       a.currPos.y = this.scratchPos.y;
       a.currPos.z = this.scratchPos.z;
@@ -517,7 +583,8 @@ export class PublicTransportSimulation {
         const len = r.lengthMeters[ri]!;
         const startDist = len * (((ri * 0.37) % 0.8) + 0.1);
         const dir: 1 | -1 = ri % 2 === 0 ? 1 : -1;
-        sampleRoutePose(r, ri, startDist, dir, this.scratchPos, this.scratchDir);
+        if (r.mode[ri]! >= 4) sampleTramPose(r, ri, startDist, this.scratchPos, this.scratchDir, this.rear);
+        else sampleRoutePose(r, ri, startDist, dir, this.scratchPos, this.scratchDir);
         const pdx = this.scratchPos.x - playerPos.x;
         const pdz = this.scratchPos.z - playerPos.z;
         if (pdx * pdx + pdz * pdz > DESPAWN_RADIUS * DESPAWN_RADIUS) continue;
@@ -533,7 +600,7 @@ export class PublicTransportSimulation {
         slot.dir = dir;
         slot.cruiseSpeed = this.cruiseByMode[mode] ?? 9;
         slot.speed = slot.cruiseSpeed * 0.8;
-        slot.dwellTimer = 0;
+        slot.dwellTimer = slot.terminalTime = 0;
         slot.lastStopIdx = -1;
         slot.braking = false;
         slot.prevPos.x = this.scratchPos.x;
