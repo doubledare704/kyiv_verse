@@ -1,6 +1,6 @@
 # Kyiv Environment Implementation Progress (Task 6)
 
-Last updated 2026-12-28 on `fix/phase-8-environment-verification`, based on `fb534f3`.
+Last updated 2026-12-28 on `main` (`6fa87bc`); all Task 6 phases (1–8, including 6B and 6D) are merged.
 
 ## Completed Phases
 
@@ -453,3 +453,24 @@ The [final capped Chrome run](phase6d/followup.json) matched [Phase 7.3](phase7/
 - [x] Refreshed screenshots and documentation. Typecheck, build, 47 Node tests, 15 Python tests and five binary verifiers passed. Vite still reports a large bundle.
 
 These checks cover local desktop Chrome. The gameplay runs were individual launches. Continuous player-controlled travel, mobile devices and longer-term memory behavior remain unverified.
+
+## Final Environment Asset Inventory
+
+Consolidated Section 25 deliverable summary across all merged Task 6 phases (1–8, including 6B street surfaces and 6D traffic/transit refinements).
+
+| Category | Generated count | Notes |
+|---|---:|---|
+| Trees | 846,257 | Plus 67,265 distant forest canopy clusters |
+| Shrubs / ground vegetation | 436,957 | Shrubs, hedges, reeds, undergrowth, grass, flowers, stumps, fallen branches |
+| Street lamps | 144,739 | Across residential, avenue, park, and historic fixtures |
+| Traffic signals | 1,476 | Poles (1,410 bound to public approaches, 64 amber fallback, 2 dark construction) |
+| Road signs | 14,855 | 10,351 street-prop signs + 4,504 6B parking signs |
+| Benches | 10,202 | `bench_park` |
+| Bus stops | 3,008 | 2,691 glass + 317 metal shelters |
+| Tram stops | 368 | Projected stops (366 distinct boarding platforms; 2,287 total snapped transit stops in KTRN) |
+| Parked vehicles | 337,891 | 87,914 surface lots + 249,977 curbside |
+| Road graph segments | 52,166 | Directed lanes (303,329 points, 667 bridge lanes) |
+| Signalized lane ends (KRGD) | 4,286 | In `public/world/traffic/manifest.json` |
+| Public transport routes | 596 | 207 city bus, 145 marshrutka, 133 trolleybus, 53 classic tram, 52 articulated bus, 6 modern tram |
+| Active simulated vehicles (caps) | Low 120 / Medium 200 / High 290 / Ultra 340 | Traffic + transit: 90+30, 150+50, 220+70, 260+80 |
+| Total environment asset size | 58.20 MB | 61,030,430 bytes (1.44 MB GLB libraries in `public/environment/`, 34.32 MB in `public/world/environment/`, 5.97 MB in `public/world/traffic/`, 16.48 MB in `public/world/kyiv_streets_*.glb`) |
