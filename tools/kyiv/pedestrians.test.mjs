@@ -16,10 +16,12 @@ import {
   PEDESTRIAN_MAX_SPEED,
   PEDESTRIAN_MIN_SPEED,
   PEDESTRIAN_PLAZA_ZONES,
+  PED_MIN_SEPARATION,
   PLAYER_DODGE_MAX_OFFSET,
   PLAYER_DODGE_RADIUS,
   PedestrianSimulation,
   SIDEWALK_CURB_OFFSET,
+  roadwayClearanceForRoadClass,
   sidewalkOffsetForRoadClass,
 } from '../../src/world/pedestrians/PedestrianSimulation.ts';
 
@@ -108,16 +110,20 @@ test('spawns sidewalk pedestrians offset laterally from road lanes with 1.2-1.7 
   assert.ok(active.length <= ENVIRONMENT_QUALITY_PRESETS.low.pedestrianMaxCount);
 
   const expectedOffset = sidewalkOffsetForRoadClass(1);
-  assert.ok(expectedOffset >= 3.0 + SIDEWALK_CURB_OFFSET);
+  assert.ok(expectedOffset >= 2.5 + SIDEWALK_CURB_OFFSET);
+  const clearance = roadwayClearanceForRoadClass(1);
+  // Lane points run north-to-south (0,10,-80) -> (0,10,80), so dir = (0, 0, +1).
+  // Right-hand curb axis = (-dirZ, dirX) = (-1, 0), so all sidewalk pedestrians stay outside -clearance.
   for (const ped of active) {
     assert.equal(ped.kind, 'sidewalk');
+    assert.equal(ped.sidewalkSide, 1);
     assert.ok(
       ped.speed >= PEDESTRIAN_MIN_SPEED && ped.speed <= PEDESTRIAN_MAX_SPEED,
       `speed ${ped.speed} out of range`,
     );
     assert.ok(
-      Math.abs(Math.abs(ped.currPos.x) - expectedOffset) < 0.05,
-      `expected lateral offset ~${expectedOffset}, got ${ped.currPos.x}`,
+      ped.currPos.x <= -clearance && ped.currPos.x >= -(expectedOffset + 2.5),
+      `expected right-curb offset in [${-(expectedOffset + 2.5)}, ${-clearance}], got ${ped.currPos.x}`,
     );
     assert.equal(ped.currPos.y, 10);
   }
@@ -237,4 +243,251 @@ test('spawns concentrated plaza strollers on Maidan and Kontraktova Square', () 
     `expected concentrated Kontraktova crowd, got ${kontraktovaPeds.length}`,
   );
   assert.ok(sim.getActiveCount() <= PEDESTRIAN_MAX_AGENTS);
+});
+
+test('never walks on oncoming or inner lanes of a 4-lane road', () => {
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('four_lane_tile', [
+      { roadClass: 1, points: [[-1.75, 0, -80], [-1.75, 0, 80]] },
+      { roadClass: 1, points: [[-5.0, 0, -80], [-5.0, 0, 80]] },
+      { roadClass: 1, points: [[1.75, 0, 80], [1.75, 0, -80]] },
+      { roadClass: 1, points: [[5.0, 0, 80], [5.0, 0, -80]] },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 5 });
+  const playerPos = { x: 0, y: 0, z: 0 };
+
+  for (let i = 0; i < 80; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, playerPos);
+    for (const ped of sim.getAgents()) {
+      if (!ped.active) continue;
+      assert.ok(
+        Math.abs(ped.currPos.x) > 5.0 + 2.5,
+        `pedestrian walked inside 4-lane roadway at x=${ped.currPos.x}`,
+      );
+    }
+  }
+  assert.ok(sim.getActiveCount() > 0, 'should spawn pedestrians on outer sidewalks');
+});
+
+test('turns around at cross-street intersection instead of stepping onto asphalt', () => {
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('cross_street_tile', [
+      { startHash: 1, endHash: 2, roadClass: 2, points: [[1.75, 0, -60], [1.75, 0, 60]] },
+      { startHash: 3, endHash: 4, roadClass: 2, points: [[-60, 0, 0], [60, 0, 0]] },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 5 });
+  const playerPos = { x: 0, y: 0, z: 25 };
+
+  for (let i = 0; i < 200; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, playerPos);
+    for (const ped of sim.getAgents()) {
+      if (!ped.active) continue;
+      if (Math.abs(ped.currPos.x) < 40) {
+        assert.ok(
+          Math.abs(ped.currPos.z) >= 2.5,
+          `pedestrian entered cross-street roadway at (${ped.currPos.x}, ${ped.currPos.z})`,
+        );
+      }
+    }
+  }
+  assert.ok(sim.getActiveCount() > 0, 'should keep pedestrians active on sidewalks');
+});
+
+test('player dodge never pushes a sidewalk pedestrian onto the roadway', () => {
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('dodge_curb_tile', [
+      { roadClass: 2, points: [[0, 0, -40], [0, 0, 40]] },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0 });
+  sim.step(PEDESTRIAN_FIXED_DT, { x: 0, y: 0, z: 0 }, 1);
+  const ped = sim.getAgents().find((a) => a.active);
+  assert.ok(ped, 'pedestrian should spawn');
+
+  // Lane points run +Z, so right-hand curb is -X. Place player on outer (building) side (-X).
+  const outerPlayer = { x: ped.currPos.x - 1.5, y: ped.currPos.y, z: ped.currPos.z };
+  const clearance = roadwayClearanceForRoadClass(2);
+
+  for (let i = 0; i < 20; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, outerPlayer, 1);
+    assert.ok(ped.dodgeOffset >= 0, `expected non-negative away-from-road dodge, got ${ped.dodgeOffset}`);
+    assert.ok(
+      Math.abs(ped.currPos.x) >= clearance,
+      `pedestrian pushed into roadway clearance: x=${ped.currPos.x}`,
+    );
+  }
+});
+
+test('plaza strollers never spawn on or cross a bisecting road', () => {
+  const maidan = PEDESTRIAN_PLAZA_ZONES.find((z) => z.id === 'maidan_nezalezhnosti');
+  assert.ok(maidan, 'Maidan plaza zone missing');
+
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('maidan_road_tile', [
+      {
+        roadClass: 1,
+        points: [
+          [maidan.x - 80, 22, maidan.z],
+          [maidan.x + 80, 22, maidan.z],
+        ],
+      },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'ultra', {
+    groundHeightFn: () => 22,
+  });
+  const clearance = roadwayClearanceForRoadClass(1);
+
+  for (let i = 0; i < 100; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: maidan.x, y: 22, z: maidan.z });
+    for (const ped of sim.getAgents()) {
+      if (!ped.active || ped.kind !== 'plaza') continue;
+      assert.ok(
+        Math.abs(ped.currPos.z - maidan.z) >= clearance,
+        `plaza stroller entered bisecting road at z=${ped.currPos.z} (road z=${maidan.z})`,
+      );
+    }
+  }
+  const plazaPeds = sim.getAgents().filter((a) => a.active && a.kind === 'plaza');
+  assert.ok(plazaPeds.length >= 15, `expected Maidan strollers away from road, got ${plazaPeds.length}`);
+});
+
+test('oncoming sidewalk pedestrians avoid each other and never overlap', () => {
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('oncoming_tile', [
+      { roadClass: 2, points: [[0, 0, -40], [0, 0, 40]] },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0 });
+  sim.step(PEDESTRIAN_FIXED_DT, { x: 20, y: 0, z: 0 }, 2);
+  // Step once more if needed so both slots are active
+  for (let i = 0; i < 6 && sim.getActiveCount() < 2; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: 20, y: 0, z: 0 }, 2);
+  }
+  const active = sim.getAgents().filter((a) => a.active);
+  assert.equal(active.length, 2, 'should have 2 active sidewalk pedestrians');
+
+  const [a, b] = active;
+  const base = sidewalkOffsetForRoadClass(2);
+  a.direction = 1;
+  a.distAlongLane = 32;
+  a.speed = 1.5;
+  a.lateralOffset = base;
+  a.laneJitter = 0;
+  a.dodgeOffset = 0;
+  a.pedAvoidOffset = 0;
+  a.currPos.x = -base;
+  a.currPos.z = -8;
+  a.prevPos.x = a.currPos.x;
+  a.prevPos.z = a.currPos.z;
+
+  b.direction = -1;
+  b.distAlongLane = 48;
+  b.speed = 1.5;
+  b.lateralOffset = base;
+  b.laneJitter = 0;
+  b.dodgeOffset = 0;
+  b.pedAvoidOffset = 0;
+  b.currPos.x = -base;
+  b.currPos.z = 8;
+  b.prevPos.x = b.currPos.x;
+  b.prevPos.z = b.currPos.z;
+
+  const clearance = roadwayClearanceForRoadClass(2);
+  for (let i = 0; i < 160; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: 25, y: 0, z: 0 }, 2);
+    const dist = Math.hypot(a.currPos.x - b.currPos.x, a.currPos.z - b.currPos.z);
+    assert.ok(
+      dist >= PED_MIN_SEPARATION - 0.05,
+      `oncoming pedestrians overlapped at tick ${i}: dist=${dist.toFixed(3)}`,
+    );
+    assert.ok(a.currPos.x <= -clearance, `ped A entered roadway at x=${a.currPos.x}`);
+    assert.ok(b.currPos.x <= -clearance, `ped B entered roadway at x=${b.currPos.x}`);
+  }
+});
+
+test('faster trailing pedestrian never clips through slower pedestrian ahead', () => {
+  const graph = new RoadGraph();
+  graph.addTile(
+    buildTestRoadTile('trailing_tile', [
+      { roadClass: 2, points: [[0, 0, -40], [0, 0, 40]] },
+    ]),
+  );
+
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0 });
+  for (let i = 0; i < 8 && sim.getActiveCount() < 2; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: 20, y: 0, z: 0 }, 2);
+  }
+  const active = sim.getAgents().filter((a) => a.active);
+  assert.equal(active.length, 2);
+
+  const [leader, trailer] = active;
+  const base = sidewalkOffsetForRoadClass(2);
+  leader.direction = 1;
+  leader.distAlongLane = 36;
+  leader.speed = 1.2;
+  leader.lateralOffset = base;
+  leader.laneJitter = 0;
+  leader.dodgeOffset = 0;
+  leader.pedAvoidOffset = 0;
+  leader.currPos.x = -base;
+  leader.currPos.z = -4;
+
+  trailer.direction = 1;
+  trailer.distAlongLane = 33.5;
+  trailer.speed = 1.7;
+  trailer.lateralOffset = base;
+  trailer.laneJitter = 0;
+  trailer.dodgeOffset = 0;
+  trailer.pedAvoidOffset = 0;
+  trailer.currPos.x = -base;
+  trailer.currPos.z = -6.5;
+
+  for (let i = 0; i < 120; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: 25, y: 0, z: 0 }, 2);
+    const dist = Math.hypot(leader.currPos.x - trailer.currPos.x, leader.currPos.z - trailer.currPos.z);
+    assert.ok(
+      dist >= PED_MIN_SEPARATION - 0.05,
+      `trailing pedestrian clipped leader at tick ${i}: dist=${dist.toFixed(3)}`,
+    );
+  }
+});
+
+test('plaza strollers maintain personal separation in a dense crowd', () => {
+  const maidan = PEDESTRIAN_PLAZA_ZONES.find((z) => z.id === 'maidan_nezalezhnosti');
+  assert.ok(maidan);
+  const graph = new RoadGraph();
+  const sim = new PedestrianSimulation(graph, 'ultra', {
+    groundHeightFn: () => 22,
+  });
+
+  for (let i = 0; i < 80; i += 1) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: maidan.x, y: 22, z: maidan.z });
+    const plaza = sim.getAgents().filter((a) => a.active && a.kind === 'plaza');
+    for (let p = 0; p < plaza.length; p += 1) {
+      for (let q = p + 1; q < plaza.length; q += 1) {
+        const dist = Math.hypot(
+          plaza[p].currPos.x - plaza[q].currPos.x,
+          plaza[p].currPos.z - plaza[q].currPos.z,
+        );
+        assert.ok(
+          dist >= PED_MIN_SEPARATION - 0.05,
+          `plaza strollers overlapped at tick ${i}: dist=${dist.toFixed(3)}`,
+        );
+      }
+    }
+  }
+  assert.ok(sim.getActiveCount() >= 25, 'should spawn dense Maidan crowd');
 });

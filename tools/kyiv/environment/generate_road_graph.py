@@ -23,6 +23,10 @@ import zlib
 
 import osmium as osm
 from pyproj import Proj
+import shapely as sh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from build import CENTER
 
 sys.path.insert(0, str(Path(__file__).parent))
 from bridge_decks import BridgeDeckSampler, align_bridge_decks
@@ -96,6 +100,30 @@ def parse_lanes(val: str | None) -> int:
         return 0
     m = re.match(r"^\s*(\d+)", val)
     return int(m.group(1)) if m else 0
+
+
+def parse_width(val: str | None) -> float:
+    if not val:
+        return 0.0
+    m = re.match(r"^\s*(\d+(?:\.\d+)?)", val)
+    return float(m.group(1)) if m else 0.0
+
+
+def rendered_half_width(hw: str, width_m: float, lane_count: int, in_center: bool) -> float:
+    """Return half-width (m) matching the rendered road mesh in center (Blosm) or grid tiles."""
+    if in_center:
+        if hw in ("motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link"):
+            return 4.5
+        if hw in ("secondary", "secondary_link"):
+            return 4.0
+        if hw in ("tertiary", "tertiary_link", "residential", "unclassified"):
+            return 3.5
+        if hw == "living_street":
+            return 2.0
+        return 3.5
+    default = 4.0 if hw in ("service", "living_street") else 7.0
+    w = min(28.0, width_m or (lane_count * 3.3 if lane_count > 0 else 0.0) or default)
+    return w * 0.5
 
 
 def node_hash(osm_nid: int, lane_parity: int) -> int:
@@ -216,8 +244,8 @@ def main():
 
     print("Reading Kyiv drivable roads & traffic signals from PBF...", flush=True)
     signal_nodes: set[int] = set()
-    raw_ways: list[tuple[list[int], list[tuple[float, float]], int, int, int, bool, bool, bool, int]] = []
-    # (nids, pts, road_class, speed_kmh, oneway_mode, is_bridge, is_roundabout, has_lanes_hint, lane_count)
+    raw_ways: list[tuple[list[int], list[tuple[float, float]], int, int, int, bool, bool, bool, int, str, float]] = []
+    # (nids, pts, road_class, speed_kmh, oneway_mode, is_bridge, is_roundabout, has_lanes_hint, lane_count, hw, width_m)
     node_degree: Counter[int] = Counter()
 
     fp = (
@@ -274,7 +302,8 @@ def main():
             ow = 0
         is_bridge = tags.get("bridge") == "yes"
         lane_count = parse_lanes(tags.get("lanes"))
-        raw_ways.append((nids, pts, rc, spd, ow, is_bridge, is_roundabout, lane_count >= 2, lane_count))
+        width_m = parse_width(tags.get("width"))
+        raw_ways.append((nids, pts, rc, spd, ow, is_bridge, is_roundabout, lane_count >= 2, lane_count, hw, width_m))
         for nid in nids:
             node_degree[nid] += 1
 
@@ -377,7 +406,8 @@ def main():
         class_counts[rc] += 1
 
     print("Building directed lanes...", flush=True)
-    for nids, pts, rc, spd, ow, is_bridge, is_roundabout, has_multi, lane_count in raw_ways:
+    sh.prepare(CENTER)
+    for nids, pts, rc, spd, ow, is_bridge, is_roundabout, has_multi, lane_count, hw, width_m in raw_ways:
         # Find split indices where node degree >= 2 or node is signalized
         splits = [0]
         for i in range(1, len(nids) - 1):
@@ -393,30 +423,35 @@ def main():
             seg_nids = nids[a : b + 1]
             seg_pts = pts[a : b + 1]
             s_nid, e_nid = seg_nids[0], seg_nids[-1]
+            smx, smz = seg_pts[len(seg_pts) // 2]
+            in_center = CENTER.contains(sh.Point(smx, smz))
+            half_w = rendered_half_width(hw, width_m, lane_count, in_center)
 
             if ow == 1:
-                if has_multi and rc <= 2 and lane_count >= 2:
+                if not in_center and has_multi and rc <= 2 and lane_count >= 2 and half_w >= 2.95:
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, -1.6)
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 1, 1.65)
                 else:
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, 0.0)
             elif ow == -1:
                 rev_pts = list(reversed(seg_pts))
-                if has_multi and rc <= 2 and lane_count >= 2:
+                if not in_center and has_multi and rc <= 2 and lane_count >= 2 and half_w >= 2.95:
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 0, -1.6)
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 1, 1.65)
                 else:
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 0, 0.0)
             else:
                 rev_pts = list(reversed(seg_pts))
-                if rc <= 2 and lane_count >= 4:
+                if not in_center and rc <= 2 and lane_count >= 4 and half_w >= 5.90:
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 1, 5.0)
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 1, 5.0)
-                else:
+                elif not in_center or half_w >= 3.05:
                     emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
                     emit_lane(e_nid, s_nid, rev_pts, rc, spd, is_bridge, is_roundabout, 0, 1.75)
+                else:
+                    emit_lane(s_nid, e_nid, seg_pts, rc, spd, is_bridge, is_roundabout, 0, 0.0)
 
     align_road_decks(tile_lanes, tile_points, deck_samples, terrain)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

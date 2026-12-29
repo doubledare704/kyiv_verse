@@ -1,18 +1,18 @@
 {
   "version": 1,
   "tileSize": 2100,
-  "totalLanes": 52166,
-  "totalPoints": 303329,
-  "totalSignals": 4286,
+  "totalLanes": 51898,
+  "totalPoints": 302403,
+  "totalSignals": 4218,
   "totalBridgeLanes": 667,
-  "totalBytes": 5108564,
+  "totalBytes": 5089948,
   "classCounts": {
     "0": 72,
-    "1": 7155,
-    "2": 9566,
+    "1": 7022,
+    "2": 9433,
     "3": 5457,
     "4": 28877,
-    "5": 1039
+    "5": 1037
   },
   "tiles": [
     {
@@ -22,10 +22,10 @@
       "maxX": 1050,
       "maxZ": 1050,
       "url": "/world/traffic/road_center.bin",
-      "bytes": 76472,
-      "laneCount": 1056,
-      "pointCount": 3906,
-      "signalCount": 209
+      "bytes": 57856,
+      "laneCount": 788,
+      "pointCount": 2980,
+      "signalCount": 141
     },
     {
       "id": "grid_-10_-1",

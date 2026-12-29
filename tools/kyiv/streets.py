@@ -322,7 +322,7 @@ def paving(tile):
             if None in levels:
                 continue
             mesh.solid(
-                [(x, h - 0.025, z) for (x, z), h in zip(curb, levels)],
+                [(x, h - 0.35, z) for (x, z), h in zip(curb, levels)],
                 [(x, h + 0.19, z) for (x, z), h in zip(curb, levels)],
                 "bcb5ac",
             )
