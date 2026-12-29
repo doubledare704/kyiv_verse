@@ -149,14 +149,14 @@
       "colliderUrl": "/world/landmarks/golden_gate/collider.glb",
       "bounds": {
         "min": {
-          "x": -859,
-          "y": 97,
-          "z": -435
+          "x": -842,
+          "y": 103,
+          "z": -445
         },
         "max": {
-          "x": -800,
-          "y": 145,
-          "z": -410
+          "x": -808,
+          "y": 137,
+          "z": -411
         }
       },
       "surfaceTag": "building",
@@ -5636,6 +5636,25 @@
         }
       },
       "surfaceTag": "building"
+    },
+    {
+      "id": "golden_gate_square",
+      "name": "Золотоворітський сквер",
+      "visualUrl": "/world/kyiv_golden_gate_square_visual.glb",
+      "colliderUrl": "/world/kyiv_golden_gate_square_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -915,
+          "y": 90,
+          "z": -502
+        },
+        "max": {
+          "x": -701,
+          "y": 152,
+          "z": -305
+        }
+      },
+      "surfaceTag": "prop"
     },
     {
       "id": "streets_center",

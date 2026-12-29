@@ -226,9 +226,13 @@ def ground_center_curbs():
         "byteLength": new_len,
     }
     pos_acc = gltf["accessors"][prim["attributes"]["POSITION"]]
-    pos_acc["count"] = int(len(verts))
-    pos_acc["min"] = [float(x) for x in verts.min(axis=0)]
-    pos_acc["max"] = [float(x) for x in verts.max(axis=0)]
+    # Draco can split shared vertices while re-encoding disconnected kerbs.
+    decoded = DracoPy.decode(encoded)
+    for accessor in prim["attributes"].values():
+        gltf["accessors"][accessor]["count"] = len(decoded.points)
+    gltf["accessors"][prim["indices"]]["count"] = decoded.faces.size
+    pos_acc["min"] = decoded.points.min(axis=0).tolist()
+    pos_acc["max"] = decoded.points.max(axis=0).tolist()
     gltf["buffers"][0]["byteLength"] = len(blob)
 
     # Re-pack GLB with 4-byte JSON padding.

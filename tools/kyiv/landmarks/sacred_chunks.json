@@ -122,14 +122,14 @@
     "colliderUrl": "/world/landmarks/golden_gate/collider.glb",
     "bounds": {
       "min": {
-        "x": -859,
-        "y": 97,
-        "z": -435
+        "x": -842,
+        "y": 103,
+        "z": -445
       },
       "max": {
-        "x": -800,
-        "y": 145,
-        "z": -410
+        "x": -808,
+        "y": 137,
+        "z": -411
       }
     },
     "surfaceTag": "building",

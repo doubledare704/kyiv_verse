@@ -82,7 +82,7 @@ def verify(folder, relation):
     squares = []
     edges = {}
     for chunk in manifest["chunks"]:
-        if chunk["id"].startswith("streets_"):
+        if chunk.get("surfaceTag") == "prop":
             for key in ("visualUrl", "colliderUrl"):
                 if key == "colliderUrl" and chunk[key] is None:
                     continue

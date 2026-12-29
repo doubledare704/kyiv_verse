@@ -142,3 +142,52 @@ building vertex sets match across visual and collider layers.
 `node tools/kyiv/routes.cjs [capped|uncapped] [out.json]` flies fixed routes past the landmarks and
 then streams the district out and in; a third argument such as `EF` flies only the bridge routes.
 `node tools/kyiv/landing.cjs` checks landing on every landmark and bridge.
+
+## Golden Gate and Zoloti Vorota
+
+Run `python tools/kyiv/golden_gate.py` from the project root after regenerating the
+center terrain, vegetation or street props. It reads the released center triangles,
+writes the square and fountain collider, and updates the center KVEG and KPRP files
+and vegetation totals. Repeating the same bake preserves existing plantings.
+Start from freshly generated environment tiles when changing the planting plan
+or relocating signs. Keep the separate `golden_gate_square` prop entry in
+`public/world/manifest.json` when assembling the world. The station façades in
+`src/render/GoldenGateMetro.ts` attach to this chunk. The monument is exported
+separately with the Blender command in `landmarks/sacred.py` and
+`--export --golden-gate`.
+
+The local OSM snapshot provides the gate footprint (way 27830130), fountain
+(1033341123), passage (23909966), crossings and station exits. The pole at the
+Volodymyrska intersection uses the original junction coordinates for signal timing.
+Both station entrances open the metro menu. Arrivals use the square entrance.
+The raised portcullis leaves a playable passage. The façade bays, fountain profile,
+greenery and paving are artistic approximations. Reference material includes the
+[Kyiv city guide](https://guide.kyivcity.gov.ua/places/zolotovoritskyy-skver),
+[Encyclopedia of Modern Ukraine](https://esu.com.ua/article-16975),
+[main entrance photograph](https://delo.ua/uk/transport/stanciyu-kiyivskogo-metro-zoloti-vorota-bude-zakrito-22-kvitnya-396167/)
+and [Volodymyrska entrance photograph](https://tvoemisto.tv/news/na_stantsiyah_metro_zoloti_vorota_ta_osokorky_vidkryyut_drugyy_vyhid_173111.html).
+
+### Street-facing architecture around the square
+
+`src/render/GoldenGateFrontages.ts` places architectural details on the released
+center wall edges. Each edge runs left to right from the viewer's position on
+the pavement. Endpoints include the street elevation, and roof heights use the
+same world datum. Recheck both after replacing the center GLBs. The existing
+building shells provide collision and the distant view. The detailed layer uses
+a shared instanced mesh, a window and lettering atlas drawn by
+`GoldenGateWindows.ts`, and a separate Sirotkin House roof mesh. Its nominal
+visibility range is 380 m from the square with 12% hysteresis.
+
+Street photographs used for visual reference include the following.
+
+- [Zolotovoritskyi Passage storefronts](https://commons.wikimedia.org/wiki/File:Золотоворотский_проезд_Киев_2012_01.jpg) and [paving](https://commons.wikimedia.org/wiki/File:Zolotovoritskyi_Driveway.jpg)
+- [1 Lysenka](https://commons.wikimedia.org/wiki/Category:1_Lysenka_Street,_Kyiv), [2 Lysenka](https://commons.wikimedia.org/wiki/Category:2_Lysenka_Street,_Kyiv) and [4 Lysenka](https://commons.wikimedia.org/wiki/Category:4_Lysenka_Street,_Kyiv)
+- [4 Yaroslaviv Val](https://commons.wikimedia.org/wiki/Category:4_Yaroslaviv_Val_Street) and [6 Yaroslaviv Val](https://commons.wikimedia.org/wiki/File:6_Yaroslaviv_Val_street,_Kyiv.jpg)
+- [Sirotkin House](https://commons.wikimedia.org/wiki/Category:39/24_Volodymyrska_Street,_Kyiv), [40/2 Volodymyrska](https://commons.wikimedia.org/wiki/Category:40/2_Volodymyrska_Street,_Kyiv), [41/27](https://commons.wikimedia.org/wiki/Category:41/27_Volodymyrska_Street,_Kyiv), [41](https://commons.wikimedia.org/wiki/Category:41_Volodymyrska_Street,_Kyiv) and [42](https://commons.wikimedia.org/wiki/Category:42_Volodymyrska_Street,_Kyiv)
+
+Business names and approximate positions follow the local OSM snapshot. Images
+span several years. Exact tenancies, thresholds, decoration, signs, awnings
+and indoor displays are interpreted. No photographs are shipped with the game.
+With Vite running, use `node tools/kyiv/golden_gate_views.cjs /tmp/golden-gate`
+to check that the detail layer loads, hides at distance and returns, and to
+capture the day and night views.

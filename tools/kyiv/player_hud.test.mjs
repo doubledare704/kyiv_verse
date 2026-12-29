@@ -601,6 +601,8 @@ test('Kyiv Metro catalog contains all 52 unique stations in Ukrainian and suppor
   assert.ok(zoloti);
   assert.equal(zoloti.nameUk, 'Золоті ворота');
   assert.equal(zoloti.line, 'green');
+  assert.equal(findNearestMetroStation(-782.15, -341.51, 2)?.station, zoloti);
+  assert.equal(findNearestMetroStation(-813.5, -390.9, 2)?.station, zoloti);
 
   const near = findNearestMetroStation(zoloti.x + 10, zoloti.z - 5, 24);
   assert.ok(near);
