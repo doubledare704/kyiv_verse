@@ -1,6 +1,6 @@
 """Build landmarks, save an editable .blend and export game GLBs.
 
-blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names... | bridges]
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names... | bridges | khreshchatyk]
 """
 
 import importlib
@@ -19,7 +19,10 @@ from kit import WORLD
 BRIDGES = {}
 for file in sorted(Path(__file__).parent.glob("bridges_*.py")):
     BRIDGES.update(importlib.import_module(file.stem).MODELS)
-MODELS = {**towers.MODELS, **maidan.MODELS, **BRIDGES}
+STREET = {}
+for file in sorted(Path(__file__).parent.glob("khreshchatyk_*.py")):
+    STREET.update(getattr(importlib.import_module(file.stem), "MODELS", {}))
+MODELS = {**towers.MODELS, **maidan.MODELS, **STREET, **BRIDGES}
 COLLECTIONS = {"independence_monument": "INDEPENDENCE_MONUMENT", "post_office": "MAIN_POST_OFFICE",
                "maidan_square": "PUBLIC_SPACE"}
 # Maximum distance to the landmark bounds at which each level is requested.
@@ -67,7 +70,7 @@ def run(names, blend):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = collection("KYIV_LANDMARKS", bpy.context.scene.collection)
     groups = {}
-    for name in ("GULLIVER", "PARUS", "MAIDAN", "BRIDGES"):
+    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "BRIDGES"):
         groups[name] = collection(name, root)
     colliders = collection("COLLIDERS", groups["MAIDAN"])
     stats = {}
@@ -76,7 +79,7 @@ def run(names, blend):
         build, build_collider = MODELS[name]
         bridge = name in BRIDGES
         tower = collection(name.upper(), groups["BRIDGES"]) if bridge else groups.get(name.upper())
-        home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["MAIDAN"])
+        home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["KHRESHCHATYK" if name in STREET else "MAIDAN"])
         entry = stats[name] = {}
         folder = WORLD / "landmarks" / name
         for lod in range(3):
@@ -139,4 +142,5 @@ if __name__ == "__main__":
         i = args.index("--blend")
         blend = args[i + 1]
         del args[i : i + 2]
-    run(list(BRIDGES) if args == ["bridges"] else args or list(MODELS), blend)
+    sets = {"bridges": list(BRIDGES), "khreshchatyk": list(STREET)}
+    run(sets.get(args[0], args) if args else list(MODELS), blend)

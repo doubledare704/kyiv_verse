@@ -378,7 +378,12 @@ export class RapierWorld implements IPhysicsWorld {
     ray.dir.y = dy;
     ray.dir.z = dz;
 
-    const hit = world.castRayAndGetNormal(ray, maxDistance, true);
+    let hit = world.castRayAndGetNormal(ray, maxDistance, true);
+    // A car that drives into the ray origin answers with distance zero and no normal. The street
+    // behind that answer still has to be found, or the player falls through it.
+    if (hit?.timeOfImpact === 0) {
+      hit = world.castRayAndGetNormal(ray, maxDistance, true, undefined, undefined, hit.collider);
+    }
     if (!hit) {
       return false;
     }

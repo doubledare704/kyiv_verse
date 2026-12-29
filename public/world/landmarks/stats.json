@@ -460,5 +460,257 @@
       "triangles": 1400,
       "kB": 17.9
     }
+  },
+  "kh_street_upper": {
+    "lod0": {
+      "triangles": 13464,
+      "kB": 105.1,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 4180,
+      "kB": 38.8,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1696,
+      "kB": 23.0,
+      "materials": 9
+    },
+    "collider": {
+      "triangles": 1516,
+      "kB": 24.2
+    }
+  },
+  "kh_street_middle": {
+    "lod0": {
+      "triangles": 17172,
+      "kB": 130.0,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 3046,
+      "kB": 32.4,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 984,
+      "kB": 15.4,
+      "materials": 7
+    },
+    "collider": {
+      "triangles": 834,
+      "kB": 13.6
+    }
+  },
+  "kh_street_lower": {
+    "lod0": {
+      "triangles": 14978,
+      "kB": 119.2,
+      "materials": 15
+    },
+    "lod1": {
+      "triangles": 3454,
+      "kB": 36.8,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1160,
+      "kB": 16.8,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 1040,
+      "kB": 16.9
+    }
+  },
+  "kh_banks": {
+    "lod0": {
+      "triangles": 53272,
+      "kB": 421.4,
+      "materials": 12
+    },
+    "lod1": {
+      "triangles": 9889,
+      "kB": 118.6,
+      "materials": 10
+    },
+    "lod2": {
+      "triangles": 620,
+      "kB": 12.5,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 174,
+      "kB": 3.3
+    }
+  },
+  "kh_city_hall": {
+    "lod0": {
+      "triangles": 31185,
+      "kB": 251.6,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 6384,
+      "kB": 86.1,
+      "materials": 12
+    },
+    "lod2": {
+      "triangles": 456,
+      "kB": 15.0,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 136,
+      "kB": 2.8
+    }
+  },
+  "kh_metro_side": {
+    "lod0": {
+      "triangles": 85737,
+      "kB": 660.8,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 17490,
+      "kB": 199.0,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 1304,
+      "kB": 27.5,
+      "materials": 11
+    },
+    "collider": {
+      "triangles": 410,
+      "kB": 7.1
+    }
+  },
+  "kh_european_square": {
+    "lod0": {
+      "triangles": 38877,
+      "kB": 304.0,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 9280,
+      "kB": 106.1,
+      "materials": 11
+    },
+    "lod2": {
+      "triangles": 1222,
+      "kB": 22.9,
+      "materials": 9
+    },
+    "collider": {
+      "triangles": 290,
+      "kB": 5.2
+    }
+  },
+  "kh_upper": {
+    "lod0": {
+      "triangles": 41975,
+      "kB": 365.1,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 13785,
+      "kB": 164.0,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1384,
+      "kB": 33.3,
+      "materials": 11
+    },
+    "collider": {
+      "triangles": 258,
+      "kB": 4.7
+    }
+  },
+  "kh_passage": {
+    "lod0": {
+      "triangles": 74654,
+      "kB": 563.9,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 15520,
+      "kB": 168.2,
+      "materials": 9
+    },
+    "lod2": {
+      "triangles": 1307,
+      "kB": 26.2,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 338,
+      "kB": 5.7
+    }
+  },
+  "kh_lower_even": {
+    "lod0": {
+      "triangles": 53682,
+      "kB": 459.5,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 12376,
+      "kB": 135.5,
+      "materials": 12
+    },
+    "lod2": {
+      "triangles": 1272,
+      "kB": 28.3,
+      "materials": 11
+    },
+    "collider": {
+      "triangles": 254,
+      "kB": 5.4
+    }
+  },
+  "kh_lower_odd": {
+    "lod0": {
+      "triangles": 66637,
+      "kB": 463.9,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 12529,
+      "kB": 107.3,
+      "materials": 12
+    },
+    "lod2": {
+      "triangles": 895,
+      "kB": 24.6,
+      "materials": 11
+    },
+    "collider": {
+      "triangles": 113,
+      "kB": 2.7
+    }
+  },
+  "kh_bessarabka": {
+    "lod0": {
+      "triangles": 84030,
+      "kB": 678.0,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 19320,
+      "kB": 196.6,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 3298,
+      "kB": 58.6,
+      "materials": 13
+    },
+    "collider": {
+      "triangles": 304,
+      "kB": 5.6
+    }
   }
 }

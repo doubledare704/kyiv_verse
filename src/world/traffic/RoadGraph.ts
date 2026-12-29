@@ -5,6 +5,27 @@ export const FLAG_SIGNAL_END = 1 << 0;
 export const FLAG_PHASE_EW = 1 << 1;
 export const FLAG_BRIDGE = 1 << 2;
 export const FLAG_ROUNDABOUT = 1 << 3;
+/** The modeled carriageway reaches further out than the class default, so the footway starts later. */
+export const FLAG_WIDE_ROADWAY = 1 << 4;
+
+/** Poles that stand on the curb: pole x, z, then its mapped junction, which stays on the road centreline. */
+const MOVED_POLES: readonly (readonly [number, number, number, number])[] = [
+  // Volodymyrska / Prorizna
+  [-746.65, -433.42, -738.89, -438.61],
+  // Khreshchatyk, the same pairs as SIGNALS in tools/kyiv/khreshchatyk.py
+  [166.19, -846.73, 171.84, -841.80],
+  [196.91, -828.95, 193.40, -822.05],
+  [152.63, -792.00, 148.33, -796.08],
+  [-213.38, -331.07, -206.14, -329.09],
+  [-196.14, -285.83, -203.48, -287.36],
+  [-268.02, 47.23, -274.80, 50.43],
+  [-289.99, 30.90, -280.44, 22.57],
+  [-298.12, 238.78, -296.22, 234.59],
+  [-307.31, 250.15, -306.60, 257.64],
+  [-318.83, 286.00, -326.04, 283.94],
+  [-339.77, 261.59, -332.49, 263.40],
+  [-274.62, 235.80, -275.95, 241.83],
+];
 
 export interface TrafficTileEntry {
   readonly id: string;
@@ -263,11 +284,10 @@ export class RoadGraph {
 
   // KPRP poles sit on OSM nodes, KRGD endpoints are offset by up to 5 m.
   public matchSignal(x: number, z: number, yaw: number): SignalApproach | null {
-    // The Volodymyrska / Prorizna pole stands on the curb. Its mapped
-    // junction remains on the road centreline in the routing data.
-    if (Math.abs(x + 746.65) < 0.02 && Math.abs(z + 433.42) < 0.02) {
-      x = -738.89;
-      z = -438.61;
+    const moved = MOVED_POLES.find(([px, pz]) => Math.abs(x - px) < 0.02 && Math.abs(z - pz) < 0.02);
+    if (moved) {
+      x = moved[2];
+      z = moved[3];
     }
     let best: SignalApproach | null = null;
     let score = Infinity;

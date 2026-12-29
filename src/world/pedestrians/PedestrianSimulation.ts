@@ -6,6 +6,7 @@ import {
 import {
   FLAG_BRIDGE,
   FLAG_ROUNDABOUT,
+  FLAG_WIDE_ROADWAY,
   sampleLanePose,
   type LaneRef,
   type ParsedRoadTile,
@@ -17,6 +18,8 @@ export const PEDESTRIAN_FIXED_DT = 0.05; // 20 Hz independent fixed step
 export const PEDESTRIAN_MIN_SPEED = 1.2;
 export const PEDESTRIAN_MAX_SPEED = 1.7;
 export const SIDEWALK_CURB_OFFSET = 1.0;
+/** Steps from the class default over the wider carriageway, lamps and street trees of Khreshchatyk. */
+const WIDE_ROADWAY_EXTRA = 4.5;
 export const PLAYER_DODGE_RADIUS = 3.5;
 export const PLAYER_DODGE_MAX_OFFSET = 1.15;
 export const PLAYER_DODGE_MAX_VERTICAL = 8.0;
@@ -95,6 +98,11 @@ export function sidewalkOffsetForRoadClass(roadClass: number): number {
   if (roadClass === 2) return 2.2 + SIDEWALK_CURB_OFFSET; // 3.2 m (+1.75 m lane => 4.95 m from center)
   if (roadClass === 3) return 1.8 + SIDEWALK_CURB_OFFSET; // 2.8 m (+1.75 m lane => 4.55 m from center)
   return 1.6 + SIDEWALK_CURB_OFFSET; // 2.6 m (+1.75 m lane => 4.35 m from center)
+}
+
+function sidewalkOffset(tile: ParsedRoadTile, laneIdx: number): number {
+  const wide = (tile.flags[laneIdx]! & FLAG_WIDE_ROADWAY) !== 0;
+  return sidewalkOffsetForRoadClass(tile.roadClass[laneIdx]!) + (wide ? WIDE_ROADWAY_EXTRA : 0);
 }
 
 /** Clearance half-width (m) around each lane centerline treated as active drivable roadway. */
@@ -318,6 +326,13 @@ export class PedestrianSimulation {
         }
       }
     }
+  }
+
+  /** The far footway of a wide road can lie well above or below its lanes on a slope. */
+  private sidewalkHeight(tile: ParsedRoadTile, laneIdx: number, x: number, laneY: number, z: number): number {
+    if ((tile.flags[laneIdx]! & FLAG_WIDE_ROADWAY) === 0) return laneY;
+    const y = this.groundHeightFn?.(x, z) ?? laneY;
+    return Math.abs(y - laneY) < 2 ? y : laneY;
   }
 
   private isPointOnRoadway(x: number, z: number): boolean {
@@ -615,7 +630,7 @@ export class PedestrianSimulation {
       const next = this.pickContinuationLane(ref);
       let transitioned = false;
       if (next && isPedestrianEligibleLane(next.tile, next.laneIdx)) {
-        const nextBaseOffset = sidewalkOffsetForRoadClass(next.tile.roadClass[next.laneIdx]!);
+        const nextBaseOffset = sidewalkOffset(next.tile, next.laneIdx);
         sampleLanePose(next.tile, next.laneIdx, 0, this.scratchNextPos, this.scratchNextDir);
         const nhLen = Math.hypot(this.scratchNextDir.x, this.scratchNextDir.z);
         const nInv = nhLen > 1e-4 ? 1 / nhLen : 0;
@@ -712,7 +727,7 @@ export class PedestrianSimulation {
     }
 
     a.currPos.x = candX;
-    a.currPos.y = this.scratchPos.y;
+    a.currPos.y = this.sidewalkHeight(tile, laneIdx, candX, this.scratchPos.y, candZ);
     a.currPos.z = candZ;
     // Humanoid geometry faces -Z forward (matches vehicle convention).
     a.currYaw = Math.atan2(-moveX, -moveZ);
@@ -1014,12 +1029,11 @@ export class PedestrianSimulation {
 
       const direction: -1 | 1 = this.rand() < 0.5 ? 1 : -1;
       const sidewalkSide: -1 | 1 = 1;
-      const baseOffset = sidewalkOffsetForRoadClass(tile.roadClass[laneIdx]!);
+      const baseOffset = sidewalkOffset(tile, laneIdx);
       let laneJitter = direction === 1 ? 0.05 + this.rand() * 0.40 : 0.75 + this.rand() * 0.50;
       let lateralOffset = baseOffset + laneJitter;
 
       let sx = this.scratchPos.x + laneRightX * lateralOffset;
-      const sy = this.scratchPos.y;
       let sz = this.scratchPos.z + laneRightZ * lateralOffset;
       if (this.isPointOnRoadway(sx, sz)) {
         laneJitter = 0;
@@ -1028,6 +1042,7 @@ export class PedestrianSimulation {
         sz = this.scratchPos.z + laneRightZ * lateralOffset;
         if (this.isPointOnRoadway(sx, sz)) continue;
       }
+      const sy = this.sidewalkHeight(tile, laneIdx, sx, this.scratchPos.y, sz);
       if (this.hasNearbyPedestrian(sx, sy, sz, PED_SPAWN_MIN_SPACING)) continue;
       const spDx = sx - playerPos.x;
       const spDz = sz - playerPos.z;

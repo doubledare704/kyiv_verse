@@ -209,3 +209,17 @@ test('World-edge soft bounds raise warning, clamp position, and redirect outward
   assert.ok(snap.velocity.x <= -PLAYER_TUNING.bounds.pushBackSpeed + 0.1);
   assert.ok(snap.boundaryWarning > 0.9, `expected boundaryWarning near 1, got ${snap.boundaryWarning}`);
 });
+
+test('a car that drives into the player does not hide the street below', async () => {
+  const { RapierWorld } = await import('../../src/physics/RapierWorld.ts');
+  const world = new RapierWorld();
+  await world.init();
+  world.registerColliderChunk('street', new Float32Array([-50, 0, -50, -50, 0, 50, 50, 0, 50, 50, 0, -50]),
+    new Uint32Array([0, 1, 2, 0, 2, 3]), { surfaceTag: 'terrain' });
+  world.registerKinematicCuboidCollider('car', { x: 0, y: 0.8, z: 0 }, { x: 1, y: 0.7, z: 2 }, 0);
+  world.step(1 / 60);
+  const hit = world.raycast({ x: 0, y: 0.45, z: 0 }, { x: 0, y: -1, z: 0 }, 1);
+  assert.equal(hit?.surfaceTag, 'terrain');
+  assert.equal(hit.normal.y, 1);
+  world.dispose();
+});
