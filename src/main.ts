@@ -297,7 +297,7 @@ async function bootstrap(): Promise<void> {
     } catch {
       // Ignore storage errors (private mode, etc.)
     }
-    void webLineView.loadCharacter(entry.id, entry.url).catch((err: unknown) => {
+    void webLineView.loadCharacter(entry.id, entry.url, entry.webColor).catch((err: unknown) => {
       console.warn(`Failed to load character '${entry.id}':`, err);
     });
   };

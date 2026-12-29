@@ -1017,6 +1017,398 @@ def build_cyber_woman(tmp_root: Path) -> dict[str, str]:
     }
 
 
+SPIDER_PETER_BONE_RENAME: dict[str, str] = {
+    "peter:Hips": "hip",
+    "peter:Spine": "spine_01",
+    "peter:Spine1": "spine_02",
+    "peter:Spine2": "spine_03",
+    "peter:Neck": "neck",
+    "peter:Head": "head",
+    "peter:LeftShoulder": "shoulder_l",
+    "peter:LeftArm": "upperarm_l",
+    "peter:LeftForeArm": "lowerarm_l",
+    "peter:LeftHand": "hand_l",
+    "peter:RightShoulder": "shoulder_r",
+    "peter:RightArm": "upperarm_r",
+    "peter:RightForeArm": "lowerarm_r",
+    "peter:RightHand": "hand_r",
+    "peter:LeftUpLeg": "upperleg_l",
+    "peter:LeftLeg": "lowerleg_l",
+    "peter:LeftFoot": "foot_l",
+    "peter:LeftToeBase": "ball_l",
+    "peter:RightUpLeg": "upperleg_r",
+    "peter:RightLeg": "lowerleg_r",
+    "peter:RightFoot": "foot_r",
+    "peter:RightToeBase": "ball_r",
+}
+for _side_src, _side_dst in [("Left", "_l"), ("Right", "_r")]:
+    for _d_src, _d_dst in [
+        ("Thumb", "thumb"),
+        ("Index", "index"),
+        ("Middle", "middle"),
+        ("Ring", "ring"),
+        ("Pinky", "pinky"),
+    ]:
+        for _j in (1, 2, 3):
+            SPIDER_PETER_BONE_RENAME[f"peter:{_side_src}Hand{_d_src}{_j}"] = (
+                f"{_d_dst}_0{_j}{_side_dst}"
+            )
+
+
+def _create_procedural_suit_image(
+    mesh_obj: bpy.types.Object,
+    variant: str,
+    dst_path: Path,
+    size: int = 1024,
+) -> Path:
+    """Bake a crisp 1024x1024 Spider-Man suit texture onto the mesh's UV layout.
+
+    Uses Cycles EMIT baking (1 sample) against normalized 3D body coordinates
+    so every suit panel, web line, spider emblem, and eye lens aligns to the
+    actual silhouette regardless of UV island arrangement.
+    """
+    import numpy as np
+
+    bpy.context.view_layer.update()
+    verts_world = np.array(
+        [list(mesh_obj.matrix_world @ v.co) for v in mesh_obj.data.vertices],
+        dtype=np.float32,
+    )
+    min_xyz = verts_world.min(axis=0)
+    max_xyz = verts_world.max(axis=0)
+    h = float(max(0.1, max_xyz[2] - min_xyz[2]))
+
+    # Create a temporary coordinate bake: bake world XYZ into 3 channels via Emit
+    bake_mat = bpy.data.materials.new(f"tmp_bake_{variant}")
+    bake_mat.use_nodes = True
+    nt = bake_mat.node_tree
+    nt.nodes.clear()
+
+    n_geom = nt.nodes.new("ShaderNodeNewGeometry")
+    n_sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    # Map world X in [-0.75, 0.75], Y in [-0.45, 0.45], Z in [min_z, max_z] -> [0, 1]
+    n_map_x = nt.nodes.new("ShaderNodeMapRange")
+    n_map_x.inputs["From Min"].default_value = -0.75
+    n_map_x.inputs["From Max"].default_value = 0.75
+    n_map_y = nt.nodes.new("ShaderNodeMapRange")
+    n_map_y.inputs["From Min"].default_value = -0.45
+    n_map_y.inputs["From Max"].default_value = 0.45
+    n_map_z = nt.nodes.new("ShaderNodeMapRange")
+    n_map_z.inputs["From Min"].default_value = float(min_xyz[2])
+    n_map_z.inputs["From Max"].default_value = float(max_xyz[2])
+
+    n_comb = nt.nodes.new("ShaderNodeCombineColor")
+    n_emit = nt.nodes.new("ShaderNodeEmission")
+    n_out = nt.nodes.new("ShaderNodeOutputMaterial")
+
+    pos_img = bpy.data.images.new(f"tmp_pos_{variant}", width=size, height=size, alpha=False, float_buffer=True)
+    pos_img.colorspace_settings.name = "Non-Color"
+    n_img = nt.nodes.new("ShaderNodeTexImage")
+    n_img.image = pos_img
+    nt.nodes.active = n_img
+
+    nt.links.new(n_geom.outputs["Position"], n_sep.inputs["Vector"])
+    nt.links.new(n_sep.outputs["X"], n_map_x.inputs["Value"])
+    nt.links.new(n_sep.outputs["Y"], n_map_y.inputs["Value"])
+    nt.links.new(n_sep.outputs["Z"], n_map_z.inputs["Value"])
+    nt.links.new(n_map_x.outputs["Result"], n_comb.inputs["Red"])
+    nt.links.new(n_map_y.outputs["Result"], n_comb.inputs["Green"])
+    nt.links.new(n_map_z.outputs["Result"], n_comb.inputs["Blue"])
+    nt.links.new(n_comb.outputs["Color"], n_emit.inputs["Color"])
+    nt.links.new(n_emit.outputs["Emission"], n_out.inputs["Surface"])
+
+    orig_mats = [s.material for s in mesh_obj.material_slots]
+    for s in mesh_obj.material_slots:
+        s.material = bake_mat
+
+    bpy.ops.object.select_all(action="DESELECT")
+    mesh_obj.select_set(True)
+    bpy.context.view_layer.objects.active = mesh_obj
+
+    prev_engine = bpy.context.scene.render.engine
+    bpy.context.scene.render.engine = "CYCLES"
+    bpy.context.scene.cycles.device = "CPU"
+    bpy.context.scene.cycles.samples = 1
+    bpy.context.scene.render.bake.margin = 12
+    bpy.context.scene.render.bake.use_clear = True
+    bpy.ops.object.bake(type="EMIT")
+    bpy.context.scene.render.engine = prev_engine
+
+    # Restore original material slots
+    for s, m in zip(mesh_obj.material_slots, orig_mats):
+        s.material = m
+
+    # Decode baked world coordinates (H, W, 4)
+    raw = np.array(pos_img.pixels[:], dtype=np.float32).reshape((size, size, 4))
+    wx = raw[:, :, 0] * 1.50 - 0.75
+    wy = raw[:, :, 1] * 0.90 - 0.45
+    nz = np.clip(raw[:, :, 2], 0.0, 1.0)  # normalized height 0 (feet) .. 1 (head top)
+    ax = np.abs(wx)
+    front = wy < 0.0  # character faces -Y in Blender
+
+    # Compute normalized suit colors in sRGB [0, 1]
+    out = np.zeros((size, size, 4), dtype=np.float32)
+    out[:, :, 3] = 1.0
+
+    # Shared anatomical masks (normalized for standing hero mesh)
+    is_head = nz > 0.855
+    is_neck = (nz > 0.825) & (nz <= 0.855)
+    is_torso = (nz > 0.48) & (nz <= 0.825) & (ax < 0.24)
+    is_belt = (nz > 0.46) & (nz <= 0.50) & (ax < 0.21)
+    is_chest_panel = is_torso & (ax < 0.135)
+    is_shoulders = (nz > 0.73) & (nz <= 0.835) & (ax < 0.30)
+    is_gloves = (ax > 0.39) & (nz > 0.50) & (nz < 0.82)
+    is_boots = nz < 0.22
+    is_hands_tip = (ax > 0.51) & (nz > 0.52) & (nz < 0.72)
+
+    # Fine web-line grid in world space
+    theta = np.arctan2(wx, -wy + 1e-5)
+    ring_grid = np.abs(np.sin(nz * np.pi * 46.0))
+    spoke_grid = np.abs(np.sin(theta * 14.0))
+    web_line = (ring_grid < 0.10) | (spoke_grid < 0.075)
+
+    # Bold Spider-Verse eye lenses (front of head)
+    eye_dx = ax - 0.044
+    eye_dz = nz - 0.916
+    # Angled teardrop/almond lens
+    rot_x = eye_dx * 0.88 - eye_dz * 0.48
+    rot_z = eye_dx * 0.48 + eye_dz * 0.88
+    eye_dist = (rot_x / 0.042) ** 2 + (rot_z / 0.022) ** 2
+    in_eye_white = is_head & front & (eye_dist < 0.68)
+    in_eye_rim = is_head & front & (eye_dist >= 0.68) & (eye_dist < 1.15)
+
+    # Stylized chest & back spider emblem
+    sp_z = (nz - 0.71) / 0.085
+    sp_x = ax / 0.085
+    spider_body = (
+        is_torso
+        & ((sp_x / 0.22) ** 2 + (sp_z / 0.48) ** 2 < 1.0)
+    )
+    leg_up1 = (sp_x > 0.12) & (sp_x < 0.85) & (np.abs(sp_z - (0.35 + 0.55 * sp_x)) < 0.11)
+    leg_up2 = (sp_x > 0.12) & (sp_x < 0.98) & (np.abs(sp_z - (0.10 + 0.42 * sp_x)) < 0.10)
+    leg_dn1 = (sp_x > 0.12) & (sp_x < 0.92) & (np.abs(sp_z - (-0.08 - 0.48 * sp_x)) < 0.10)
+    leg_dn2 = (sp_x > 0.12) & (sp_x < 0.78) & (np.abs(sp_z - (-0.28 - 0.62 * sp_x)) < 0.10)
+    spider_emblem = is_torso & (spider_body | leg_up1 | leg_up2 | leg_dn1 | leg_dn2)
+
+    if variant == "classic":
+        red = np.array([0.82, 0.11, 0.14], dtype=np.float32)
+        blue = np.array([0.09, 0.26, 0.64], dtype=np.float32)
+        dark = np.array([0.06, 0.06, 0.08], dtype=np.float32)
+        white = np.array([0.96, 0.97, 1.0], dtype=np.float32)
+        back_red = np.array([0.86, 0.14, 0.16], dtype=np.float32)
+
+        # Base royal blue suit
+        out[:, :, :3] = blue
+        red_mask = is_head | is_neck | is_chest_panel | is_belt | is_shoulders | is_gloves | is_boots
+        out[red_mask, :3] = red
+        # Crisp black web lines on red areas
+        out[red_mask & web_line, :3] = dark
+        # Black spider on chest, bright red outline-spider on back
+        out[spider_emblem & front, :3] = dark
+        out[spider_emblem & (~front), :3] = back_red
+        # Classic eyes
+        out[in_eye_rim, :3] = dark
+        out[in_eye_white, :3] = white
+    elif variant == "2099":
+        # Spider-Man 2099 (Miguel O'Hara): deep midnight blue + razor-sharp crimson skull-spider & gauntlets
+        navy = np.array([0.07, 0.12, 0.34], dtype=np.float32)
+        navy_dark = np.array([0.04, 0.06, 0.18], dtype=np.float32)
+        crimson = np.array([0.88, 0.10, 0.15], dtype=np.float32)
+        crimson_bright = np.array([0.98, 0.18, 0.20], dtype=np.float32)
+
+        out[:, :, :3] = navy
+        # Subtle darker muscular contour shading on inner torso/sides & head
+        side_panel = is_torso & (ax > 0.115) & (ax < 0.22)
+        out[side_panel, :3] = navy_dark
+        # Jagged 2099 skull-spider emblem spanning chest & shoulders
+        skull_head = is_torso & front & ((sp_x / 0.34) ** 2 + ((sp_z - 0.18) / 0.32) ** 2 < 1.0)
+        skull_jaw = is_torso & front & (ax < 0.045) & (nz > 0.50) & (nz < 0.70)
+        blade_up = is_torso & front & (sp_x > 0.15) & (sp_x < 1.65) & (np.abs(sp_z - (0.35 + 0.52 * sp_x)) < 0.16)
+        blade_mid = is_torso & front & (sp_x > 0.15) & (sp_x < 1.45) & (np.abs(sp_z - (0.05 + 0.18 * sp_x)) < 0.13)
+        blade_dn = is_torso & front & (sp_x > 0.12) & (sp_x < 1.15) & (np.abs(sp_z - (-0.12 - 0.65 * sp_x)) < 0.13)
+        emblem_2099 = skull_head | skull_jaw | blade_up | blade_mid | blade_dn
+        out[emblem_2099, :3] = crimson
+        # Crimson back spider streak
+        back_v = is_torso & (~front) & (ax < 0.08 + 0.12 * np.clip(nz - 0.55, 0.0, 0.3)) & (nz > 0.52)
+        out[back_v & (ax > 0.02), :3] = crimson
+        # Crimson forearm gauntlets/fins & boot accents
+        out[is_gloves, :3] = crimson
+        out[nz < 0.09, :3] = crimson
+        # Glowing red mask eye lenses
+        out[in_eye_rim, :3] = navy_dark
+        out[in_eye_white, :3] = crimson_bright
+    else:
+        # Miles Morales: matte charcoal-black + bold crimson V-shoulders, webs & emblem
+        black = np.array([0.10, 0.10, 0.13], dtype=np.float32)
+        crimson = np.array([0.85, 0.11, 0.16], dtype=np.float32)
+        crimson_dim = np.array([0.52, 0.07, 0.10], dtype=np.float32)
+        white = np.array([0.96, 0.97, 1.0], dtype=np.float32)
+
+        out[:, :, :3] = black
+        # Subtle red web lines on head & shoulders
+        red_zone = is_head | is_neck | is_shoulders | (is_torso & (nz > 0.68))
+        out[red_zone & web_line, :3] = crimson_dim
+        # Crimson collar / V-stripe along shoulders & upper arms
+        v_stripe = (nz > 0.72) & (nz < 0.835) & (ax > 0.11) & (ax < 0.36)
+        out[v_stripe, :3] = crimson
+        # Crimson fingertips & boot soles/ankles
+        out[is_hands_tip, :3] = crimson
+        out[nz < 0.055, :3] = crimson
+        # Bold red spray-paint spider emblem on chest & back
+        out[spider_emblem, :3] = crimson
+        # Iconic white lenses with thick crimson rims
+        out[in_eye_rim, :3] = crimson
+        out[in_eye_white, :3] = white
+
+    suit_img = bpy.data.images.new(f"suit_{variant}", width=size, height=size, alpha=False)
+    suit_img.pixels[:] = out.ravel().tolist()
+    suit_img.filepath_raw = str(dst_path)
+    suit_img.file_format = "JPEG"
+    bpy.context.scene.render.image_settings.file_format = "JPEG"
+    bpy.context.scene.render.image_settings.quality = 90
+    suit_img.save()
+
+    bpy.data.images.remove(suit_img)
+    bpy.data.images.remove(pos_img)
+    bpy.data.materials.remove(bake_mat)
+    return dst_path
+
+
+def build_spider_peter_variant(
+    tmp_root: Path,
+    char_id: str,
+    display_name: str,
+    target_height: float,
+    variant: str,
+    width_scale: float = 1.0,
+    web_color: list[float] | None = None,
+) -> dict[str, object]:
+    print(f"\n=== Building {char_id} ({display_name}) ===")
+    clear_scene()
+
+    extract_dir = tmp_root / char_id
+    extract_dir.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(
+        CHAR_DIR / "spiderman-2099-spiderman-across-the-spider-verse.zip", "r"
+    ) as zf:
+        zf.extractall(extract_dir)
+
+    blend_path = next(extract_dir.rglob("*.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(blend_path))
+
+    arm_obj = bpy.data.objects.get("Armature")
+    mesh_obj = bpy.data.objects.get("peter:ripeterhero_hi_cn_body1.001")
+    if arm_obj is None or mesh_obj is None:
+        raise RuntimeError(f"{char_id}: missing Armature or peter body mesh in blend file")
+
+    # Discard widgets, cape planes, cameras, lights
+    for obj in list(bpy.data.objects):
+        if obj not in (arm_obj, mesh_obj):
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+    remove_existing_actions(arm_obj)
+    clear_pose(arm_obj)
+
+    # Remove all pose-bone constraints (e.g. leg IK / foot COPY_ROTATION targeting
+    # HeelIK/KneeIK) so baked Mixamo keyframes drive the skeleton directly without
+    # pulling the legs together at the knees.
+    for pb in arm_obj.pose.bones:
+        for con in list(pb.constraints):
+            pb.constraints.remove(con)
+
+    # Rename peter:* bones to canonical names (core + fingers)
+    for old_name, new_name in SPIDER_PETER_BONE_RENAME.items():
+        if old_name in arm_obj.data.bones:
+            arm_obj.data.bones[old_name].name = new_name
+
+    # Normalize scale to target height & feet at Z = 0
+    bpy.context.view_layer.update()
+    zs = [(mesh_obj.matrix_world @ Vector(c)).z for c in mesh_obj.bound_box]
+    raw_h = max(zs) - min(zs)
+    s = target_height / max(1e-4, raw_h)
+    arm_obj.scale = (
+        arm_obj.scale.x * s * width_scale,
+        arm_obj.scale.y * s * width_scale,
+        arm_obj.scale.z * s,
+    )
+    bpy.context.view_layer.update()
+
+    bpy.ops.object.select_all(action="DESELECT")
+    arm_obj.select_set(True)
+    mesh_obj.select_set(True)
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.context.view_layer.update()
+
+    zs2 = [(mesh_obj.matrix_world @ Vector(c)).z for c in mesh_obj.bound_box]
+    arm_obj.location.z -= min(zs2)
+    bpy.context.view_layer.update()
+    print(f"  Scaled raw_h={raw_h:.3f} -> {target_height:.2f} m, min_z shifted by {-min(zs2):.4f} m")
+
+    # Bind freshly baked diffuse suit texture (classic / miles / 2099)
+    tex_path = extract_dir / f"{char_id}_1024.jpg"
+    _create_procedural_suit_image(mesh_obj, variant, tex_path, size=1024)
+
+    suit_mat = make_diffuse_material(f"mat_{char_id}", tex_path)
+    for slot in mesh_obj.material_slots:
+        slot.material = suit_mat
+    if not mesh_obj.material_slots:
+        mesh_obj.data.materials.append(suit_mat)
+
+    bpy.context.scene.render.fps = 30
+    bpy.context.view_layer.update()
+    dst_rest_world = compute_rest_world_matrices(arm_obj)
+    dst_hip_height = max(0.3, dst_rest_world["hip"].translation.z)
+    print(f"  dst_hip_height={dst_hip_height:.3f} m, bones={len(arm_obj.data.bones)}")
+
+    for clip_name, anim_file in ANIMATIONS:
+        retarget_clip(arm_obj, clip_name, ANIM_DIR / anim_file, dst_rest_world, dst_hip_height)
+
+    out_path = OUT_DIR / f"{char_id}.glb"
+    export_character_glb(arm_obj, [mesh_obj], out_path)
+    entry: dict[str, object] = {
+        "id": char_id,
+        "name": display_name,
+        "gender": "male",
+        "url": f"/characters/{char_id}.glb",
+    }
+    if web_color is not None:
+        entry["webColor"] = web_color
+    return entry
+
+
+def build_spiderman_classic(tmp_root: Path) -> dict[str, object]:
+    return build_spider_peter_variant(
+        tmp_root,
+        char_id="spiderman_classic",
+        display_name="Spider-Man",
+        target_height=1.78,
+        variant="classic",
+    )
+
+
+def build_miles_morales(tmp_root: Path) -> dict[str, object]:
+    return build_spider_peter_variant(
+        tmp_root,
+        char_id="miles_morales",
+        display_name="Miles Morales",
+        target_height=1.72,
+        variant="miles",
+        width_scale=0.95,
+    )
+
+
+def build_spiderman_2099(tmp_root: Path) -> dict[str, object]:
+    return build_spider_peter_variant(
+        tmp_root,
+        char_id="spiderman_2099",
+        display_name="Spider-Man 2099",
+        target_height=1.88,
+        variant="2099",
+        web_color=[1.35, 0.28, 0.22],
+    )
+
+
 def main() -> None:
     import sys
 
@@ -1028,13 +1420,13 @@ def main() -> None:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     builders = [
+        ("spiderman_classic", build_spiderman_classic),
+        ("miles_morales", build_miles_morales),
         ("spider_gwen", build_spider_gwen),
-        ("lynx", build_lynx),
-        ("mike", build_mike),
-        ("cyber_woman", build_cyber_woman),
+        ("spiderman_2099", build_spiderman_2099),
     ]
     manifest_path = OUT_DIR / "manifest.json"
-    existing_entries: dict[str, dict[str, str]] = {}
+    existing_entries: dict[str, dict[str, object]] = {}
     if only is not None and manifest_path.exists():
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         for entry in data.get("characters", []):
@@ -1042,7 +1434,7 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix="kyiv_chars_v2_") as tmp_dir:
         tmp_root = Path(tmp_dir)
-        entries: list[dict[str, str]] = []
+        entries: list[dict[str, object]] = []
         for cid, fn in builders:
             if only is not None and cid not in only:
                 if cid in existing_entries:
@@ -1052,7 +1444,7 @@ def main() -> None:
 
     manifest = {
         "version": 1,
-        "defaultId": "spider_gwen",
+        "defaultId": "spiderman_classic",
         "characters": entries,
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

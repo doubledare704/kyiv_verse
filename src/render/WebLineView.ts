@@ -28,11 +28,12 @@ void main() {
 const WEB_RIBBON_FRAG = /* glsl */ `
 uniform float uOpacity;
 uniform float uTension;
+uniform vec3 uTint;
 varying float vAlong;
 
 void main() {
   float shimmer = 0.88 + 0.12 * sin(vAlong * 42.0);
-  vec3 pearl = mix(vec3(0.76, 0.88, 1.04), vec3(1.18, 1.15, 1.08), uTension) * shimmer;
+  vec3 pearl = mix(vec3(0.76, 0.88, 1.04), vec3(1.18, 1.15, 1.08), uTension) * shimmer * uTint;
   // Alpha = 0.0 keeps the web line in the foreground actor mask so scenery chromatic slip never bleeds over it.
   gl_FragColor = vec4(pearl * uOpacity, 0.0);
 }
@@ -41,6 +42,7 @@ void main() {
 type WebRibbonUniforms = {
   uOpacity: THREE.IUniform<number>;
   uTension: THREE.IUniform<number>;
+  uTint: THREE.IUniform<THREE.Vector3>;
 };
 
 function clamp01(v: number): number {
@@ -137,6 +139,7 @@ export class WebLineView {
     this.webUniforms = {
       uOpacity: { value: 0 },
       uTension: { value: 0 },
+      uTint: { value: new THREE.Vector3(1, 1, 1) },
     };
 
     this.webMaterial = new THREE.ShaderMaterial({
@@ -156,7 +159,16 @@ export class WebLineView {
     this.group.add(this.webMesh);
   }
 
-  async loadCharacter(id: string, url: string): Promise<void> {
+  async loadCharacter(
+    id: string,
+    url: string,
+    webColor?: readonly [number, number, number],
+  ): Promise<void> {
+    if (webColor) {
+      this.webUniforms.uTint.value.set(webColor[0], webColor[1], webColor[2]);
+    } else {
+      this.webUniforms.uTint.value.set(1, 1, 1);
+    }
     await this.skinnedRig.loadCharacter(id, url);
     if (this.skinnedRig.hasActiveCharacter) {
       this.playerRig.root.visible = false;

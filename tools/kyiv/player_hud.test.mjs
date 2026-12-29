@@ -648,3 +648,108 @@ test('GameLoop caps 120 Hz ticks to ~60 Hz renders when maxFps is 60', () => {
     globalThis.cancelAnimationFrame = prevCaf;
   }
 });
+
+test('SwingversePoseController preserves non-bone Armature rotation during wall climb', () => {
+  const modelRoot = new Group();
+  const armature = new Group();
+  armature.name = 'Armature';
+  // Same +90° X rotation present on FBX-exported skeletons like spider_gwen.glb
+  armature.quaternion.setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2);
+  modelRoot.add(armature);
+
+  const mkBone = (name, parent, pos, quat = null) => {
+    const b = new Bone();
+    b.name = name;
+    b.position.set(pos[0], pos[1], pos[2]);
+    if (quat) b.quaternion.set(quat[0], quat[1], quat[2], quat[3]);
+    parent.add(b);
+    return b;
+  };
+
+  // Root bone undoes Armature's +90° X rotation so hip/spine sit upright in modelRoot space
+  const rootInvX = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
+  const rootBone = mkBone('root', armature, [0, 0, 0], [rootInvX.x, rootInvX.y, rootInvX.z, rootInvX.w]);
+  const hip = mkBone('hip', rootBone, [0, 0.94, 0]);
+  const sp1 = mkBone('spine_01', hip, [0, 0.14, 0]);
+  const sp2 = mkBone('spine_02', sp1, [0, 0.14, 0]);
+  const sp3 = mkBone('spine_03', sp2, [0, 0.14, 0]);
+  const neck = mkBone('neck', sp3, [0, 0.12, 0]);
+  mkBone('head', neck, [0, 0.14, 0]);
+
+  for (const s of [1, -1]) {
+    const k = s > 0 ? '_l' : '_r';
+    const sh = mkBone(`shoulder${k}`, sp3, [s * 0.08, 0.06, 0]);
+    const ua = mkBone(`upperarm${k}`, sh, [s * 0.11, 0, 0]);
+    const la = mkBone(`lowerarm${k}`, ua, [s * 0.28, 0, 0]);
+    mkBone(`hand${k}`, la, [s * 0.26, 0, 0]);
+
+    const ul = mkBone(`upperleg${k}`, hip, [s * 0.1, -0.04, 0]);
+    const ll = mkBone(`lowerleg${k}`, ul, [0, -0.44, 0]);
+    const ft = mkBone(`foot${k}`, ll, [0, -0.44, 0]);
+    mkBone(`ball${k}`, ft, [0, -0.02, 0.14]);
+  }
+
+  modelRoot.updateMatrixWorld(true);
+  const ctrl = new SwingversePoseController(modelRoot);
+  assert.equal(ctrl.isValid, true);
+
+  ctrl.update(
+    makeSnapshot({
+      mode: 'climb',
+      move: 'wallclimb',
+      wallNormal: { x: 0, y: 0, z: -1 },
+      playerYaw: 0,
+      playerVelocity: { x: 0, y: 5, z: 0 },
+      modeAge: 0.4,
+    }),
+  );
+  modelRoot.updateMatrixWorld(true);
+
+  const hipPos = new Vector3();
+  const sp3Pos = new Vector3();
+  hip.getWorldPosition(hipPos);
+  sp3.getWorldPosition(sp3Pos);
+  const spineDir = sp3Pos.sub(hipPos).normalize();
+  assert.ok(
+    spineDir.y > 0.7,
+    `expected upright spine while wall climbing (y > 0.7), got (${spineDir.x.toFixed(3)}, ${spineDir.y.toFixed(3)}, ${spineDir.z.toFixed(3)})`,
+  );
+});
+
+test('SwingController snaps yaw squarely into wall on first wall-climb frame', () => {
+  const physics = makeWallPhysics({ wallZ: -1.0, wallHeight: 20 });
+  // Start facing ~60° away from the wall normal (-Z) while pressing into it
+  const ctrl = new SwingController(physics, { x: 0, y: 0, z: -0.35 }, Math.PI * 0.35);
+  // Press forward toward -Z (viewYaw = 0 => forward = (0, 0, -1))
+  const input = makeInput({ moveY: 1 });
+
+  let climbed = false;
+  for (let i = 0; i < 30; i += 1) {
+    const snap = ctrl.step(1 / 60, input, 0, 0);
+    if (snap.mode === 'wallclimb') {
+      climbed = true;
+      assert.ok(snap.wallNormal, 'expected wallNormal on wallclimb');
+      const expectedYaw = Math.atan2(-snap.wallNormal.x, -snap.wallNormal.z);
+      const err = Math.abs(Math.atan2(Math.sin(snap.yaw - expectedYaw), Math.cos(snap.yaw - expectedYaw)));
+      assert.ok(err < 0.01, `expected instant yaw alignment (<0.01 rad), got ${err.toFixed(4)} rad`);
+      break;
+    }
+  }
+  assert.equal(climbed, true, 'expected player to enter wallclimb from ground');
+
+  // Also test air entry
+  const airCtrl = new SwingController(physics, { x: 0, y: 5, z: -0.35 }, Math.PI * 0.4);
+  let airClimbed = false;
+  for (let i = 0; i < 30; i += 1) {
+    const snap = airCtrl.step(1 / 60, input, 0, 0);
+    if (snap.mode === 'wallclimb') {
+      airClimbed = true;
+      assert.ok(snap.wallNormal, 'expected wallNormal on air wallclimb');
+      const expectedYaw = Math.atan2(-snap.wallNormal.x, -snap.wallNormal.z);
+      const err = Math.abs(Math.atan2(Math.sin(snap.yaw - expectedYaw), Math.cos(snap.yaw - expectedYaw)));
+      assert.ok(err < 0.01, `expected instant air yaw alignment (<0.01 rad), got ${err.toFixed(4)} rad`);
+      break;
+    }
+  }
+  assert.equal(airClimbed, true, 'expected player to enter wallclimb from air');
+});
