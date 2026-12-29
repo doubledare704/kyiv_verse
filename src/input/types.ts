@@ -23,6 +23,12 @@ export interface InputSnapshot {
   readonly gripUp: boolean;
   /** Dive held state for this fixed tick (yields to newly pressed grip). */
   readonly dive: boolean;
+  /** Web-zip held state for this fixed tick. */
+  readonly zip?: boolean;
+  /** True on the tick web-zip transitions from up to down. */
+  readonly zipDown?: boolean;
+  /** True on the tick air-trick transitions from up to down. */
+  readonly trickDown?: boolean;
   /** True when pointer lock is active on the play canvas. */
   readonly pointerLocked: boolean;
   /** True when a touch thumb is actively steering via the swing button. */

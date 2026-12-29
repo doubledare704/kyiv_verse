@@ -6,10 +6,20 @@ export type PlayerMode =
   | 'jump'
   | 'air'
   | 'swing'
+  | 'zip'
   | 'wallrun'
   | 'wallclimb';
 
 export type PlayerMove = 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
+
+export type AirTrickKind = 'backflip' | 'barrel' | 'corkscrew' | 'dive_twist';
+
+export interface WorldBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
 
 export type SwingHand = -1 | 0 | 1;
 
@@ -76,4 +86,18 @@ export interface PlayerFrameSnapshot {
   readonly drop: number;
   /** Active wall-run outward normal, or `null` when not wall-running. */
   readonly wallNormal: Vec3 | null;
+  /** World-space web-zip target under the player's aim fan, or `null`. */
+  readonly zipTarget: Vec3 | null;
+  /** True when pressing Jump triggers a Point-Launch boost off the zip target. */
+  readonly zipPointLaunchReady: boolean;
+  /** Active mid-air trick identifier, or `null`. */
+  readonly trickKind: AirTrickKind | null;
+  /** Normalized progress of the active air trick in [0, 1]. */
+  readonly trickProgress: number;
+  /** Current chained air-trick combo count (resets on landing). */
+  readonly trickCombo: number;
+  /** Seconds elapsed since the most recent Dnipro water skim/bounce. */
+  readonly waterSkimAge: number;
+  /** World-edge proximity warning in [0, 1] (0 = safely inside Kyiv). */
+  readonly boundaryWarning: number;
 }

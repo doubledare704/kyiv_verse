@@ -14,7 +14,8 @@ import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
 import { EnvironmentColliders } from './physics/EnvironmentColliders';
 import { VehicleColliders } from './physics/VehicleColliders';
 import { SwingController } from './player/SwingController';
-import type { PlayerFrameSnapshot, PlayerMode } from './player/types';
+import { PLAYER_TUNING } from './player/tuning';
+import type { AirTrickKind, PlayerFrameSnapshot, PlayerMode, WorldBounds } from './player/types';
 import { bindGlbMaterials } from './render/materialBinder';
 import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
@@ -99,6 +100,13 @@ interface MutableRenderFrameSnapshot {
   webTension: number;
   webSlack: number;
   webHand: -1 | 1;
+  zipTarget: Vec3 | null;
+  zipPointLaunchReady: boolean;
+  trickKind: AirTrickKind | null;
+  trickProgress: number;
+  trickCombo: number;
+  waterSkimAge: number;
+  boundaryWarning: number;
   readonly cameraPosition: MutableVec3;
   readonly cameraLookAt: MutableVec3;
   cameraFov: number;
@@ -440,6 +448,8 @@ async function bootstrap(): Promise<void> {
 
   // Attempt to load production Kyiv district chunks; fall back to dev blockout if absent.
   let spawnPoint: Vec3 = DEFAULT_SPAWN;
+  let loadedWorldBounds: WorldBounds | null = null;
+  let loadedKyivWorld = false;
   let chunkLoader: ChunkLoader | null = null;
   let stream: ChunkStream | null = null;
   let vegLibLoader: VegetationLibraryLoader | null = null;
@@ -465,6 +475,22 @@ async function bootstrap(): Promise<void> {
   try {
     const manifest = await fetchWorldManifest('/world/manifest.json');
     spawnPoint = manifest.spawnPoint;
+    loadedKyivWorld = true;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (const c of manifest.chunks) {
+      if (c.bounds) {
+        if (c.bounds.min.x < minX) minX = c.bounds.min.x;
+        if (c.bounds.max.x > maxX) maxX = c.bounds.max.x;
+        if (c.bounds.min.z < minZ) minZ = c.bounds.min.z;
+        if (c.bounds.max.z > maxZ) maxZ = c.bounds.max.z;
+      }
+    }
+    if (Number.isFinite(minX) && Number.isFinite(maxX) && Number.isFinite(minZ) && Number.isFinite(maxZ)) {
+      loadedWorldBounds = { minX, maxX, minZ, maxZ };
+    }
     minimap.setLandmarks(manifest);
     const loader = new ChunkLoader({ dracoDecoderPath: manifest.dracoDecoderPath });
     chunkLoader = loader;
@@ -495,6 +521,12 @@ async function bootstrap(): Promise<void> {
   // Rapier indexes new static colliders on step, including the spawn roof.
   physics.step(DEFAULT_CORE_CONFIG.fixedDt);
   const player = new SwingController(physics, spawnPoint, Math.PI);
+  if (loadedWorldBounds) {
+    player.setWorldBounds(loadedWorldBounds);
+  }
+  if (loadedKyivWorld) {
+    player.setWaterLevel(PLAYER_TUNING.water.levelY);
+  }
   const springCamera = new SpringCamera(pipeline.camera, physics);
   springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
 
@@ -792,11 +824,45 @@ async function bootstrap(): Promise<void> {
   const hudSpan = document.querySelector('#hud > span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>U</kbd> mute · <kbd>B</kbd> music · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>F</kbd> zip · <kbd>X</kbd> trick · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>U</kbd> mute · <kbd>B</kbd> music · <kbd>R</kbd> reset';
   }
+
+  const traversalToastEl = document.getElementById('traversal-toast');
+  let lastToastKey = '';
+  const updateTraversalToast = (snap: RenderFrameSnapshot): void => {
+    if (!traversalToastEl) return;
+    let text = '';
+    let kind: '' | 'warn' | 'launch' = '';
+    if ((snap.boundaryWarning ?? 0) > 0.05) {
+      text = 'World edge · Returning to Kyiv';
+      kind = 'warn';
+    } else if (snap.zipPointLaunchReady) {
+      text = '[Space] Point-Launch!';
+      kind = 'launch';
+    } else if (snap.trickKind) {
+      const label = snap.trickKind.replace('_', ' ');
+      const combo = (snap.trickCombo ?? 0) + 1;
+      text = combo > 1 ? `${label} ×${combo} · FLOW` : `${label} · FLOW`;
+      kind = 'launch';
+    } else if (snap.zipTarget && !snap.webActive) {
+      text = '[F] Web-Zip';
+    }
+    const key = `${kind}:${text}`;
+    if (key === lastToastKey) return;
+    lastToastKey = key;
+    if (!text) {
+      traversalToastEl.classList.remove('visible', 'warn', 'launch');
+      return;
+    }
+    traversalToastEl.textContent = text;
+    traversalToastEl.classList.toggle('warn', kind === 'warn');
+    traversalToastEl.classList.toggle('launch', kind === 'launch');
+    traversalToastEl.classList.add('visible');
+  };
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
   const renderAnchor: MutableVec3 = { x: 0, y: 0, z: 0 };
+  const renderZipTarget: MutableVec3 = { x: 0, y: 0, z: 0 };
   const renderWallNormal: MutableVec3 = { x: 0, y: 0, z: 0 };
   const renderSnapshot: MutableRenderFrameSnapshot = {
     time: 0,
@@ -823,6 +889,13 @@ async function bootstrap(): Promise<void> {
     webTension: 0,
     webSlack: 0,
     webHand: 1,
+    zipTarget: null,
+    zipPointLaunchReady: false,
+    trickKind: null,
+    trickProgress: 0,
+    trickCombo: 0,
+    waterSkimAge: Infinity,
+    boundaryWarning: 0,
     cameraPosition: { x: spawnPoint.x, y: spawnPoint.y + 3, z: spawnPoint.z + 6 },
     cameraLookAt: { x: spawnPoint.x, y: spawnPoint.y + 1.4, z: spawnPoint.z },
     cameraFov: pipeline.camera.fov,
@@ -947,6 +1020,21 @@ async function bootstrap(): Promise<void> {
     renderSnapshot.webSlack = snap.slack;
     renderSnapshot.webHand = snap.hand === -1 ? -1 : 1;
 
+    if (snap.zipTarget !== null) {
+      renderZipTarget.x = snap.zipTarget.x;
+      renderZipTarget.y = snap.zipTarget.y;
+      renderZipTarget.z = snap.zipTarget.z;
+      renderSnapshot.zipTarget = renderZipTarget;
+    } else {
+      renderSnapshot.zipTarget = null;
+    }
+    renderSnapshot.zipPointLaunchReady = snap.zipPointLaunchReady;
+    renderSnapshot.trickKind = snap.trickKind;
+    renderSnapshot.trickProgress = snap.trickProgress;
+    renderSnapshot.trickCombo = snap.trickCombo;
+    renderSnapshot.waterSkimAge = snap.waterSkimAge;
+    renderSnapshot.boundaryWarning = snap.boundaryWarning;
+
     const camPos = pipeline.camera.position;
     renderSnapshot.cameraPosition.x = camPos.x;
     renderSnapshot.cameraPosition.y = camPos.y;
@@ -1007,6 +1095,26 @@ async function bootstrap(): Promise<void> {
             Math.min(1, snap.impact / 28),
           );
         }
+      }
+
+      if (prevMode === 'zip' && snap.mode === 'jump') {
+        pipeline.triggerFlourish(
+          'burst',
+          snap.position.x,
+          snap.position.y + 1.1,
+          snap.position.z,
+          0.95,
+        );
+      }
+
+      if (snap.waterSkimAge < 0.05 && prevMode !== 'jump') {
+        pipeline.triggerFlourish(
+          'impact',
+          snap.position.x,
+          snap.position.y,
+          snap.position.z,
+          0.8,
+        );
       }
 
       if (snap.mode === 'wallrun' && prevMode !== 'wallrun' && snap.wallNormal !== null) {
@@ -1071,6 +1179,7 @@ async function bootstrap(): Promise<void> {
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
       speedHud.update(frameSnapshot);
+      updateTraversalToast(frameSnapshot);
       minimap.update(frameSnapshot, roadGraph, transitSim);
       pipeline.render(frameSnapshot);
     },

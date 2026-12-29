@@ -306,7 +306,7 @@ export class SkinnedPlayerRig {
       ((snapshot.releaseAge ?? 99) < 2.2 || (snapshot.hang ?? 0) > 0.05 || speed3 > 14);
     const useProcedural =
       entry.poseController.isValid &&
-      (diving || mode === 'swing' || mode === 'climb' || useProceduralAir);
+      (diving || mode === 'swing' || mode === 'zip' || mode === 'climb' || useProceduralAir);
 
     let targetLeanX = 0;
     let targetLeanZ = 0;
@@ -360,6 +360,23 @@ export class SkinnedPlayerRig {
       entry.mixer.update(dt);
     }
 
+    let trickX = 0;
+    let trickY = 0;
+    let trickZ = 0;
+    if (snapshot.trickKind) {
+      const p = clamp(snapshot.trickProgress ?? 0, 0, 1);
+      const eased = p * p * (3 - 2 * p);
+      const spin = eased * Math.PI * 2;
+      if (snapshot.trickKind === 'backflip') {
+        trickX = -spin;
+      } else if (snapshot.trickKind === 'barrel') {
+        trickZ = spin;
+      } else {
+        trickX = -spin;
+        trickY = spin;
+      }
+    }
+
     // SwingversePoses drives pitch/roll internally via hip/spine bones.
     // Fast-damp any residual lean when climbing so the body stays flush with the wall.
     const leanRate = mode === 'climb' ? 25 : 10;
@@ -369,7 +386,12 @@ export class SkinnedPlayerRig {
       if (Math.abs(this.currentLeanX) < 0.01) this.currentLeanX = 0;
       if (Math.abs(this.currentLeanZ) < 0.01) this.currentLeanZ = 0;
     }
-    this.root.rotation.set(this.currentLeanX, snapshot.playerYaw, this.currentLeanZ, 'YXZ');
+    this.root.rotation.set(
+      this.currentLeanX + trickX,
+      snapshot.playerYaw + trickY,
+      this.currentLeanZ + trickZ,
+      'YXZ',
+    );
     this.root.updateMatrixWorld(true);
   }
 

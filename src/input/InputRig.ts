@@ -1,6 +1,6 @@
 import type { InputDevice, InputRigOptions, InputSnapshot, LookDelta } from './types.ts';
 
-type ActionKey = 'grip' | 'jump' | 'dive';
+type ActionKey = 'grip' | 'jump' | 'dive' | 'zip' | 'trick';
 
 interface EdgeButton {
   set(source: string, pressed: boolean): void;
@@ -20,6 +20,9 @@ interface MutableInputSnapshot {
   gripDown: boolean;
   gripUp: boolean;
   dive: boolean;
+  zip: boolean;
+  zipDown: boolean;
+  trickDown: boolean;
   pointerLocked: boolean;
   touchAiming: boolean;
   device: InputDevice;
@@ -45,6 +48,7 @@ interface ActivePointer {
 // Standard Gamepad API button bit masks
 const GP_A = 1 << 0;
 const GP_B = 1 << 1;
+const GP_X = 1 << 2;
 const GP_LB = 1 << 4;
 const GP_RB = 1 << 5;
 const GP_LT = 1 << 6;
@@ -72,6 +76,8 @@ const KEY_ACTIONS: Readonly<Record<string, ActionKey>> = {
   KeyE: 'grip',
   Space: 'jump',
   KeyQ: 'dive',
+  KeyF: 'zip',
+  KeyX: 'trick',
   ControlLeft: 'dive',
   ControlRight: 'dive',
 };
@@ -144,7 +150,13 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 function isActionKey(value: string | undefined): value is ActionKey {
-  return value === 'grip' || value === 'jump' || value === 'dive';
+  return (
+    value === 'grip' ||
+    value === 'jump' ||
+    value === 'dive' ||
+    value === 'zip' ||
+    value === 'trick'
+  );
 }
 
 /**
@@ -169,6 +181,8 @@ export class InputRig {
     grip: createEdgeButton(),
     jump: createEdgeButton(),
     dive: createEdgeButton(),
+    zip: createEdgeButton(),
+    trick: createEdgeButton(),
   };
   private gripWins = false;
 
@@ -211,6 +225,9 @@ export class InputRig {
     gripDown: false,
     gripUp: false,
     dive: false,
+    zip: false,
+    zipDown: false,
+    trickDown: false,
     pointerLocked: false,
     touchAiming: false,
     device: 'keyboard',
@@ -260,6 +277,8 @@ export class InputRig {
     this.buttons.grip.reset();
     this.buttons.jump.reset();
     this.buttons.dive.reset();
+    this.buttons.zip.reset();
+    this.buttons.trick.reset();
     this.gripWins = false;
 
     for (const active of this.pointers.values()) {
@@ -306,10 +325,14 @@ export class InputRig {
     const prevJump = this.buttons.jump.value;
     const prevGrip = this.buttons.grip.value;
     const prevDive = this.buttons.dive.value;
+    const prevZip = this.buttons.zip.value;
+    const prevTrick = this.buttons.trick.value;
 
     const nextJump = this.buttons.jump.tick();
     const nextGrip = this.buttons.grip.tick();
     const nextDive = this.buttons.dive.tick();
+    const nextZip = this.buttons.zip.tick();
+    const nextTrick = this.buttons.trick.tick();
 
     // Overlap is normal when exchanging Q (dive) for E (grip) at the bottom of a dive:
     // honour the newly pressed action before the previous finger lifts.
@@ -334,6 +357,9 @@ export class InputRig {
     out.gripDown = nextGrip && !prevGrip;
     out.gripUp = !nextGrip && prevGrip;
     out.dive = nextDive && !(nextGrip && this.gripWins);
+    out.zip = nextZip;
+    out.zipDown = nextZip && !prevZip;
+    out.trickDown = nextTrick && !prevTrick;
     out.pointerLocked = this.isCanvasPointerLocked();
     out.touchAiming = this.swingPointer !== null;
     out.device = this.device;
@@ -717,6 +743,8 @@ export class InputRig {
     this.buttons.grip.set('pad', false);
     this.buttons.jump.set('pad', false);
     this.buttons.dive.set('pad', false);
+    this.buttons.zip.set('pad', false);
+    this.buttons.trick.set('pad', false);
     this.gamepadIndex = null;
     this.padPrevBits = 0;
     this.padBlockedBits = 0;
@@ -781,11 +809,13 @@ export class InputRig {
     this.padMoveY = -ly * moveScale;
     this.padDx = -rx * aimScale * PAD_YAW_RATE;
     this.padDy = ry * aimScale * PAD_PITCH_RATE;
-    this.padZoom = (((bits & GP_LB) !== 0 ? 1 : 0) - ((bits & GP_RB) !== 0 ? 1 : 0)) * PAD_ZOOM_RATE;
+    this.padZoom = -((bits & GP_RB) !== 0 ? 1 : 0) * PAD_ZOOM_RATE;
     this.padRun = (bits & GP_LT) !== 0;
 
     this.buttons.grip.set('pad', (bits & GP_RT) !== 0);
     this.buttons.jump.set('pad', (bits & GP_A) !== 0);
     this.buttons.dive.set('pad', (bits & GP_B) !== 0);
+    this.buttons.zip.set('pad', (bits & GP_LB) !== 0);
+    this.buttons.trick.set('pad', (bits & GP_X) !== 0);
   };
 }

@@ -49,6 +49,7 @@ export type PlayerMovementMode =
   | 'jump'
   | 'air'
   | 'swing'
+  | 'zip'
   | 'wall'
   | 'climb'
   | 'vault';
@@ -101,6 +102,13 @@ export interface RenderFrameSnapshot {
   readonly webTension: number;
   readonly webSlack: number;
   readonly webHand: -1 | 1;
+  readonly zipTarget?: Vec3 | null;
+  readonly zipPointLaunchReady?: boolean;
+  readonly trickKind?: 'backflip' | 'barrel' | 'corkscrew' | 'dive_twist' | null;
+  readonly trickProgress?: number;
+  readonly trickCombo?: number;
+  readonly waterSkimAge?: number;
+  readonly boundaryWarning?: number;
   readonly cameraPosition: Vec3;
   readonly cameraLookAt: Vec3;
   readonly cameraFov: number;
