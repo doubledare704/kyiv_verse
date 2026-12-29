@@ -1,0 +1,104 @@
+uniform float time, paint, night;
+uniform vec3 sun;
+uniform vec4 tone, grade;
+uniform vec2 mist;
+uniform sampler2D strokeSheet;
+uniform highp sampler2DArray weave;
+uniform vec4 lantern[6], flare[6];
+uniform int lightCount;
+
+varying vec3 vPoint, vForm, vLocalPos;
+varying vec2 vPart;
+varying vec4 vCoat, vPants;
+
+vec3 pedAir(vec3 rgb, vec3 worldPoint) {
+  vec3 rayB = worldPoint - cameraPosition;
+  float reachB = length(rayB);
+  rayB *= 1.0 / max(0.025, reachB);
+  vec2 azB = rayB.xz * inversesqrt(dot(rayB.xz, rayB.xz) + 0.00001);
+  float westB = dot(azB, normalize(sun.xz)) * smoothstep(0.025, 0.682, length(rayB.xz));
+  float forwardB = clamp(westB * 0.5 + 0.5, 0.0, 1.0);
+  float sunsetB = pow(forwardB, 4.0);
+  float haloB = pow(max(0.0, dot(rayB, normalize(vec3(sun.x, 0.115, sun.z)))), 9.0);
+  float roofB = smoothstep(-21.0, 34.0, min(worldPoint.y, (worldPoint.y + cameraPosition.y) * 0.5));
+  float lowerB = 1.0 - smoothstep(-25.0, 5.0, worldPoint.y);
+  float distB = max(0.0, reachB - 4.5);
+  float horizonB = smoothstep(42.0, 510.0, reachB);
+  float depthB = distB * (0.00357 + lowerB * 0.00228 + sunsetB * 0.00104) / (1.0 + distB * 0.00129);
+  float hazeB = 1.0 - exp(-depthB);
+
+  float acrossB = smoothstep(-0.46, 0.64, rayB.x);
+  vec3 eastB = mix(vec3(0.286, 0.483, 0.628), vec3(0.383, 0.36, 0.639), acrossB);
+  vec3 glowB = mix(eastB, vec3(0.72, 0.42, 0.496), sunsetB);
+  glowB = mix(glowB, vec3(0.877, 0.48, 0.546), sunsetB * roofB);
+  glowB = mix(glowB, vec3(0.54, 0.629, 0.825) + vec3(0.42, 0.045, -0.16) * sunsetB, horizonB * (0.55 + 0.42 * roofB));
+  glowB += vec3(0.202, 0.174, 0.133) * haloB * (0.25 + roofB * 0.75);
+
+  vec3 darkB = mix(vec3(0.095, 0.102, 0.249), vec3(0.235, 0.208, 0.45), roofB);
+  darkB += vec3(0.28, 0.105, 0.024) * haloB;
+  vec3 fogB = mix(glowB, darkB, night);
+  return mix(rgb, fogB, hazeB * 0.90);
+}
+
+void main() {
+  vec3 p = vPoint;
+  vec3 N = normalize(vForm);
+  if (!gl_FrontFacing) N = -N;
+
+  float part = vPart.x;
+  vec3 skin = mix(vec3(0.82, 0.66, 0.56), vec3(0.72, 0.56, 0.45), fract(vCoat.r * 5.3 + vPants.b * 3.1));
+  vec3 hair = mix(vec3(0.16, 0.12, 0.10), vec3(0.38, 0.28, 0.18), fract(vCoat.g * 7.7 + vPants.r * 2.9));
+
+  vec3 base = vCoat.rgb;
+  if (part < 0.5) {
+    // Head: skin on face/lower half, hair cap on top/back
+    float cap = smoothstep(1.65, 1.70, vLocalPos.y);
+    base = mix(skin, hair, max(cap, smoothstep(0.06, 0.11, vLocalPos.z)));
+  } else if (part < 1.5) {
+    // Torso coat/jacket with subtle vertical AO near waist
+    base = vCoat.rgb * mix(0.80, 1.0, smoothstep(0.86, 1.24, vLocalPos.y));
+  } else if (part < 2.5) {
+    // Arms: coat sleeve with skin hand tip
+    float hand = 1.0 - smoothstep(0.86, 0.95, vLocalPos.y);
+    base = mix(vCoat.rgb * 0.93, skin, hand);
+  } else {
+    // Legs: pants with dark footwear at the bottom
+    float shoe = 1.0 - smoothstep(0.07, 0.12, vLocalPos.y);
+    base = mix(vPants.rgb, vec3(0.12, 0.11, 0.12), shoe);
+  }
+
+  // Painterly weave & brush wash breakup matching wash.frag / vehicle.frag
+  vec3 an = abs(N);
+  vec2 page = (an.y > max(an.x, an.z)) ? p.xz : (an.z > an.x ? p.xy : p.zy);
+  vec4 w = texture(weave, vec3(page * 1.1, 4.0));
+  vec4 b = texture2D(strokeSheet, page * vec2(0.28, 0.24));
+  base *= 1.0 + ((w.r - 0.5) * 0.24 + (b.r - 0.49) * 0.16 * paint);
+
+  float sunDot = dot(N, sun);
+  float openSky = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+  float bright = (1.0 - night) * smoothstep(-0.08, 0.25, sunDot);
+  vec3 irradiance = mix(vec3(0.45, 0.37, 0.46), vec3(0.56, 0.72, 0.86), openSky);
+  irradiance = mix(irradiance, vec3(0.18, 0.22, 0.46) + vec3(0.08, 0.10, 0.18) * openSky, night);
+  vec3 sunColor = mix(vec3(0.92, 0.64, 0.40), vec3(0.94, 0.55, 0.24), paint);
+
+  vec3 lit = base * irradiance + bright * (base + 0.04) * sunColor;
+
+  // Receive nearby street lamp pools at night (top-6 lantern/flare uniforms)
+  if (night > 0.01 && lightCount > 0) {
+    for (int i = 0; i < 6; i++) {
+      if (i >= lightCount) break;
+      vec3 lp = lantern[i].xyz;
+      vec3 toL = lp - p;
+      float distSq = dot(toL, toL);
+      float att = max(0.0, 1.0 - distSq * lantern[i].w);
+      if (att > 0.001) {
+        vec3 ld = toL * inversesqrt(distSq + 0.001);
+        float ndl = clamp(dot(N, ld) * 0.6 + 0.4, 0.0, 1.0);
+        lit += base * flare[i].rgb * (att * att * ndl * flare[i].w * 0.52);
+      }
+    }
+  }
+
+  vec3 finalCol = pedAir(max(lit, vec3(0.002)), p);
+  gl_FragColor = vec4(finalCol, 1.0);
+}
