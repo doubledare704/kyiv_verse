@@ -20,6 +20,7 @@ import { bindGlbMaterials } from './render/materialBinder';
 import { EnvironmentLighting } from './render/EnvironmentLighting';
 import { PainterlyPipeline } from './render/PainterlyPipeline';
 import { ParkedVehicleRenderer } from './render/ParkedVehicleRenderer';
+import { PedestrianRenderer } from './render/PedestrianRenderer';
 import { PublicTransportRenderer } from './render/PublicTransportRenderer';
 import { StreetPropRenderer } from './render/StreetPropRenderer';
 import { TrafficRenderer } from './render/TrafficRenderer';
@@ -64,6 +65,7 @@ import {
 } from './world/traffic/PublicTransport';
 import { PlatformClearance, tramPlatforms } from './world/traffic/TramPlatforms';
 import { TrafficSimulation } from './world/traffic/TrafficSimulation';
+import { PedestrianSimulation } from './world/pedestrians/PedestrianSimulation';
 import {
   PropLibraryLoader,
   fetchPropManifest,
@@ -466,6 +468,8 @@ async function bootstrap(): Promise<void> {
   let trafficStreamer: TrafficStreamer | null = null;
   let trafficSim: TrafficSimulation | null = null;
   let trafficRenderer: TrafficRenderer | null = null;
+  let pedestrianSim: PedestrianSimulation | null = null;
+  let pedestrianRenderer: PedestrianRenderer | null = null;
   let vehicleColliders: VehicleColliders | null = null;
   let transitLibLoader: TransitLibraryLoader | null = null;
   let transitSim: PublicTransportSimulation | null = null;
@@ -756,12 +760,29 @@ async function bootstrap(): Promise<void> {
             pipeline.sharedUniforms,
             UI_QUALITY_ORDER[qualityIdx] ?? 'high',
           );
+          const pSim = new PedestrianSimulation(
+            graph,
+            UI_QUALITY_ORDER[qualityIdx] ?? 'high',
+            {
+              groundHeightFn: (x, z) => {
+                const hit = physics.raycast({ x, y: 120, z }, { x: 0, y: -1, z: 0 }, 200);
+                return hit ? hit.point.y : null;
+              },
+            },
+          );
+          const pedRenderer = new PedestrianRenderer(
+            pipeline.sharedUniforms,
+            UI_QUALITY_ORDER[qualityIdx] ?? 'high',
+          );
           const vColliders = new VehicleColliders(physics, vehLib.catalog);
           roadGraph = graph;
           trafficSim = sim;
           trafficRenderer = tRenderer;
+          pedestrianSim = pSim;
+          pedestrianRenderer = pedRenderer;
           vehicleColliders = vColliders;
           pipeline.scene.add(tRenderer.group);
+          pipeline.scene.add(pedRenderer.group);
 
           const tStreamer = new TrafficStreamer(trafficManifest.tiles, {
             fetchTile: (entry) => fetchRoadGraphTile(entry.id, entry.url),
@@ -938,6 +959,8 @@ async function bootstrap(): Promise<void> {
       parkedVehicleRenderer?.setQuality(nextQuality);
       trafficSim?.setQuality(nextQuality);
       trafficRenderer?.setQuality(nextQuality);
+      pedestrianSim?.setQuality(nextQuality);
+      pedestrianRenderer?.setQuality(nextQuality);
       transitSim?.setQuality(nextQuality);
       transitRenderer?.setQuality(nextQuality);
     } else if (event.code === 'KeyM') {
@@ -1156,6 +1179,7 @@ async function bootstrap(): Promise<void> {
       trafficStreamer?.update(playerSnap.position, playerSnap.velocity.x, playerSnap.velocity.z);
       envColliders?.update(playerSnap.position);
       trafficSim?.step(frameDt, playerSnap.position);
+      pedestrianSim?.step(frameDt, playerSnap.position);
       transitSim?.step(frameDt, playerSnap.position);
       if (trafficSim) {
         vehicleColliders?.update(trafficSim, playerSnap.position);
@@ -1170,6 +1194,9 @@ async function bootstrap(): Promise<void> {
       parkedVehicleRenderer?.update(pipeline.camera);
       if (trafficSim) {
         trafficRenderer?.update(trafficSim, pipeline.camera, night);
+      }
+      if (pedestrianSim) {
+        pedestrianRenderer?.update(pedestrianSim, pipeline.camera);
       }
       if (transitSim) {
         transitRenderer?.update(transitSim, pipeline.camera, night);
@@ -1203,6 +1230,7 @@ async function bootstrap(): Promise<void> {
     vegetationRenderer?.dispose();
     streetPropRenderer?.dispose();
     trafficRenderer?.dispose();
+    pedestrianRenderer?.dispose();
     transitRenderer?.dispose();
     parkedVehicleRenderer?.dispose();
     roadGraph?.dispose();

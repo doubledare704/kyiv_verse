@@ -21,6 +21,8 @@ export interface QualityPresetConfig {
   readonly trafficMaxVehicles: number;
   readonly trafficMaxDist: number;
   readonly transitMaxVehicles: number;
+  readonly pedestrianMaxCount: number;
+  readonly pedestrianMaxDist: number;
 }
 
 export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, QualityPresetConfig>> = {
@@ -43,6 +45,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     trafficMaxVehicles: 90,
     trafficMaxDist: 360,
     transitMaxVehicles: 30,
+    pedestrianMaxCount: 80,
+    pedestrianMaxDist: 180,
   },
   medium: {
     id: 'medium',
@@ -63,6 +67,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     trafficMaxVehicles: 150,
     trafficMaxDist: 460,
     transitMaxVehicles: 50,
+    pedestrianMaxCount: 150,
+    pedestrianMaxDist: 240,
   },
   high: {
     id: 'high',
@@ -83,6 +89,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     trafficMaxVehicles: 220,
     trafficMaxDist: 560,
     transitMaxVehicles: 70,
+    pedestrianMaxCount: 220,
+    pedestrianMaxDist: 300,
   },
   ultra: {
     id: 'ultra',
@@ -103,6 +111,8 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     trafficMaxVehicles: 260,
     trafficMaxDist: 680,
     transitMaxVehicles: 80,
+    pedestrianMaxCount: 300,
+    pedestrianMaxDist: 360,
   },
 };
 
