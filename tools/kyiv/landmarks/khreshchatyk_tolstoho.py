@@ -214,7 +214,7 @@ def house_15(p):
             o = [r(r.length / 2 + 0.75 * math.cos(math.pi * i / 4), crown + 1.7 + 0.75 * math.sin(math.pi * i / 4), -0.45 - 0.0 * i) for i in range(8)]
             p.face(o, GLASS_PANE)
             p.box(r, r.length / 2 - 1.1, r.length / 2 + 1.1, crown + 0.5, crown + 2.9, -1.6, -0.5, SHELL, "u")
-    backs(p, ring, (front, side, nose), top, ROSE, D + 5.4, 3.8, [(-458, 578)], height=2.0)
+    backs(p, ring, (front, side, nose), top + 0.6, ROSE, D + 5.4, 3.8, [(-458, 578)], height=2.0)
     deck(p, ring, top + 0.6, ROOF, None, 1.4, 3.0)
 
 
@@ -259,7 +259,7 @@ def house_17(p):
         (14.4, 18.2, "door", dict(leaf=BROWN, width=2.9, height=3.3, frame=STONE)),
         (18.2, L, "shop", dict(sign="АПТЕКА", fascia=RED, ink=WHITE, size=0.55, door=True))])
     quad(p, f, 0, L, y - 0.25, y, LEMON)
-    backs(p, ring, (front,), top, LEMON, D + 5.2, pitch, [(-458, 578), (-477, 591.5)], height=2.0)
+    backs(p, ring, (front,), top + 0.6, LEMON, D + 5.2, pitch, [(-458, 578), (-477, 591.5)], height=2.0)
     deck(p, ring, top + 0.6, METAL, None, 1.8, 4.0)
     if p.lod < 2:
         for u in (6.9, 16.0):
@@ -457,7 +457,7 @@ def house_21(p):
         (0, 4.4, "shop", dict(fascia=BLACK, door=True)), (4.4, lo, "shop", dict(fascia=BLACK, sign="РЕСТОРАН", size=0.42)),
         (hi, L - 4.6, "shop", dict(fascia=BLACK, sign="WOG CAFE", size=0.5, ink=YELLOW, door=True)), (L - 4.6, L, "shop", dict(fascia=BLACK, sign="БАРБЕРШОП", size=0.36))])
     quad(p, f, 0, lo, y[0] - 0.2, y[0], CHALK), quad(p, f, hi, L, y[0] - 0.2, y[0], CHALK), quad(p, f, lo, hi, y[0] - 0.2, y[0], CHALK)
-    backs(p, ring, (front,), top, CHALK, D + 5.1, 3.9, [(-509, 618), (-526, 631)], height=2.0)
+    backs(p, ring, (front,), top + 0.6, CHALK, D + 5.1, 3.9, [(-509, 618), (-526, 631)], height=2.0)
     deck(p, ring, top + 0.6, METAL, None, 1.6, 4.0)
 
 
@@ -502,7 +502,7 @@ def house_23(p):
              dict(fascia=BLUE, sign="ОПТИКА", ink=WHITE, door=True), dict(sign="КВІТИ"), dict(fascia=BLACK, sign="ВИНО", door=True)]
     street(p, f, y - 0.25, STONE, [(unit * i, unit * (i + 1), "shop", o) for i, o in enumerate(names)])
     conditioners(p, f, [(unit * i + 0.75, y + pitch * k + 0.5) for i, k in ((1, 1), (3, 2), (5, 0), (7, 2), (9, 1), (11, 0), (13, 2))])
-    backs(p, ring, (front,), top, BRICK, D + 5.2, pitch, [(-579.6, 671), (-526, 631)], height=2.0)
+    backs(p, ring, (front,), top + 0.5, BRICK, D + 5.2, pitch, [(-579.6, 671), (-526, 631)], height=2.0)
     slope_roof(p, ring, top + 0.5, 4.5, 2.4, TILE)
     for a, b in ((0.18, 0.36), (0.42, 0.6)):
         roof_frame(p, f, L * a, L * b, top + 1.6, 4.0, -3.0, METAL)
@@ -617,7 +617,7 @@ def house_20(p):
                 words(p, letter, q, 0.45, D + 11.9 - 0.62 * i, 0.5, WHITE, 0.03)
     board(p, f, 11.9, 16.0, y - 1.05, y - 0.35, RED, "КАФЕ", 0.45, WHITE, 0.33, 0.1)
     conditioners(p, f, [(axes[i] + 1.2, y + pitch * k + 0.5) for i, k in ((0, 0), (2, 1), (4, 3), (6, 2), (0, 3), (4, 0))])
-    backs(p, ring, (front,), top, HAZEL, D + 6, pitch, [(-541, 570.6), (-559, 583.8)], height=1.8)
+    backs(p, ring, (front,), top + 1.1, HAZEL, D + 6, pitch, [(-541, 570.6), (-559, 583.8)], height=1.8)
     slope_roof(p, ring, top + 1.1, 4.0, 2.0, ROOF)
     pipes(p, f, (0.14, L - 0.14), D + 1.5, top)
 
@@ -739,7 +739,7 @@ def house_45(p):
                 v = y + 1.6 + 3.75 * j
                 p.box(g, -0.2, 1.1, v - 0.25, v + 2.45, -0.25, 0.04, WHITE, "b")
                 pane(p, g, 0.02, 0.88, v, v + 2.2, 0.07)
-    backs(p, ring, (front, side), top, STRAW, D + 5, pitch, [(-600.8, 593.7), (-608, 542)], height=2.0)
+    backs(p, ring, (front, side), top + 0.6, STRAW, D + 5, pitch, [(-600.8, 593.7), (-608, 542)], height=2.0)
     slope_roof(p, ring, top + 0.6, 1.5, 3.0, CRIMSON, ROOF)
     chimneys(p, f, [(8, 4), (19, 4)], top + 3.6, BRICK)
 
@@ -823,7 +823,7 @@ def house_1(p):
     street(p, f, y - 0.25, STONE, [(L * i / 5, L * (i + 1) / 5, "door" if i == 2 else "shop", dict(leaf=BROWN) if i == 2 else dict(door=i % 2 == 0, sign=[None, "КНИГИ", None, "ПЕКАРНЯ", None][i]))
                                    for i in range(5)])
     quad(p, f, 0, L, y - 0.25, y, CREAM)
-    backs(p, ring, (front,), top, CREAM, D + 5, pitch, [(-672.8, 625.6), (-695.6, 620)], height=1.9)
+    backs(p, ring, (front,), top + 0.5, CREAM, D + 5, pitch, [(-672.8, 625.6), (-695.6, 620)], height=1.9)
     deck(p, ring, top + 0.5, METAL, None, 1.6, 4.0)
 
 

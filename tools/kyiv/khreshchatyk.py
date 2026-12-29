@@ -1,5 +1,5 @@
-"""Rebuild the ground of Khreshchatyk, European Square to Bessarabska, and of Velyka Vasylkivska down to the
-Ploshcha Ukrainskykh Heroiv metro station (Lva Tolstoho Square). Run from the project root:
+"""Rebuild the ground of Khreshchatyk, European Square to Bessarabska, of Velyka Vasylkivska down to the
+Ploshcha Ukrainskykh Heroiv metro station (Lva Tolstoho Square) and of Baseina down to Gulliver. Run from the project root:
 
 python tools/kyiv/khreshchatyk.py KYIV.osm [plan.json]
 
@@ -40,20 +40,23 @@ WORLD = Path("public/world")
 ENV = WORLD / "environment"
 PLAN = Path(__file__).parent / "landmarks/khreshchatyk_plan.json"  # read by khreshchatyk_street.py
 TILES = ("grid_0_0", "center")  # their areas overlap; everything new goes into the last one
-STREETS = ("вулиця Хрещатик", "Велика Васильківська вулиця")
+STREETS = ("вулиця Хрещатик", "Велика Васильківська вулиця", "Басейна вулиця")
 SQUARES = ("Європейська площа", "Бессарабська площа", "майдан Незалежності", "Бессарабський проїзд", "площа Українських Героїв",
-           "вулиця Гетьмана Павла Скоропадського")
-# Khreshchatyk with European Square, then Velyka Vasylkivska with the square at the metro.
-EXTENT = sh.union_all([sh.box(-420, -905, 240, 318), sh.box(-700, 300, -300, 690)])
+           "вулиця Гетьмана Павла Скоропадського", "вулиця Шота Руставелі", "Еспланадна вулиця")
+# Khreshchatyk with European Square, Velyka Vasylkivska with the square at the metro, Baseina with its medians.
+EXTENT = sh.union_all([sh.box(-420, -905, 240, 318), sh.box(-700, 300, -300, 690), sh.box(-300, 300, 40, 745)])
 FLAG_WIDE = 1 << 4  # KRGD lane flag, FLAG_WIDE_ROADWAY in RoadGraph.ts
 LANE = 3.15  # matches the marking spacing in streets.py
 ROAD, KERB, FLAT = 0.30, 0.46, 0.17  # surface heights over the terrain: carriageway, kerb top, far footway
+MEDIANS = sh.box(-180, 480, 28, 745)  # Baseina keeps its green strips between the carriageways, however narrow
+UNPAINTED = sh.Point(-178, 470).buffer(23)  # lanes of four directions cross here without markings
 ROUNDS = ("1354917764", "661142091")  # flag circle on European Square, skylight on Bessarabska
 # Souvenir kiosks stand along the odd side in street photographs; these spots are approximate.
-KIOSKS = [(98, -782), (-172, -330), (-222, -180), (-240, -70), (-262, 60), (-288, 180), (-392, 508), (-590, 684), (-627, 600)]
+KIOSKS = [(98, -782), (-172, -330), (-222, -180), (-240, -70), (-262, 60), (-288, 180), (-392, 508), (-590, 684), (-627, 600), (-164, 395)]
 LAMP_ISLAND = (-621.5, 632.0)  # light_column in khreshchatyk_tolstoho.py
 ZEBRAS = [(-212.83, -300.13), (-201.3, -297.67), (-277.71, 9.73), (-263.88, 12.58), (-279.69, 241.11), (-275.36, 236.95),
-          (-225.66, 248.99), (-355.54, 306.37), (-347.58, 321.53), (-336.99, 323.85)]
+          (-225.66, 248.99), (-355.54, 306.37), (-347.58, 321.53), (-336.99, 323.85), (-192.4, 311.33), (-169.68, 538.87), (-109.79, 597.59),
+          (-113.23, 615.11), (-84.3, 579.36), (-78.39, 573.1)]
 # Mapped signal nodes stand on the lanes. Each pole moves to the kerb; RoadGraph.ts MOVED_POLES holds the same pairs.
 SIGNALS = {
     (171.84, -841.80): (166.19, -846.73),
@@ -77,6 +80,16 @@ SIGNALS = {
     (-587.57, 636.55): (-583.71, 642.86),
     (-596.24, 624.66): (-601.86, 627.93),
     (-642.68, 671.15): (-647.24, 668.08),
+    (-190.11, 329.69): (-196.00, 330.44),
+    (-199.41, 471.32): (-201.22, 478.91),
+    (-159.26, 488.89): (-156.85, 487.68),
+    (-163.74, 490.96): (-155.30, 490.60),
+    (-165.65, 519.38): (-172.57, 521.99),
+    (-176.08, 543.65): (-181.20, 539.94),
+    (-71.48, 579.35): (-69.40, 577.10),
+    (-77.89, 585.01): (-81.70, 588.10),
+    (-89.69, 598.89): (-87.00, 602.80),
+    (-113.76, 592.47): (-120.87, 597.99),
 }
 
 
@@ -141,8 +154,10 @@ def layout(path):
     clipped = lambda r: [p for p in sh.get_parts(r.intersection(EXTENT)) if p.geom_type == "LineString" and p.length > 0]
     lines = [(p, n) for r, name, _, n in roads if name in STREETS for p in clipped(r)]
     street = sh.union_all([r for r, _ in lines])
-    zone = sh.union_all([street.buffer(47, cap_style="flat"), sh.box(95, -900, 235, -740), sh.box(-345, 225, -190, 315),
-                         sh.box(-690, 580, -560, 690)])
+    medians = sh.union_all([g for g, _ in grass if g.intersects(MEDIANS)]).intersection(MEDIANS)
+    zone = sh.union_all([sh.line_merge(street).buffer(47, cap_style="flat"), sh.box(95, -900, 235, -740), sh.box(-345, 225, -190, 315),
+                         sh.box(-690, 580, -560, 690), sh.box(-215, 230, -125, 305), sh.box(-330, 440, -140, 520),
+                         sh.box(-345, 300, -190, 365), medians.buffer(1.6)])
     zone = zone.intersection(EXTENT)
     carriage = sh.union_all([r.buffer(n * LANE / 2 + 0.35) for r, n in lines])
     for r, name, kind, n in roads:
@@ -151,6 +166,7 @@ def layout(path):
     # The two directions meet in the middle, there is no median. Islands of the squares stay open.
     carriage = carriage.buffer(2.6).buffer(-2.6)
     carriage = sh.union_all([sh.Polygon(p.exterior, [h for h in p.interiors if sh.Polygon(h).area > 60]) for p in parts(carriage)])
+    carriage = carriage.difference(medians.difference(street.buffer(1.7)))
     built = sh.union_all([b for b, _ in buildings if b.intersects(zone)])
     # Driveways cross on the footway itself, only named side streets interrupt it.
     side = sh.union_all([r.buffer(max(n, 2) * 1.65) for r, name, kind, n in roads
@@ -162,7 +178,8 @@ def layout(path):
     foot = free.difference(side.difference(carriage.buffer(0.1))).difference(lawns)
     foot = foot.buffer(-0.7).buffer(0.7).intersection(foot)
     foot = sh.union_all([p for p in parts(foot) if p.area > 25 and p.distance(carriage) < 22])
-    lawns = sh.union_all([p for p in parts(lawns) if p.area > 6 and p.distance(foot) < 2])
+    lawns = lawns.union(free.difference(sh.union_all([side, foot])).intersection(medians.buffer(4)).buffer(-0.1))
+    lawns = sh.union_all([p for p in parts(lawns) if p.area > 6 and (p.distance(foot) < 2 or p.intersects(medians))])
     axes = [p for line, name, kind, _ in roads if name in STREETS + SQUARES and kind != "service" for p in clipped(line)]
     # Underpass stairs, bottom end first.
     stairs = []
@@ -293,7 +310,7 @@ def paint(ground, model, lines, axes, carriage):
         d = (b - a) / max(1e-6, np.linalg.norm(b - a))
         return (a + b) / 2, d, np.array([-d[1], d[0]])
 
-    gaps = []
+    gaps = [UNPAINTED]
     for line, s in crossings:
         p, d, n = station(line, s)
         gaps.append(sh.LineString([p - n * 7.5, p + n * 7.5]).buffer(3.4, cap_style="flat"))
@@ -661,7 +678,8 @@ def plant(ground, lines, carriage, foot, lawns, keep_out, lift, lamps):
     spots, grates = [], []
 
     def tree(x, z, species, scale):
-        if any(math.dist((x, z), q) < 5.5 for q in spots) or any(math.dist((x, z), q) < 3.2 for q in lamps):
+        gap = 13 if sh.contains_xy(MEDIANS, x, z) else 5.5  # the medians of Baseina are open lawn with single trees
+        if any(math.dist((x, z), q) < gap for q in spots) or any(math.dist((x, z), q) < 3.2 for q in lamps):
             return False
         sd = seed_for(x, z, 23)
         trees[int((z - oz) // 210) * grid + int((x - ox) // 210)].append(
@@ -777,7 +795,7 @@ if __name__ == "__main__":
     points = bake("visual", models)
     bake("collider", {"khreshchatyk_terrain": solid})
     register(points)
-    covered = sh.union_all([carriage, foot, lawns]).buffer(0.05)
+    covered = sh.union_all([carriage, foot, lawns], grid_size=1e-3).buffer(0.05)  # unsnapped, the buffer crosses itself
     clear(covered, replaced(["khreshchatyk"]))
     keep_out = sh.union_all([sh.Polygon(rings[0]).buffer(1.5) for way, rings in SHAPES["khreshchatyk"].items() if way in ROUNDS] + [line.buffer(half + 1.4, cap_style="square") for line, half in stairs] + [sh.Point(LAMP_ISLAND).buffer(5.4)])
     lamps, benches = furniture(ground, carriage, foot, lawns, keep_out, lift, posts)

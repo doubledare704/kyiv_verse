@@ -27,39 +27,20 @@
       "surfaceTag": "building"
     },
     {
-      "id": "khreshchatyk",
-      "name": "Khreshchatyk",
-      "visualUrl": "/world/kyiv_khreshchatyk_visual.glb",
-      "colliderUrl": "/world/kyiv_khreshchatyk_collider.glb",
-      "bounds": {
-        "min": {
-          "x": -691,
-          "y": 55,
-          "z": -904
-        },
-        "max": {
-          "x": 240,
-          "y": 79,
-          "z": 690
-        }
-      },
-      "surfaceTag": "prop"
-    },
-    {
       "id": "landmark_kh_street_upper",
       "name": "Kh Street Upper",
       "visualUrl": "/world/landmarks/kh_street_upper/visual_lod2.glb",
       "colliderUrl": "/world/landmarks/kh_street_upper/collider.glb",
       "bounds": {
         "min": {
-          "x": -52,
+          "x": -50,
           "y": 65,
           "z": -901
         },
         "max": {
           "x": 239,
           "y": 90,
-          "z": -587
+          "z": -588
         }
       },
       "surfaceTag": "building",
@@ -86,9 +67,9 @@
           "z": -556
         },
         "max": {
-          "x": -99,
+          "x": -101,
           "y": 78,
-          "z": -59
+          "z": -62
         }
       },
       "surfaceTag": "building",
@@ -115,7 +96,7 @@
           "z": -56
         },
         "max": {
-          "x": -193,
+          "x": -178,
           "y": 72,
           "z": 337
         }
@@ -139,12 +120,12 @@
       "colliderUrl": "/world/landmarks/kh_street_vasylkivska/collider.glb",
       "bounds": {
         "min": {
-          "x": -688,
+          "x": -689,
           "y": 56,
-          "z": 339
+          "z": 338
         },
         "max": {
-          "x": -315,
+          "x": -318,
           "y": 77,
           "z": 684
         }
@@ -162,62 +143,52 @@
       ]
     },
     {
-      "id": "landmark_kh_tolstoho_south",
-      "name": "Kh Tolstoho South",
-      "visualUrl": "/world/landmarks/kh_tolstoho_south/visual_lod2.glb",
-      "colliderUrl": "/world/landmarks/kh_tolstoho_south/collider.glb",
+      "id": "landmark_kh_street_baseina",
+      "name": "Kh Street Baseina",
+      "visualUrl": "/world/landmarks/kh_street_baseina/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_street_baseina/collider.glb",
       "bounds": {
         "min": {
-          "x": -698,
-          "y": 66,
-          "z": 533
+          "x": -297,
+          "y": 48,
+          "z": 327
         },
         "max": {
-          "x": -613,
-          "y": 104,
-          "z": 681
+          "x": 24,
+          "y": 66,
+          "z": 703
         }
       },
       "surfaceTag": "building",
       "details": [
         {
-          "url": "/world/landmarks/kh_tolstoho_south/visual_lod0.glb",
+          "url": "/world/landmarks/kh_street_baseina/visual_lod0.glb",
           "distance": 150
         },
         {
-          "url": "/world/landmarks/kh_tolstoho_south/visual_lod1.glb",
+          "url": "/world/landmarks/kh_street_baseina/visual_lod1.glb",
           "distance": 520
         }
       ]
     },
     {
-      "id": "landmark_kh_bessarabka",
-      "name": "Kh Bessarabka",
-      "visualUrl": "/world/landmarks/kh_bessarabka/visual_lod2.glb",
-      "colliderUrl": "/world/landmarks/kh_bessarabka/collider.glb",
+      "id": "khreshchatyk",
+      "name": "Khreshchatyk",
+      "visualUrl": "/world/kyiv_khreshchatyk_visual.glb",
+      "colliderUrl": "/world/kyiv_khreshchatyk_collider.glb",
       "bounds": {
         "min": {
-          "x": -348,
-          "y": 54,
-          "z": 249
+          "x": -691,
+          "y": 48,
+          "z": -904
         },
         "max": {
-          "x": -201,
-          "y": 128,
-          "z": 452
+          "x": 240,
+          "y": 79,
+          "z": 723
         }
       },
-      "surfaceTag": "building",
-      "details": [
-        {
-          "url": "/world/landmarks/kh_bessarabka/visual_lod0.glb",
-          "distance": 150
-        },
-        {
-          "url": "/world/landmarks/kh_bessarabka/visual_lod1.glb",
-          "distance": 520
-        }
-      ]
+      "surfaceTag": "prop"
     },
     {
       "id": "landmark_kh_vasylkivska_north",
@@ -360,6 +331,325 @@
         },
         {
           "url": "/world/landmarks/kh_tolstoho_north/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_tolstoho_south",
+      "name": "Kh Tolstoho South",
+      "visualUrl": "/world/landmarks/kh_tolstoho_south/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_tolstoho_south/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -698,
+          "y": 66,
+          "z": 533
+        },
+        "max": {
+          "x": -613,
+          "y": 104,
+          "z": 681
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_tolstoho_south/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_tolstoho_south/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_baseina_square",
+      "name": "Kh Baseina Square",
+      "visualUrl": "/world/landmarks/kh_baseina_square/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_baseina_square/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -216,
+          "y": 58,
+          "z": 229
+        },
+        "max": {
+          "x": -88,
+          "y": 85,
+          "z": 374
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_baseina_square/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_baseina_square/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_baseina_upper",
+      "name": "Kh Baseina Upper",
+      "visualUrl": "/world/landmarks/kh_baseina_upper/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_baseina_upper/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -166,
+          "y": 58,
+          "z": 356
+        },
+        "max": {
+          "x": -119,
+          "y": 87,
+          "z": 445
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_baseina_upper/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_baseina_upper/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_baseina_bend",
+      "name": "Kh Baseina Bend",
+      "visualUrl": "/world/landmarks/kh_baseina_bend/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_baseina_bend/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -152,
+          "y": 53,
+          "z": 440
+        },
+        "max": {
+          "x": -111,
+          "y": 90,
+          "z": 515
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_baseina_bend/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_baseina_bend/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_baseina_middle",
+      "name": "Kh Baseina Middle",
+      "visualUrl": "/world/landmarks/kh_baseina_middle/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_baseina_middle/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -124,
+          "y": 51,
+          "z": 503
+        },
+        "max": {
+          "x": -64,
+          "y": 75,
+          "z": 562
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_baseina_middle/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_baseina_middle/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_baseina_lower",
+      "name": "Kh Baseina Lower",
+      "visualUrl": "/world/landmarks/kh_baseina_lower/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_baseina_lower/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -76,
+          "y": 51,
+          "z": 549
+        },
+        "max": {
+          "x": 55,
+          "y": 86,
+          "z": 653
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_baseina_lower/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_baseina_lower/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_kropyvnytskoho",
+      "name": "Kh Kropyvnytskoho",
+      "visualUrl": "/world/landmarks/kh_kropyvnytskoho/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_kropyvnytskoho/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -66,
+          "y": 63,
+          "z": 432
+        },
+        "max": {
+          "x": -13,
+          "y": 137,
+          "z": 495
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_kropyvnytskoho/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_kropyvnytskoho/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_mandarin",
+      "name": "Kh Mandarin",
+      "visualUrl": "/world/landmarks/kh_mandarin/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_mandarin/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -254,
+          "y": 54,
+          "z": 384
+        },
+        "max": {
+          "x": -194,
+          "y": 96,
+          "z": 453
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_mandarin/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_mandarin/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_makulan",
+      "name": "Kh Makulan",
+      "visualUrl": "/world/landmarks/kh_makulan/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_makulan/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -365,
+          "y": 52,
+          "z": 489
+        },
+        "max": {
+          "x": -182,
+          "y": 94,
+          "z": 543
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_makulan/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_makulan/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_rustaveli",
+      "name": "Kh Rustaveli",
+      "visualUrl": "/world/landmarks/kh_rustaveli/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_rustaveli/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -221,
+          "y": 49,
+          "z": 532
+        },
+        "max": {
+          "x": -124,
+          "y": 80,
+          "z": 635
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_rustaveli/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_rustaveli/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_kh_bessarabka",
+      "name": "Kh Bessarabka",
+      "visualUrl": "/world/landmarks/kh_bessarabka/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/kh_bessarabka/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -348,
+          "y": 54,
+          "z": 249
+        },
+        "max": {
+          "x": -201,
+          "y": 128,
+          "z": 452
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/kh_bessarabka/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/kh_bessarabka/visual_lod1.glb",
           "distance": 520
         }
       ]
@@ -6209,7 +6499,7 @@
     },
     {
       "id": "golden_gate_square",
-      "name": "Золотоворітський сквер",
+      "name": "\u0417\u043e\u043b\u043e\u0442\u043e\u0432\u043e\u0440\u0456\u0442\u0441\u044c\u043a\u0438\u0439 \u0441\u043a\u0432\u0435\u0440",
       "visualUrl": "/world/kyiv_golden_gate_square_visual.glb",
       "colliderUrl": "/world/kyiv_golden_gate_square_collider.glb",
       "bounds": {
