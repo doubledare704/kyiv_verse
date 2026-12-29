@@ -1,4 +1,5 @@
-"""Rebuild the ground of Khreshchatyk, European Square to Bessarabska. Run from the project root:
+"""Rebuild the ground of Khreshchatyk, European Square to Bessarabska, and of Velyka Vasylkivska down to the
+Ploshcha Ukrainskykh Heroiv metro station (Lva Tolstoho Square). Run from the project root:
 
 python tools/kyiv/khreshchatyk.py KYIV.osm [plan.json]
 
@@ -39,16 +40,20 @@ WORLD = Path("public/world")
 ENV = WORLD / "environment"
 PLAN = Path(__file__).parent / "landmarks/khreshchatyk_plan.json"  # read by khreshchatyk_street.py
 TILES = ("grid_0_0", "center")  # their areas overlap; everything new goes into the last one
-STREET = "вулиця Хрещатик"
-SQUARES = ("Європейська площа", "Бессарабська площа", "майдан Незалежності")
+STREETS = ("вулиця Хрещатик", "Велика Васильківська вулиця")
+SQUARES = ("Європейська площа", "Бессарабська площа", "майдан Незалежності", "Бессарабський проїзд", "площа Українських Героїв",
+           "вулиця Гетьмана Павла Скоропадського")
+# Khreshchatyk with European Square, then Velyka Vasylkivska with the square at the metro.
+EXTENT = sh.union_all([sh.box(-420, -905, 240, 318), sh.box(-700, 300, -300, 690)])
 FLAG_WIDE = 1 << 4  # KRGD lane flag, FLAG_WIDE_ROADWAY in RoadGraph.ts
 LANE = 3.15  # matches the marking spacing in streets.py
 ROAD, KERB, FLAT = 0.30, 0.46, 0.17  # surface heights over the terrain: carriageway, kerb top, far footway
 ROUNDS = ("1354917764", "661142091")  # flag circle on European Square, skylight on Bessarabska
 # Souvenir kiosks stand along the odd side in street photographs; these spots are approximate.
-KIOSKS = [(98, -782), (-172, -330), (-222, -180), (-240, -70), (-262, 60), (-288, 180)]
+KIOSKS = [(98, -782), (-172, -330), (-222, -180), (-240, -70), (-262, 60), (-288, 180), (-392, 508), (-590, 684), (-627, 600)]
+LAMP_ISLAND = (-621.5, 632.0)  # light_column in khreshchatyk_tolstoho.py
 ZEBRAS = [(-212.83, -300.13), (-201.3, -297.67), (-277.71, 9.73), (-263.88, 12.58), (-279.69, 241.11), (-275.36, 236.95),
-          (-225.66, 248.99)]
+          (-225.66, 248.99), (-355.54, 306.37), (-347.58, 321.53), (-336.99, 323.85)]
 # Mapped signal nodes stand on the lanes. Each pole moves to the kerb; RoadGraph.ts MOVED_POLES holds the same pairs.
 SIGNALS = {
     (171.84, -841.80): (166.19, -846.73),
@@ -63,6 +68,15 @@ SIGNALS = {
     (-326.04, 283.94): (-318.83, 286.00),
     (-332.49, 263.40): (-339.77, 261.59),
     (-275.95, 241.83): (-274.62, 235.80),
+    (-338.29, 329.44): (-332.62, 330.67),
+    (-374.24, 448.24): (-381.34, 446.15),
+    (-339.23, 457.81): (-338.99, 453.56),
+    (-364.88, 464.91): (-370.62, 468.04),
+    (-379.30, 492.40): (-375.93, 497.12),
+    (-579.87, 621.48): (-580.47, 615.04),
+    (-587.57, 636.55): (-583.71, 642.86),
+    (-596.24, 624.66): (-601.86, 627.93),
+    (-642.68, 671.15): (-647.24, 668.08),
 }
 
 
@@ -96,16 +110,40 @@ def turn(q):
     return ax * by - ay * bx
 
 
+def beside(line, carriage, built):
+    """Stair moved towards the kerb and narrowed until people can pass between it and the house: (line, half width)."""
+    half, wall, gap, passage = 1.95, 0.35, 0.6, 2.2
+    a, b = (np.array(c) for c in line.coords)
+    n = np.array([a[1] - b[1], b[0] - a[0]]) / line.length
+
+    def reach(side, shape):
+        rays = [sh.LineString([p, p + side * 14]).intersection(shape) for p in (a, (a + b) / 2, b)]
+        return min(math.dist(p, sh.get_coordinates(sh.shortest_line(sh.Point(p), r))[1]) if not r.is_empty else 99
+                   for p, r in zip((a, (a + b) / 2, b), rays))
+
+    n = min(n, -n, key=lambda way: (reach(way, carriage), -reach(way, built)))
+    kerb, house = reach(n, carriage), reach(-n, built)
+    if house > half + wall + passage:
+        return line, half
+    if kerb > 14:
+        return line, max(1.0, house - wall - passage)
+    half = min(half, (kerb + house - gap - 2 * wall - passage) / 2)
+    move = n * (kerb - gap - wall - half)
+    return sh.LineString([a + move, b + move]), half
+
+
 def parts(shape):
     return [p for p in sh.get_parts(shape) if p.geom_type == "Polygon"]
 
 
 def layout(path):
     roads, grass, buildings, posts, steps, tunnels = read(path)
-    lines = [(r, n) for r, name, _, n in roads if name == STREET]
+    clipped = lambda r: [p for p in sh.get_parts(r.intersection(EXTENT)) if p.geom_type == "LineString" and p.length > 0]
+    lines = [(p, n) for r, name, _, n in roads if name in STREETS for p in clipped(r)]
     street = sh.union_all([r for r, _ in lines])
-    zone = sh.union_all([street.buffer(47, cap_style="flat"), sh.box(95, -900, 235, -740), sh.box(-345, 225, -190, 315)])
-    zone = zone.intersection(sh.box(-420, -905, 240, 318))
+    zone = sh.union_all([street.buffer(47, cap_style="flat"), sh.box(95, -900, 235, -740), sh.box(-345, 225, -190, 315),
+                         sh.box(-690, 580, -560, 690)])
+    zone = zone.intersection(EXTENT)
     carriage = sh.union_all([r.buffer(n * LANE / 2 + 0.35) for r, n in lines])
     for r, name, kind, n in roads:
         if name in SQUARES and kind in ("primary", "secondary"):
@@ -116,7 +154,7 @@ def layout(path):
     built = sh.union_all([b for b, _ in buildings if b.intersects(zone)])
     # Driveways cross on the footway itself, only named side streets interrupt it.
     side = sh.union_all([r.buffer(max(n, 2) * 1.65) for r, name, kind, n in roads
-                         if kind != "service" and name != STREET and name not in SQUARES and r.intersects(zone)])
+                         if kind != "service" and name not in STREETS + SQUARES and r.intersects(zone)])
     maidan = sh.union_all([sh.Polygon(rings[0]) for rings in SHAPES["paving"].values()]).buffer(0.4)
     carriage = carriage.intersection(zone).difference(built.buffer(0.3))
     free = zone.difference(sh.union_all([carriage, built, maidan]))
@@ -125,14 +163,15 @@ def layout(path):
     foot = foot.buffer(-0.7).buffer(0.7).intersection(foot)
     foot = sh.union_all([p for p in parts(foot) if p.area > 25 and p.distance(carriage) < 22])
     lawns = sh.union_all([p for p in parts(lawns) if p.area > 6 and p.distance(foot) < 2])
-    axes = [line for line, name, kind, _ in roads if name in (STREET, *SQUARES) and kind != "service"]
+    axes = [p for line, name, kind, _ in roads if name in STREETS + SQUARES and kind != "service" for p in clipped(line)]
     # Underpass stairs, bottom end first.
     stairs = []
     for line in steps:
         ends = [sh.Point(line.coords[0]), sh.Point(line.coords[-1])]
         ends.sort(key=tunnels.distance)
         if 4 < line.length < 22 and tunnels.distance(ends[0]) < 0.3 and maidan.distance(line) > 1 and all(foot.union(lawns).buffer(1).covers(e) for e in ends):
-            stairs.append(sh.LineString(ends))
+            stairs.append(beside(sh.LineString(ends), carriage, built))
+    stairs = [s for s in stairs if s[1] > 0.9]
     # Stone hemispheres keep cars off the footway corners at the side streets.
     corners = foot.buffer(-0.55).boundary.intersection(side.buffer(1.2)).intersection(carriage.buffer(9)).difference(carriage.buffer(0.8))
     bollards = [run.interpolate(s) for run in sh.get_parts(sh.line_merge(corners)) for s in np.arange(0.3, run.length, 1.7)]
@@ -266,18 +305,22 @@ def paint(ground, model, lines, axes, carriage):
             for k in range(1, lanes):
                 q = p + n * (k - lanes / 2) * LANE
                 mark([q - d * 1.6, q + d * 1.6], 0.14)
-        for s in np.arange(1, line.length - 1, 4):
+        middle = None
+        for s in np.linspace(0, line.length, max(2, round(line.length / 4) + 1)):
             p, d, n = station(line, s)
-            facing = [o for o in others if o is not line and o.distance(sh.Point(p)) < 17]
-            for o in facing:
-                q = np.array(o.interpolate(o.project(sh.Point(p))).coords[0])
-                _, e, _ = station(o, o.project(sh.Point(p)))
-                # Each pair of opposite carriageways gets its double line once, from the southbound side.
-                if d @ e > -0.8 or d[1] < 0 or np.linalg.norm(q - p) < 9:
+            before, middle = middle, None
+            for o in others:
+                along = o.project(sh.Point(p))
+                if o is line or not 0 < along < o.length or not 9 <= o.distance(sh.Point(p)) < 17:
                     continue
-                c = (p + q) / 2
+                q, e, _ = station(o, along)
+                # Each pair of opposite carriageways gets its double line once, from the southbound side.
+                if d @ e < -0.8 and d[1] >= 0:
+                    middle = (p + q) / 2, n
+                    break
+            if before and middle and math.dist(before[0], middle[0]) < 6:
                 for w in (-0.17, 0.17):
-                    mark([c + n * w - d * 2.05, c + n * w + d * 2.05], 0.13)
+                    mark([before[0] + before[1] * w, middle[0] + middle[1] * w], 0.13)
         for s in np.arange(60, line.length - 14, 95):
             p, d, n = station(line, s)
             for k in range(lanes):
@@ -652,7 +695,7 @@ def plant(ground, lines, carriage, foot, lawns, keep_out, lift, lamps):
             for n in (np.array([-d[1], d[0]]), np.array([d[1], -d[0]])):
                 q = a + n * 2.3
                 if (sh.contains_xy(wide, *q) and sh.contains_xy(wide, *(a + n * 7)) and lawns.distance(sh.Point(q)) > 4
-                        and not carriage.intersects(sh.Point(q)) and q[1] > -735 and q[1] < 235 and tree(*q, 0, 0.52)):
+                        and not carriage.intersects(sh.Point(q)) and q[1] > -735 and not 235 < q[1] < 330 and tree(*q, 0, 0.52)):
                     grates.append(tuple(q))
     beds = lawns.buffer(-0.5)
     for i in range(int(beds.area / 9)):
@@ -736,7 +779,7 @@ if __name__ == "__main__":
     register(points)
     covered = sh.union_all([carriage, foot, lawns]).buffer(0.05)
     clear(covered, replaced(["khreshchatyk"]))
-    keep_out = sh.union_all([sh.Polygon(rings[0]).buffer(1.5) for way, rings in SHAPES["khreshchatyk"].items() if way in ROUNDS] + [line.buffer(3.4, cap_style="square") for line in stairs])
+    keep_out = sh.union_all([sh.Polygon(rings[0]).buffer(1.5) for way, rings in SHAPES["khreshchatyk"].items() if way in ROUNDS] + [line.buffer(half + 1.4, cap_style="square") for line, half in stairs] + [sh.Point(LAMP_ISLAND).buffer(5.4)])
     lamps, benches = furniture(ground, carriage, foot, lawns, keep_out, lift, posts)
     trees, grates = plant(ground, lines, carriage, foot, lawns, keep_out, lift, lamps)
     parked(covered)
@@ -744,7 +787,7 @@ if __name__ == "__main__":
     print({name: len(m.faces) for name, m in models.items()}, "collider", len(solid.faces))
     listed = lambda rows: np.round(rows, 2).tolist()
     boxes, kiosks = stands(carriage, foot.difference(keep_out), [*lamps, *benches, *trees])
-    PLAN.write_text(json.dumps(dict(boxes=listed(boxes), kiosks=listed(kiosks), bollards=listed([b.coords[0] for b in bollards]), grates=listed(grates), lamps=listed(lamps), stairs=[listed(l.coords) for l in stairs])) + "\n")
+    PLAN.write_text(json.dumps(dict(boxes=listed(boxes), kiosks=listed(kiosks), bollards=listed([b.coords[0] for b in bollards]), grates=listed(grates), lamps=listed(lamps), stairs=[[*listed(l.coords), round(half, 2)] for l, half in stairs])) + "\n")
     if len(sys.argv) > 2:
         dump = lambda g: [[np.round(r.coords, 2).tolist() for r in [p.exterior, *p.interiors]] for p in parts(g)]
         Path(sys.argv[2]).write_text(json.dumps(dict(

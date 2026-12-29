@@ -1937,39 +1937,11 @@ def arena_south(p):
                 p.wall(a, b, y - 2.7, y - 0.5, GLASS_PANE)
 
 
-def vasylkivska_2(p):
-    """Seven-storey postwar corner; no reference photo, so only the mapped mass and a plain period front."""
-    ring, D = tidy(plan(43100998)), 63.4
-    top, pitch = D + 24.6, 3.25
-    fronts = [seg(ring, -364, 336), seg(ring, -369, 317.4)]
-    for e in fronts:
-        f = Frame(*e)
-        L = f.length
-        n = round(L / 3.0)
-        cols = cells(0.6, L - 0.6, n, 1.45)
-        facade(p, f, 0, L, [(D + 4.6 + pitch * k, D + 4.6 + pitch * (k + 1), cols, D + 5.5 + pitch * k, D + 7.3 + pitch * k, "ledge" if k in (0, 4) else "flat")
-                            for k in range(6)], SAND, WHITE)
-        m = max(2, round(L / 5.2))
-        street(p, f, D + 4.6, SAND, [(L * i / m, L * (i + 1) / m, "shop", dict(door=i % 2 == 0, awning=RED if i % 3 == 1 else None,
-                                      sign=["КАВ'ЯРНЯ", "АПТЕКА", "ВЗУТТЯ", None][i % 4], size=0.4)) for i in range(m)])
-        for y, h, o in ((D + 4.4, 0.4, 0.35), (D + 17.4, 0.35, 0.3), (top - 0.5, 0.8, 0.9)):
-            ledge(p, f, 0, L, y, h, o, WHITE)
-        corbels(p, f, 0.2, L - 0.2, top - 1.0, 0.75, 0.3, 0.5, 0.6, WHITE)
-        for i in range(1, n, 3):
-            for k in range(1, 5):
-                balcony(p, f, (cols[i][0] + cols[i][1]) / 2, 2.4, D + 4.7 + pitch * k, BLACK, WHITE, 1.0)
-        balusters(p, f, 0.2, L - 0.2, top + 0.3, 0.9, WHITE, 0.2, 0.6, 3.6)
-    backs(p, ring, fronts, top, SAND, D + 5.5, pitch, [(-374, 350.7)], height=1.8)
-    p.cap(ring, top + 0.3, STEEL)
-    slope_roof(p, offset(ring, -1.2), top + 0.3, 4.0, 1.8, STEEL)
-
-
 def kh_bessarabka(lod):
     p = Part(f"kh_bessarabka_lod{lod}", lod, 47)
     besarabsky_market(p)
     arena_city(p)
     arena_south(p)
-    vasylkivska_2(p)
     return p
 
 
@@ -2002,7 +1974,6 @@ def kh_bessarabka_collider():
         p.prism(square_ring(-246, 389, half, n.u), ARENA_Y + y0, ARENA_Y + y1, m, m)
     hull(p, tidy(plan(9932884), 0.3), 82.8, gate_south())
     p.prism(square_ring(-343.2, 420.5, 2.9, (1, 0)), 82.8, 91, m, m)
-    hull(p, tidy(plan(43100998)), 88.4)
     return p
 
 

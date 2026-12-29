@@ -463,33 +463,33 @@
   },
   "kh_street_upper": {
     "lod0": {
-      "triangles": 13464,
-      "kB": 105.1,
+      "triangles": 13436,
+      "kB": 106.4,
       "materials": 14
     },
     "lod1": {
-      "triangles": 4180,
-      "kB": 38.8,
+      "triangles": 4152,
+      "kB": 38.5,
       "materials": 13
     },
     "lod2": {
-      "triangles": 1696,
-      "kB": 23.0,
+      "triangles": 1676,
+      "kB": 22.8,
       "materials": 9
     },
     "collider": {
-      "triangles": 1516,
-      "kB": 24.2
+      "triangles": 1506,
+      "kB": 24.0
     }
   },
   "kh_street_middle": {
     "lod0": {
-      "triangles": 17172,
-      "kB": 130.0,
+      "triangles": 17104,
+      "kB": 129.7,
       "materials": 14
     },
     "lod1": {
-      "triangles": 3046,
+      "triangles": 3042,
       "kB": 32.4,
       "materials": 13
     },
@@ -505,23 +505,23 @@
   },
   "kh_street_lower": {
     "lod0": {
-      "triangles": 14978,
-      "kB": 119.2,
+      "triangles": 16700,
+      "kB": 130.1,
       "materials": 15
     },
     "lod1": {
-      "triangles": 3454,
-      "kB": 36.8,
+      "triangles": 4004,
+      "kB": 40.2,
       "materials": 13
     },
     "lod2": {
-      "triangles": 1160,
-      "kB": 16.8,
+      "triangles": 1440,
+      "kB": 19.0,
       "materials": 6
     },
     "collider": {
-      "triangles": 1040,
-      "kB": 16.9
+      "triangles": 1310,
+      "kB": 21.1
     }
   },
   "kh_banks": {
@@ -694,23 +694,170 @@
   },
   "kh_bessarabka": {
     "lod0": {
-      "triangles": 84030,
-      "kB": 678.0,
+      "triangles": 73415,
+      "kB": 603.0,
       "materials": 14
     },
     "lod1": {
-      "triangles": 19320,
-      "kB": 196.6,
+      "triangles": 17254,
+      "kB": 180.4,
       "materials": 14
     },
     "lod2": {
-      "triangles": 3298,
-      "kB": 58.6,
-      "materials": 13
+      "triangles": 3156,
+      "kB": 55.8,
+      "materials": 12
     },
     "collider": {
-      "triangles": 304,
-      "kB": 5.6
+      "triangles": 288,
+      "kB": 5.3
+    }
+  },
+  "kh_street_vasylkivska": {
+    "lod0": {
+      "triangles": 15458,
+      "kB": 132.0,
+      "materials": 14
+    },
+    "lod1": {
+      "triangles": 3344,
+      "kB": 37.6,
+      "materials": 12
+    },
+    "lod2": {
+      "triangles": 1830,
+      "kB": 20.5,
+      "materials": 4
+    },
+    "collider": {
+      "triangles": 1700,
+      "kB": 27.4
+    }
+  },
+  "kh_vasylkivska_north": {
+    "lod0": {
+      "triangles": 35097,
+      "kB": 302.7,
+      "materials": 21
+    },
+    "lod1": {
+      "triangles": 7713,
+      "kB": 98.2,
+      "materials": 19
+    },
+    "lod2": {
+      "triangles": 1111,
+      "kB": 29.3,
+      "materials": 16
+    },
+    "collider": {
+      "triangles": 87,
+      "kB": 2.3
+    }
+  },
+  "kh_vasylkivska_passage": {
+    "lod0": {
+      "triangles": 40495,
+      "kB": 359.4,
+      "materials": 21
+    },
+    "lod1": {
+      "triangles": 8197,
+      "kB": 105.9,
+      "materials": 20
+    },
+    "lod2": {
+      "triangles": 1021,
+      "kB": 29.9,
+      "materials": 16
+    },
+    "collider": {
+      "triangles": 85,
+      "kB": 2.4
+    }
+  },
+  "kh_vasylkivska_cinema": {
+    "lod0": {
+      "triangles": 51690,
+      "kB": 436.3,
+      "materials": 24
+    },
+    "lod1": {
+      "triangles": 11279,
+      "kB": 133.8,
+      "materials": 23
+    },
+    "lod2": {
+      "triangles": 1381,
+      "kB": 33.6,
+      "materials": 16
+    },
+    "collider": {
+      "triangles": 111,
+      "kB": 2.8
+    }
+  },
+  "kh_vasylkivska_crescent": {
+    "lod0": {
+      "triangles": 26241,
+      "kB": 217.8,
+      "materials": 19
+    },
+    "lod1": {
+      "triangles": 5382,
+      "kB": 66.7,
+      "materials": 16
+    },
+    "lod2": {
+      "triangles": 678,
+      "kB": 16.7,
+      "materials": 10
+    },
+    "collider": {
+      "triangles": 32,
+      "kB": 1.4
+    }
+  },
+  "kh_tolstoho_north": {
+    "lod0": {
+      "triangles": 25804,
+      "kB": 244.0,
+      "materials": 19
+    },
+    "lod1": {
+      "triangles": 5379,
+      "kB": 74.2,
+      "materials": 17
+    },
+    "lod2": {
+      "triangles": 684,
+      "kB": 20.1,
+      "materials": 11
+    },
+    "collider": {
+      "triangles": 54,
+      "kB": 1.8
+    }
+  },
+  "kh_tolstoho_south": {
+    "lod0": {
+      "triangles": 33646,
+      "kB": 281.4,
+      "materials": 18
+    },
+    "lod1": {
+      "triangles": 8004,
+      "kB": 94.7,
+      "materials": 16
+    },
+    "lod2": {
+      "triangles": 1254,
+      "kB": 29.6,
+      "materials": 15
+    },
+    "collider": {
+      "triangles": 160,
+      "kB": 3.4
     }
   }
 }

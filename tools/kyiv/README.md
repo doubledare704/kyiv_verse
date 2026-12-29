@@ -102,7 +102,7 @@ The last step writes public/world/landmarks and the manifest entries. The unmodi
 files are those produced by center.py, also in git at fd33972. Results are in
 [docs/landmarks](../../docs/landmarks/README.md).
 
-## Khreshchatyk
+## Khreshchatyk and Velyka Vasylkivska
 
 ```sh
 python tools/kyiv/khreshchatyk.py kyiv.osm
@@ -111,7 +111,7 @@ blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- khreshchatyk
 
 The first step lays the carriageway, kerbs, paving and lawns, clears the generic shells, lamps and trees they
 replace from the center files, places furniture, trees and parked cars, and writes
-`landmarks/khreshchatyk_plan.json`. The second builds the 12 `kh_*` landmark chunks from that plan. Both can be
+`landmarks/khreshchatyk_plan.json`. The second builds the 19 `kh_*` landmark chunks from that plan. Both can be
 repeated. Run the first again after regenerating the center tile, road graph, props, vegetation or parking.
 Sources and approximations are in [khreshchatyk-references.md](../../docs/khreshchatyk-references.md).
 

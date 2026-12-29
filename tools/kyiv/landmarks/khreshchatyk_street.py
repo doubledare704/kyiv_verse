@@ -1,4 +1,4 @@
-"""Street furniture of Khreshchatyk: tree grates, underpass stairs, kiosks, light boxes, garlands,
+"""Street furniture of Khreshchatyk and Velyka Vasylkivska: tree grates, underpass stairs, kiosks, light boxes, garlands,
 the flag circle on European Square and the skylight on Bessarabska.
 
 Positions come from khreshchatyk_plan.json, which khreshchatyk.py writes next to the baked ground.
@@ -19,6 +19,7 @@ from maidan import BLUE, GRANITE, METAL, STEEL, YELLOW, flag
 
 PLAN = json.loads((Path(__file__).parent / "khreshchatyk_plan.json").read_text())
 STONE, SHADE = "landmark_stone_light", "landmark_stone_shade"
+METRO = [(-593, 621), (-655, 600), (-655, 630)]  # Ploshcha Ukrainskykh Heroiv
 FLAGPOLES = [(166.6, -896.3), (170.6, -900.8), (-279.5, -116.2), (-270.2, -157.8)]
 
 
@@ -73,7 +74,7 @@ def grate(p, x, z):
         p.face([q(0.34, 0.03), q(0.7, 0.05), q(0.7, -0.05), q(0.34, -0.03)], BLACK)
 
 
-def underpass(p, low, high):
+def underpass(p, low, high, half):
     """Open stair between granite parapets.
 
     shortcut: the flight is drawn on the paving and only darkens towards its foot; cutting the terrain
@@ -81,7 +82,6 @@ def underpass(p, low, high):
     """
     f = Frame(high, low, 0)
     n = f.length
-    half = 1.95
     if p.lod < 2:
         steps = round(n / 0.42) if p.lod == 0 else 5
         for i in range(steps):
@@ -106,6 +106,10 @@ def underpass(p, low, high):
         y = street(*f.plan(-0.2, half + 0.7))
         p.box(f, -0.24, -0.16, y, y + 2.9, half + 0.66, half + 0.74, STEEL, "u")
         p.box(f, -0.27, -0.13, y + 2.2, y + 2.9, half + 0.35, half + 1.05, BLUE, "")
+        if p.lod == 0 and min(math.dist(low, m) for m in METRO) < 26:
+            for u, w, g in ((-0.28, half + 0.7, Frame(f.plan(0), f.plan(0, 1))), (-0.12, half + 0.7, Frame(f.plan(0, 1), f.plan(0)))):
+                x, z = f.plan(u, w)
+                p.text("М", Frame((x, z), (x + g.u[0], z + g.u[1])), 0, y + 2.32, 0.42, LIT, 0, 0.01)
 
 
 def kiosk(p, x, z, dx, dz):
@@ -130,7 +134,7 @@ def kiosk(p, x, z, dx, dz):
         for v in (-d, 0, d - 0.05):
             p.box(f, u, u + 0.05, 0.75, 2.3, v, v + 0.05, BRASS, "tu")
     p.box(f, -0.8, 0.8, 0.75, 0.82, d, d + 0.3, METAL, "")
-    p.text("УКРАЇНСЬКІ СУВЕНІРИ", f, 0, 2.41, 0.22, LIT, 0.04, d + 0.15)
+    p.text("УКРАЇНСЬКІ СУВЕНІРИ" if z < 330 else "ПРЕСА · КВИТКИ", f, 0, 2.41, 0.22, LIT, 0.04, d + 0.15)
 
 
 def light_box(p, x, z, dx, dz):
@@ -254,24 +258,24 @@ def skylight(p):
             p.beam((a[0], y + 1.72, a[1]), (b[0], y + 1.72, b[1]), 0.05, WHITE)
 
 
-def section(name, north, south, extra=()):
+def section(name, north, south, extra=(), festive=True):
     inside = lambda spot: north <= spot[1] < south
     pick = lambda key: [row for row in PLAN[key] if inside(row)]
-    flights = [(low, high) for low, high in PLAN["stairs"] if inside(low)]
+    flights = [row for row in PLAN["stairs"] if inside(row[0])]
 
     def build(lod):
         p = Part(f"{name}_lod{lod}", lod, 11)
         for spot in pick("grates"):
             grate(p, *spot)
-        for low, high in flights:
-            underpass(p, low, high)
+        for row in flights:
+            underpass(p, *row)
         for row in pick("kiosks"):
             kiosk(p, *row)
         for row in pick("boxes"):
             light_box(p, *row)
         for spot in pick("bollards"):
             bollard(p, *spot)
-        for a, b in garlands(pick("lamps")):
+        for a, b in garlands(pick("lamps")) if festive else ():
             garland(p, a, b)
         for spot in filter(inside, FLAGPOLES):
             flagpole(p, *spot, 12)
@@ -281,8 +285,8 @@ def section(name, north, south, extra=()):
 
     def collide():
         p = Part(f"{name}_collider", 2)
-        for low, high in flights:
-            underpass(p, low, high)
+        for row in flights:
+            underpass(p, *row)
         for row in pick("kiosks"):
             kiosk(p, *row)
         for x, z, dx, dz in pick("boxes"):
@@ -298,4 +302,5 @@ MODELS = {
     "kh_street_upper": section("kh_street_upper", -950, -560, [flag_circle]),
     "kh_street_middle": section("kh_street_middle", -560, -60),
     "kh_street_lower": section("kh_street_lower", -60, 330, [skylight]),
+    "kh_street_vasylkivska": section("kh_street_vasylkivska", 330, 700, festive=False),
 }
