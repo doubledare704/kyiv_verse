@@ -1,0 +1,147 @@
+[
+  {
+    "id": "landmark_lavra",
+    "name": "Kyiv-Pechersk Lavra",
+    "visualUrl": "/world/landmarks/lavra/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/lavra/collider.glb",
+    "bounds": {
+      "min": {
+        "x": 2247,
+        "y": 92,
+        "z": 1116
+      },
+      "max": {
+        "x": 2367,
+        "y": 206,
+        "z": 1189
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/lavra/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/lavra/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_st_sophia",
+    "name": "St. Sophia's Cathedral",
+    "visualUrl": "/world/landmarks/st_sophia/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/st_sophia/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -782,
+        "y": 94,
+        "z": -907
+      },
+      "max": {
+        "x": -687,
+        "y": 185,
+        "z": -827
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/st_sophia/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/st_sophia/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_st_michaels",
+    "name": "St. Michael's Golden-Domed Monastery",
+    "visualUrl": "/world/landmarks/st_michaels/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/st_michaels/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -205,
+        "y": 87,
+        "z": -1214
+      },
+      "max": {
+        "x": -123,
+        "y": 150,
+        "z": -1154
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/st_michaels/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/st_michaels/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_st_andrews",
+    "name": "St. Andrew's Church",
+    "visualUrl": "/world/landmarks/st_andrews/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/st_andrews/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -527,
+        "y": 67,
+        "z": -1583
+      },
+      "max": {
+        "x": -478,
+        "y": 139,
+        "z": -1528
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/st_andrews/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/st_andrews/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_golden_gate",
+    "name": "Golden Gate",
+    "visualUrl": "/world/landmarks/golden_gate/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/golden_gate/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -859,
+        "y": 97,
+        "z": -434
+      },
+      "max": {
+        "x": -800,
+        "y": 143,
+        "z": -411
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/golden_gate/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/golden_gate/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  }
+]
