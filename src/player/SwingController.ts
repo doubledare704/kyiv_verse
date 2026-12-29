@@ -418,7 +418,11 @@ export class SwingController {
 
     if (this.isOnFoot()) {
       this.stepGround(fixedDt, input, grip);
-      this.faceDirection(this.intent.x, this.intent.z, fixedDt);
+      if (this.wallClimbActive) {
+        this.yaw = Math.atan2(-this.wallClimbNormal.x, -this.wallClimbNormal.z);
+      } else {
+        this.faceDirection(this.intent.x, this.intent.z, fixedDt);
+      }
     } else {
       this.stepAir(fixedDt, input, grip, viewPitch);
       if (this.wallRunActive) {
@@ -1813,6 +1817,7 @@ export class SwingController {
     this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
     setVec3(this.wallClimbNormal, unx, 0, unz);
     setVec3(this.velocity, 0, 0, 0);
+    this.yaw = Math.atan2(-unx, -unz);
     this.position.x = this.auxRayHit.point.x + unx * wc.standoff;
     this.position.z = this.auxRayHit.point.z + unz * wc.standoff;
     this.setMode('wallclimb');

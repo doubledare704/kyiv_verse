@@ -177,6 +177,10 @@ interface JointData {
   readonly p: THREE.Vector3;
   /** Rest rotation in model space. */
   readonly q: THREE.Quaternion;
+  /** Parent object's rest rotation in model space (captures non-bone Armature rotation). */
+  readonly parentWorldQuat: THREE.Quaternion;
+  /** Inverse of `parentWorldQuat`. */
+  readonly parentWorldQuatInv: THREE.Quaternion;
   /** Current posed rotation in model space. */
   readonly goal: THREE.Quaternion;
   /** Original local rest quaternion (for Mixamo restore / finger curling). */
@@ -286,6 +290,7 @@ export class SwingversePoseController {
   private readonly scratchLine = new THREE.Vector3();
   private readonly scratchMat4 = new THREE.Matrix4();
   private readonly scratchQuat = new THREE.Quaternion();
+  private readonly scratchHipOffset = new THREE.Vector3();
   private readonly scratchPrevQuats = new Map<string, THREE.Quaternion>();
 
   constructor(modelRoot: THREE.Object3D) {
@@ -303,10 +308,12 @@ export class SwingversePoseController {
         const p = new THREE.Vector3();
         const q = new THREE.Quaternion();
         tmpWorld.decompose(p, q, tmpScale);
-        if (name === 'root') {
-          p.set(0, 0, 0);
-          q.identity();
+        const parentWorldQuat = new THREE.Quaternion();
+        if (obj.parent && obj.parent !== modelRoot) {
+          tmpWorld.multiplyMatrices(rootInv, obj.parent.matrixWorld);
+          tmpWorld.decompose(new THREE.Vector3(), parentWorldQuat, tmpScale);
         }
+        const parentWorldQuatInv = parentWorldQuat.clone().invert();
         let parent: JointData | null = null;
         let cur = obj.parent;
         while (cur) {
@@ -323,6 +330,8 @@ export class SwingversePoseController {
           parent,
           p,
           q,
+          parentWorldQuat,
+          parentWorldQuatInv,
           goal: q.clone(),
           restLocalQuat: obj.quaternion.clone(),
           restLocalPos: obj.position.clone(),
@@ -510,7 +519,7 @@ export class SwingversePoseController {
     if (jd.parent) {
       jd.goal.copy(this.resolveParentGoal(jd.parent)).multiply(jd.restLocalQuat);
     } else {
-      jd.goal.copy(jd.restLocalQuat);
+      jd.goal.copy(jd.parentWorldQuat).multiply(jd.restLocalQuat);
     }
     jd.posedStamp = this.frameStamp;
     return jd.goal;
@@ -525,7 +534,7 @@ export class SwingversePoseController {
       this.scratchQuat.copy(this.resolveParentGoal(jd.parent)).invert().multiply(jd.goal);
       jd.bone.quaternion.copy(this.scratchQuat);
     } else {
-      jd.bone.quaternion.copy(jd.goal);
+      jd.bone.quaternion.copy(jd.parentWorldQuatInv).multiply(jd.goal);
     }
   }
 
@@ -787,17 +796,23 @@ export class SwingversePoseController {
       this.drawAirFlight(snapshot);
     }
 
-    // Apply pelvis local position offset on hip bone (scaled to character height)
+    // Apply pelvis local position offset on hip bone (scaled to character height
+    // and transformed from modelRoot space into hip's parent local space).
     const hip = this.joints.get('hip');
     if (hip) {
-      const restLen = Math.max(0.5, hip.restLocalPos.length());
-      // Keep hip near its rest height while applying subtle procedural vertical/lateral sway
-      const yScale = restLen / 0.94;
-      hip.bone.position.set(
-        hip.restLocalPos.x + this.pelvisPos.x * 0.4,
-        hip.restLocalPos.y + (this.pelvisPos.y - 0.92) * 0.65 * yScale,
-        hip.restLocalPos.z + this.pelvisPos.z * 0.5,
+      const yScale = Math.max(0.5, hip.p.y) / 0.94;
+      this.scratchHipOffset.set(
+        this.pelvisPos.x * 0.4,
+        (this.pelvisPos.y - 0.92) * 0.65 * yScale,
+        this.pelvisPos.z * 0.5,
       );
+      if (hip.parent) {
+        this.scratchQuat.copy(this.resolveParentGoal(hip.parent)).invert();
+        this.scratchHipOffset.applyQuaternion(this.scratchQuat);
+      } else {
+        this.scratchHipOffset.applyQuaternion(hip.parentWorldQuatInv);
+      }
+      hip.bone.position.copy(hip.restLocalPos).add(this.scratchHipOffset);
     }
 
     this.lastMode = mode;

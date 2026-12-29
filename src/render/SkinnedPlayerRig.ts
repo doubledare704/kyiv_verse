@@ -11,6 +11,7 @@ export interface CharacterManifestEntry {
   readonly name: string;
   readonly gender: 'male' | 'female';
   readonly url: string;
+  readonly webColor?: readonly [number, number, number];
 }
 
 export interface CharacterManifest {
@@ -300,9 +301,12 @@ export class SkinnedPlayerRig {
       snapshot.playerPosition.z,
     );
 
+    const useProceduralAir =
+      mode === 'air' &&
+      ((snapshot.releaseAge ?? 99) < 2.2 || (snapshot.hang ?? 0) > 0.05 || speed3 > 14);
     const useProcedural =
       entry.poseController.isValid &&
-      (diving || mode === 'swing' || mode === 'climb');
+      (diving || mode === 'swing' || mode === 'climb' || useProceduralAir);
 
     let targetLeanX = 0;
     let targetLeanZ = 0;
@@ -356,9 +360,15 @@ export class SkinnedPlayerRig {
       entry.mixer.update(dt);
     }
 
-    // SwingversePoses drives pitch/roll internally via hip/spine bones
-    this.currentLeanX = damp(this.currentLeanX, targetLeanX, 10, dt);
-    this.currentLeanZ = damp(this.currentLeanZ, targetLeanZ, 10, dt);
+    // SwingversePoses drives pitch/roll internally via hip/spine bones.
+    // Fast-damp any residual lean when climbing so the body stays flush with the wall.
+    const leanRate = mode === 'climb' ? 25 : 10;
+    this.currentLeanX = damp(this.currentLeanX, targetLeanX, leanRate, dt);
+    this.currentLeanZ = damp(this.currentLeanZ, targetLeanZ, leanRate, dt);
+    if (mode === 'climb') {
+      if (Math.abs(this.currentLeanX) < 0.01) this.currentLeanX = 0;
+      if (Math.abs(this.currentLeanZ) < 0.01) this.currentLeanZ = 0;
+    }
     this.root.rotation.set(this.currentLeanX, snapshot.playerYaw, this.currentLeanZ, 'YXZ');
     this.root.updateMatrixWorld(true);
   }
