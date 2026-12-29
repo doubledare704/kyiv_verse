@@ -115,6 +115,34 @@ replace from the center files, places furniture, trees and parked cars, and writ
 repeated. Run the first again after regenerating the center tile, road graph, props, vegetation or parking.
 Sources and approximations are in [khreshchatyk-references.md](../../docs/khreshchatyk-references.md).
 
+## Klovska to Pecherska
+
+```sh
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- --blend /tmp/pechersk.blend pechersk
+```
+
+The five collections in `PECHERSK` add street elevations to 27 existing buildings. Edit
+`landmarks/pechersk.py` and regenerate to ship changes. The saved Blender scene includes the surrounding
+districts for alignment. Manual edits to that file do not flow back into the generator.
+
+`pechersk_plan.json` keys are ways from © OpenStreetMap contributors, ODbL. Each record contains the
+address number, storey count and surveyed wall runs. Each run follows a top edge of the released wall mesh
+from left to right when viewed from the street, in world X/Z metres, followed by roof height and ground
+heights sampled at equal intervals including both ends. Recheck these against decoded wall and terrain
+triangles if replacing the center or grid tiles. Existing district meshes supply the building volumes and
+collisions. Only roof additions have new colliders. Shop signs, window counts, balconies and roof profiles
+are interpretations. The references span different years and do not establish current tenants.
+
+- [Pechersk walking tour, 10:50](https://www.youtube.com/watch?v=Zbn2_OJ9Uj4&t=650s) and
+  [Lesi Ukrainky 17](https://domik.ua/poleznoe/photoalbum/kiev-lesi-ukrainki-bul-17-3414.html)
+  informed the light apartment slabs, yellow balcony panels and long shop fascias.
+- [Mechnykova towers](https://news.telegraf.com.ua/ukraina/2025-09-23/5921418-odin-z-budinkiv-bliznyukiv-na-mechnikova-khochut-vryatuvati-shcho-pro-nogo-vidomo-foto-karta),
+  [10/2](https://kyivbuildings.com/mechnikova-vul-10-2/) and
+  [Pervomaiskoho](https://kyivbuildings.com/pervomayskogo-leonida-vul/) informed the dormers,
+  buff brick, iron rails, window sills and mixed enclosed balconies.
+- [Jack House](https://jackhouse.com.ua/news/adres) and [7A](https://kyivbuildings.com/ukrayinki-lesi-bulv-7-a/)
+  informed the contrast between stepped dark glazing and warm masonry with light floor bands.
+
 ## Bridges
 
 Hand-modeled bridges are landmark chunks with `surfaceTag: "bridge"`. `survey.py` collects their mapped
