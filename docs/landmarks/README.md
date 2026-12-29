@@ -83,7 +83,7 @@ Total 2.5 MB for all levels. Gulliver, Parus and Trade Unions stay below the sug
 - The Globus terrace edge stands above the terrain behind it.
 - Fountain basins are level where the real ones step down.
 - Night floodlighting is a surface effect, so it does not light the ground, and the square reads darker than in photos.
-- Khreshchatyk blocks outside the listed group are still generic, as are roads and street trees.
+- Khreshchatyk was added later, see [khreshchatyk-references.md](../khreshchatyk-references.md).
 - Two hidden duplicate faces remain where northern blocks touch.
 
 ## Images

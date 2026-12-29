@@ -325,6 +325,19 @@
       "lightWarmth": 0.0,
       "colliderRadius": 1.4,
       "colliderHeight": 2.2
+    },
+    {
+      "index": 25,
+      "id": "lamp_khreshchatyk",
+      "category": "lighting",
+      "url": "/environment/street_props/lighting/lamp_khreshchatyk.glb",
+      "triangles": 712,
+      "cullDist": 650,
+      "isLamp": true,
+      "lightHeight": 6.8,
+      "lightWarmth": 0.9,
+      "colliderRadius": 0.28,
+      "colliderHeight": 7.6
     }
   ]
 }

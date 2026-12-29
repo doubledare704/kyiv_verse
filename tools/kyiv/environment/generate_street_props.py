@@ -74,8 +74,10 @@ PROP_NAMES = [
     "bollard", "guardrail", "zebra_crossing", "bus_stop_glass", "bus_stop_metal",
     "metro_pavilion", "bench_park", "trash_bin", "recycling_bin", "bike_rack",
     "kiosk", "planter", "utility_box", "cafe_umbrella", "playground",
+    "lamp_khreshchatyk",  # placed by tools/kyiv/khreshchatyk.py
 ]
-LAMP_KINDS = {P_LAMP_HIST, P_LAMP_AVE1, P_LAMP_AVE2, P_LAMP_PARK, P_LAMP_RES}
+P_LAMP_KHRESHCHATYK = 25
+LAMP_KINDS = {P_LAMP_HIST, P_LAMP_AVE1, P_LAMP_AVE2, P_LAMP_PARK, P_LAMP_RES, P_LAMP_KHRESHCHATYK}
 
 # Priority Kyiv Metro station coords from docs/kyiv-environment-references.md (game x, z)
 PRIORITY_METRO_STATIONS = [

@@ -203,6 +203,26 @@ def build_lamp_historic(col):
     return pb.to_object("lamp_historic", col)
 
 
+def build_lamp_khreshchatyk(col):
+    """Cast-iron standard of the main street: scrolled arms around the shaft, five milk-glass globes."""
+    pb = PropBuilder()
+    iron, glass = "#23292b", "#ffe9bd"
+    for z0, z1, r0, r1 in ((-0.05, 0.35, 0.42, 0.40), (0.35, 1.25, 0.27, 0.20), (1.25, 1.42, 0.27, 0.24),
+                           (1.42, 6.6, 0.115, 0.08), (3.3, 3.48, 0.17, 0.17), (6.55, 6.75, 0.17, 0.17), (6.75, 7.75, 0.06, 0.05)):
+        pb.add_cylinder((0, 0, z0), (0, 0, z1), r0, r1, 8, iron, 0.0, 0.0)
+    pb.add_sphere((0, 0, 8.02), 0.29, 0.29, 0.31, 1, glass, 1.9, 3.0)
+    for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        curl = ((0.05, 5.75), (0.50, 5.55), (0.98, 5.80), (1.12, 6.28))
+        for (a, za), (b, zb) in zip(curl, curl[1:]):
+            pb.add_cylinder((x * a, y * a, za), (x * b, y * b, zb), 0.042, 0.036, 5, iron, 0.0, 0.0)
+        brace = ((0.05, 6.65), (0.42, 6.42), (0.62, 6.08), (0.42, 5.90))
+        for (a, za), (b, zb) in zip(brace, brace[1:]):
+            pb.add_cylinder((x * a, y * a, za), (x * b, y * b, zb), 0.026, 0.024, 4, iron, 0.0, 0.0)
+        pb.add_cylinder((x * 1.12, y * 1.12, 6.26), (x * 1.12, y * 1.12, 6.38), 0.13, 0.15, 6, iron, 0.0, 0.0)
+        pb.add_sphere((x * 1.12, y * 1.12, 6.62), 0.25, 0.25, 0.27, 1, glass, 1.9, 3.0)
+    return pb.to_object("lamp_khreshchatyk", col)
+
+
 def build_lamp_avenue_single(col):
     pb = PropBuilder()
     steel = "#66707a"
@@ -524,6 +544,7 @@ PROP_SPECS = [
     ("utility_box",        "urban",    build_utility_box,        180, False, 0.0, 0.00, 0.00, 0.0),
     ("cafe_umbrella",      "urban",    build_cafe_umbrella,      240, False, 0.0, 0.00, 0.00, 0.0),
     ("playground",         "urban",    build_playground,         300, False, 0.0, 0.00, 1.40, 2.2),
+    ("lamp_khreshchatyk",  "lighting", build_lamp_khreshchatyk,  650, True,  6.8, 0.90, 0.28, 7.6),
 ]
 
 

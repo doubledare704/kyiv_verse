@@ -86,7 +86,7 @@ export const METRO_STATIONS: readonly MetroStation[] = [
   { id: 'kontraktova_ploshcha', nameUk: 'Контрактова площа', line: 'blue', x: -602.3, z: -2237.6 },
   { id: 'poshtova_ploshcha', nameUk: 'Поштова площа', line: 'blue', x: 0.0, z: -1558.5 },
   { id: 'maidan_nezalezhnosti', nameUk: 'Майдан Незалежності', line: 'blue', x: -35.4, z: -567.8 },
-  { id: 'ploshcha_ukrainskykh_heroiv', nameUk: 'Площа Українських Героїв', line: 'blue', x: -595.5, z: 589.9 },
+  { id: 'ploshcha_ukrainskykh_heroiv', nameUk: 'Площа Українських Героїв', line: 'blue', x: -601.0, z: 666.0 },
   { id: 'olimpiiska', nameUk: 'Олімпійська', line: 'blue', x: -609.8, z: 1424.8 },
   { id: 'palats_ukraina', nameUk: 'Палац «Україна»', line: 'blue', x: -312.1, z: 2705.0 },
   { id: 'lybidska', nameUk: 'Либідська', line: 'blue', x: -14.2, z: 3606.7 },

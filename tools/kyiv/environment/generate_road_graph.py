@@ -75,7 +75,7 @@ ROAD_CLASSES = {
 FLAG_SIGNAL_END = 1 << 0
 FLAG_PHASE_EW = 1 << 1
 FLAG_BRIDGE = 1 << 2
-FLAG_ROUNDABOUT = 1 << 3
+FLAG_ROUNDABOUT = 1 << 3  # 1 << 4 is set by tools/kyiv/khreshchatyk.py
 
 
 def world_xz(lon: float, lat: float) -> tuple[float, float]:

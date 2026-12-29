@@ -2,7 +2,8 @@
 
 python exclude.py SOURCE_FOLDER TARGET_FOLDER [groups...]
 Reads and writes kyiv_center_visual.glb and kyiv_center_collider.glb. A connected
-shell is removed only when its whole plan lies inside one replaced footprint.
+shell is removed only when its whole plan lies inside one replaced footprint, or
+for the walls and roof that stand inside it when neighbors touch at a corner.
 Mapped paths, lawns and pools under the modeled square's paving go too; terrain stays.
 """
 
@@ -37,13 +38,22 @@ def replaced(names):
     return shapes
 
 
-def keep_mask(triangles, shapes):
-    """True for triangles of shells that no replaced footprint fully contains."""
+def keep_mask(triangles, shapes, welded=False):
+    """True for triangles of shells that no replaced footprint fully contains.
+
+    Buildings that touch at a corner form one shell. With welded, the part of such a shell
+    that stands inside a replaced footprint goes too.
+    """
     keep = np.ones(len(triangles), bool)
     for ids in groups(triangles):
         plan = triangles[ids].reshape(-1, 3)[:, [0, 2]]
         if any(sh.contains_xy(s, plan[:, 0], plan[:, 1]).all() for s in shapes):
             keep[ids] = False
+        elif welded:
+            middle = triangles[ids].mean(1)
+            for s in shapes:
+                if sh.contains_xy(s.buffer(-1.4), middle[:, 0], middle[:, 2]).any():
+                    keep[ids[sh.contains_xy(s, plan[:, 0], plan[:, 1]).reshape(-1, 3).all(1)]] = False
     return keep
 
 
@@ -109,7 +119,7 @@ def visual(source, target, shapes, square):
         parts.append((node["name"], mesh.points.astype(float), mesh.faces, get("COLOR_0"), facade))
     # Judge walls and roofs of one building together.
     everything = np.vstack([points[faces] for _, points, faces, _, _ in parts])
-    keep = keep_mask(everything, shapes)
+    keep = keep_mask(everything, shapes, True)
     layers, attributes, at = {}, {}, 0
     for name, points, faces, colors, facade in parts:
         chosen = faces[keep[at : at + len(faces)]]
