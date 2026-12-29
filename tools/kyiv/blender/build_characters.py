@@ -51,11 +51,11 @@ BONE_MAP: list[tuple[str, str, tuple[str, str] | None]] = [
     ("mixamorig:LeftShoulder", "shoulder_l", ("mixamorig:LeftArm", "upperarm_l")),
     ("mixamorig:LeftArm", "upperarm_l", ("mixamorig:LeftForeArm", "lowerarm_l")),
     ("mixamorig:LeftForeArm", "lowerarm_l", ("mixamorig:LeftHand", "hand_l")),
-    ("mixamorig:LeftHand", "hand_l", None),
+    ("mixamorig:LeftHand", "hand_l", ("mixamorig:LeftHandMiddle1", "middle_01_l")),
     ("mixamorig:RightShoulder", "shoulder_r", ("mixamorig:RightArm", "upperarm_r")),
     ("mixamorig:RightArm", "upperarm_r", ("mixamorig:RightForeArm", "lowerarm_r")),
     ("mixamorig:RightForeArm", "lowerarm_r", ("mixamorig:RightHand", "hand_r")),
-    ("mixamorig:RightHand", "hand_r", None),
+    ("mixamorig:RightHand", "hand_r", ("mixamorig:RightHandMiddle1", "middle_01_r")),
     ("mixamorig:LeftUpLeg", "upperleg_l", ("mixamorig:LeftLeg", "lowerleg_l")),
     ("mixamorig:LeftLeg", "lowerleg_l", ("mixamorig:LeftFoot", "foot_l")),
     ("mixamorig:LeftFoot", "foot_l", ("mixamorig:LeftToeBase", "ball_l")),
@@ -65,6 +65,27 @@ BONE_MAP: list[tuple[str, str, tuple[str, str] | None]] = [
     ("mixamorig:RightFoot", "foot_r", ("mixamorig:RightToeBase", "ball_r")),
     ("mixamorig:RightToeBase", "ball_r", None),
 ]
+for _side_src, _side_dst in [("Left", "_l"), ("Right", "_r")]:
+    for _d_src, _d_dst in [
+        ("Thumb", "thumb"),
+        ("Index", "index"),
+        ("Middle", "middle"),
+        ("Ring", "ring"),
+        ("Pinky", "pinky"),
+    ]:
+        for _j in (1, 2, 3):
+            _child: tuple[str, str] | None = (
+                (f"mixamorig:{_side_src}Hand{_d_src}{_j + 1}", f"{_d_dst}_0{_j + 1}{_side_dst}")
+                if _j < 3
+                else None
+            )
+            BONE_MAP.append(
+                (
+                    f"mixamorig:{_side_src}Hand{_d_src}{_j}",
+                    f"{_d_dst}_0{_j}{_side_dst}",
+                    _child,
+                )
+            )
 
 GWEN_BONE_RENAME = {
     "Bip001": "root",
@@ -231,45 +252,115 @@ def compute_rest_world_matrices(arm_obj: bpy.types.Object) -> dict[str, Matrix]:
 
 
 def compute_rest_world_dir(
-    arm_obj: bpy.types.Object, bone_name: str, child_name: str
+    arm_obj: bpy.types.Object, bone_name: str, child_name: str | None
 ) -> Vector | None:
     bones = arm_obj.data.bones
-    if bone_name not in bones or child_name not in bones:
+    if bone_name not in bones:
         return None
     mw = arm_obj.matrix_world
     p0 = mw @ bones[bone_name].head_local
-    p1 = mw @ bones[child_name].head_local
+    if child_name is not None and child_name in bones:
+        p1 = mw @ bones[child_name].head_local
+    else:
+        p1 = mw @ bones[bone_name].tail_local
     v = p1 - p0
     if v.length < 1e-5:
         return None
     return v.normalized()
 
 
+def _frame_align_quat(
+    src_primary: Vector,
+    src_secondary: Vector,
+    dst_primary: Vector,
+    dst_secondary: Vector,
+) -> Quaternion:
+    """Compute quaternion mapping dst orthonormal frame (primary, orth(secondary)) to src."""
+    def _basis(p: Vector, s: Vector) -> Matrix | None:
+        x = p.normalized()
+        y_proj = s - x * s.dot(x)
+        if y_proj.length < 1e-4:
+            return None
+        y = y_proj.normalized()
+        z = x.cross(y).normalized()
+        # Columns are x, y, z
+        return Matrix((
+            (x.x, y.x, z.x),
+            (x.y, y.y, z.y),
+            (x.z, y.z, z.z),
+        ))
+
+    r_src = _basis(src_primary, src_secondary)
+    r_dst = _basis(dst_primary, dst_secondary)
+    if r_src is None or r_dst is None:
+        return dst_primary.rotation_difference(src_primary)
+    return (r_src @ r_dst.transposed()).to_quaternion()
+
+
+ARM_LEVEL_BONES = {
+    "shoulder_l",
+    "shoulder_r",
+    "upperarm_l",
+    "upperarm_r",
+    "lowerarm_l",
+    "lowerarm_r",
+}
+
+
 def compute_alignment_quats(
     src_arm: bpy.types.Object, dst_arm: bpy.types.Object
 ) -> dict[str, Quaternion]:
     aligns: dict[str, Quaternion] = {}
+    world_up = Vector((0.0, 0.0, 1.0))
+    world_fwd = Vector((0.0, -1.0, 0.0))
+
     for src_name, dst_name, child_pair in BONE_MAP:
         if child_pair is None:
-            aligns[dst_name] = Quaternion((1.0, 0.0, 0.0, 0.0))
-            continue
-        src_child, dst_child = child_pair
-        # Handle 2-spine rigs (e.g. Spider-Gwen has spine_01 -> spine_03 directly)
-        if dst_child not in dst_arm.data.bones and dst_name == "spine_01" and "spine_03" in dst_arm.data.bones:
-            dst_child = "spine_03"
-            src_child = "mixamorig:Spine2"
+            src_child: str | None = None
+            dst_child: str | None = None
+        else:
+            src_child, dst_child = child_pair
+            # Handle 2-spine rigs (e.g. Spider-Gwen has spine_01 -> spine_03 directly)
+            if (
+                dst_child not in dst_arm.data.bones
+                and dst_name == "spine_01"
+                and "spine_03" in dst_arm.data.bones
+            ):
+                dst_child = "spine_03"
+                src_child = "mixamorig:Spine2"
         d_src = compute_rest_world_dir(src_arm, src_name, src_child)
         d_dst = compute_rest_world_dir(dst_arm, dst_name, dst_child)
         if d_src is None or d_dst is None:
             aligns[dst_name] = Quaternion((1.0, 0.0, 0.0, 0.0))
             continue
-        dot = max(-1.0, min(1.0, d_dst.dot(d_src)))
-        if dot > 0.9999:
-            aligns[dst_name] = Quaternion((1.0, 0.0, 0.0, 0.0))
-        elif dot < -0.9999:
-            aligns[dst_name] = Quaternion((0.0, 0.0, 1.0, 0.0))
+
+        if dst_name in ARM_LEVEL_BONES:
+            aligns[dst_name] = _frame_align_quat(d_src, world_up, d_dst, world_up)
+        elif dst_name in ("hand_l", "hand_r"):
+            sfx = "_l" if dst_name == "hand_l" else "_r"
+            side_src = "Left" if dst_name == "hand_l" else "Right"
+            src_palm = compute_rest_world_dir(
+                src_arm,
+                f"mixamorig:{side_src}HandPinky1",
+                f"mixamorig:{side_src}HandIndex1",
+            )
+            dst_palm = compute_rest_world_dir(
+                dst_arm,
+                f"pinky_01{sfx}",
+                f"index_01{sfx}",
+            )
+            if src_palm is not None and dst_palm is not None:
+                aligns[dst_name] = _frame_align_quat(d_src, src_palm, d_dst, dst_palm)
+            else:
+                aligns[dst_name] = _frame_align_quat(d_src, world_fwd, d_dst, world_fwd)
         else:
-            aligns[dst_name] = d_dst.rotation_difference(d_src)
+            dot = max(-1.0, min(1.0, d_dst.dot(d_src)))
+            if dot > 0.9999:
+                aligns[dst_name] = Quaternion((1.0, 0.0, 0.0, 0.0))
+            elif dot < -0.9999:
+                aligns[dst_name] = Quaternion((0.0, 0.0, 1.0, 0.0))
+            else:
+                aligns[dst_name] = d_dst.rotation_difference(d_src)
     return aligns
 
 
