@@ -27,6 +27,151 @@
       "surfaceTag": "building"
     },
     {
+      "id": "landmark_klovska",
+      "name": "Klovska",
+      "visualUrl": "/world/landmarks/klovska/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/klovska/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 395,
+          "y": 61,
+          "z": 834
+        },
+        "max": {
+          "x": 586,
+          "y": 92,
+          "z": 997
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/klovska/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/klovska/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pervomaiskoho",
+      "name": "Pervomaiskoho",
+      "visualUrl": "/world/landmarks/pervomaiskoho/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pervomaiskoho/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 469,
+          "y": 66,
+          "z": 1013
+        },
+        "max": {
+          "x": 584,
+          "y": 101,
+          "z": 1278
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pervomaiskoho/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pervomaiskoho/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_jack_house",
+      "name": "Jack House",
+      "visualUrl": "/world/landmarks/jack_house/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/jack_house/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 440,
+          "y": 71,
+          "z": 1157
+        },
+        "max": {
+          "x": 632,
+          "y": 211,
+          "z": 1423
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/jack_house/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/jack_house/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_lesi_ukrainky_north",
+      "name": "Lesi Ukrainky North",
+      "visualUrl": "/world/landmarks/lesi_ukrainky_north/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/lesi_ukrainky_north/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 359,
+          "y": 86,
+          "z": 1183
+        },
+        "max": {
+          "x": 749,
+          "y": 130,
+          "z": 1594
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/lesi_ukrainky_north/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/lesi_ukrainky_north/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_lesi_ukrainky_south",
+      "name": "Lesi Ukrainky South",
+      "visualUrl": "/world/landmarks/lesi_ukrainky_south/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/lesi_ukrainky_south/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 716,
+          "y": 91,
+          "z": 1555
+        },
+        "max": {
+          "x": 1058,
+          "y": 135,
+          "z": 1962
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/lesi_ukrainky_south/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/lesi_ukrainky_south/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
       "id": "landmark_kh_street_upper",
       "name": "Kh Street Upper",
       "visualUrl": "/world/landmarks/kh_street_upper/visual_lod2.glb",
