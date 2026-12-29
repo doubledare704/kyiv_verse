@@ -1,7 +1,14 @@
 import './style.css';
 import * as THREE from 'three';
 import { SpringCamera } from './camera/SpringCamera';
-import { DEFAULT_CORE_CONFIG, EventBus, GameLoop, ThreeAudioManager } from './core';
+import {
+  DEFAULT_CORE_CONFIG,
+  EventBus,
+  GameLoop,
+  KYIV_SOUND_ASSETS,
+  SoundscapeController,
+  ThreeAudioManager,
+} from './core';
 import { InputRig } from './input/InputRig';
 import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
 import { EnvironmentColliders } from './physics/EnvironmentColliders';
@@ -249,6 +256,96 @@ async function bootstrap(): Promise<void> {
   const audioManager = new ThreeAudioManager();
   pipeline.camera.add(audioManager.listener);
 
+  const AUDIO_STORAGE_KEY = 'kyiv_verse_audio';
+  let savedAudioPrefs: { muted?: boolean; musicEnabled?: boolean } = {};
+  try {
+    const raw = window.localStorage.getItem(AUDIO_STORAGE_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const rec = parsed as Record<string, unknown>;
+        savedAudioPrefs = {
+          muted: typeof rec['muted'] === 'boolean' ? rec['muted'] : false,
+          musicEnabled: typeof rec['musicEnabled'] === 'boolean' ? rec['musicEnabled'] : true,
+        };
+      }
+    }
+  } catch {
+    savedAudioPrefs = {};
+  }
+
+  const soundscape = new SoundscapeController(audioManager, savedAudioPrefs);
+  soundscape.start();
+  void audioManager.preload(KYIV_SOUND_ASSETS);
+
+  const saveAudioPrefs = (): void => {
+    try {
+      window.localStorage.setItem(
+        AUDIO_STORAGE_KEY,
+        JSON.stringify({
+          muted: soundscape.isMuted(),
+          musicEnabled: soundscape.isMusicEnabled(),
+        }),
+      );
+    } catch {
+      // Ignore storage errors (private mode, etc.)
+    }
+  };
+
+  const audioToggleBtn = document.getElementById('audio-toggle') as HTMLButtonElement | null;
+  const musicToggleBtn = document.getElementById('music-toggle') as HTMLButtonElement | null;
+  const updateAudioButtons = (): void => {
+    if (audioToggleBtn) {
+      const muted = soundscape.isMuted();
+      audioToggleBtn.textContent = muted ? 'Sound: MUTED' : 'Sound: ON';
+      audioToggleBtn.classList.toggle('off', muted);
+    }
+    if (musicToggleBtn) {
+      const on = soundscape.isMusicEnabled() && !soundscape.isMuted();
+      musicToggleBtn.textContent = soundscape.isMusicEnabled() ? 'Music: ON' : 'Music: OFF';
+      musicToggleBtn.classList.toggle('off', !on);
+    }
+  };
+  updateAudioButtons();
+
+  const toggleSoundMute = (): void => {
+    void audioManager.unlock();
+    const muted = soundscape.toggleMute();
+    updateAudioButtons();
+    saveAudioPrefs();
+    if (!muted) {
+      soundscape.playUiClick();
+    }
+  };
+
+  const toggleMusic = (): void => {
+    void audioManager.unlock();
+    soundscape.toggleMusic();
+    updateAudioButtons();
+    saveAudioPrefs();
+    soundscape.playUiClick();
+  };
+
+  audioToggleBtn?.addEventListener('pointerdown', (e) => e.stopPropagation());
+  audioToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSoundMute();
+  });
+  musicToggleBtn?.addEventListener('pointerdown', (e) => e.stopPropagation());
+  musicToggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMusic();
+  });
+
+  const handleVisibilityChange = (): void => {
+    if (document.hidden) {
+      audioManager.suspend();
+    } else {
+      audioManager.resume();
+    }
+  };
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+
   const unlockAudioOnce = (): void => {
     void audioManager.unlock();
     window.removeEventListener('pointerdown', unlockAudioOnce);
@@ -300,6 +397,7 @@ async function bootstrap(): Promise<void> {
     void webLineView.loadCharacter(entry.id, entry.url, entry.webColor).catch((err: unknown) => {
       console.warn(`Failed to load character '${entry.id}':`, err);
     });
+    soundscape.playUiClick();
   };
 
   void (async () => {
@@ -406,6 +504,7 @@ async function bootstrap(): Promise<void> {
   const resetSession = (): void => {
     player.reset(spawnPoint, Math.PI);
     springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
+    soundscape.reset();
     prevMode = player.getSnapshot().mode;
     prevWebActive = false;
   };
@@ -452,6 +551,7 @@ async function bootstrap(): Promise<void> {
       inputRig.reset();
       void (async () => {
         try {
+          soundscape.playMetroChime();
           await metroMenu.fadeOut(station);
           if (stream) {
             await Promise.race([
@@ -463,6 +563,7 @@ async function bootstrap(): Promise<void> {
           const targetPos = resolveMetroGround(station.x, station.z);
           player.reset(targetPos, Math.PI);
           springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: targetPos });
+          soundscape.reset();
           stream?.update(targetPos);
           chunkLoader?.updateDetails(targetPos);
           envStreamer?.update(targetPos, 0, 0);
@@ -494,6 +595,7 @@ async function bootstrap(): Promise<void> {
           document.exitPointerLock();
         }
         inputRig.reset();
+        soundscape.playMetroChime();
         metroMenu.open(currentNearbyMetro);
       }
     },
@@ -690,7 +792,7 @@ async function bootstrap(): Promise<void> {
   const hudSpan = document.querySelector('#hud > span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>U</kbd> mute · <kbd>B</kbd> music · <kbd>R</kbd> reset';
   }
 
   // Pre-allocated mutable backing structs for zero-allocation hot loops.
@@ -769,6 +871,10 @@ async function bootstrap(): Promise<void> {
       minimap.cycleMode();
     } else if (event.code === 'KeyC') {
       selectCharacterByIndex(activeCharacterIdx + 1);
+    } else if (event.code === 'KeyU') {
+      toggleSoundMute();
+    } else if (event.code === 'KeyB') {
+      toggleMusic();
     }
   });
 
@@ -872,13 +978,13 @@ async function bootstrap(): Promise<void> {
       const snap = player.getSnapshot();
       const webActive = snap.anchor !== null;
 
+      soundscape.update(fixedDt, snap, nightMode ? 1 : 0);
+
       if (webActive && !prevWebActive && snap.anchor !== null) {
         events.emit('swing:attach', { anchor: snap.anchor, ropeLength: snap.ropeLength });
-        audioManager.playOneShot('web_shoot');
       } else if (!webActive && prevWebActive) {
         const upswingBoost = snap.releaseQuality > 0.35;
         events.emit('swing:release', { speed: snap.speed, upswingBoost });
-        audioManager.playOneShot('web_release');
         if (upswingBoost) {
           pipeline.triggerFlourish(
             'burst',
@@ -893,7 +999,6 @@ async function bootstrap(): Promise<void> {
       if (snap.mode === 'land' && prevMode !== 'land') {
         events.emit('player:land', { impactSpeed: snap.impact });
         if (snap.impact > 12) {
-          audioManager.playOneShot('land_heavy');
           pipeline.triggerFlourish(
             'impact',
             snap.position.x,
@@ -999,6 +1104,7 @@ async function bootstrap(): Promise<void> {
     transitLibLoader?.dispose();
     stream?.dispose();
     pipeline.dispose();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     audioManager.dispose();
     chunkLoader?.dispose();
     physics.dispose();
