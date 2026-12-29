@@ -380,7 +380,8 @@ def motherland_collider():
 # 50.4334°N, 30.5218°E -> Cherepanova Hill bowl.
 # Pitch y = 38.41 m, east hillside climbs to ~64.7 m, west side ~42-47 m.
 OX, OZ = wgs84_to_game(50.4334, 30.5218)
-OY = 38.5
+# Pitch terrain inside the oval spans 36.68–47.29 m; sit pitch cleanly above it (+10.0 m).
+OY = 48.5
 O_FOUNDATION = 33.5
 O_YAW = -0.14
 
