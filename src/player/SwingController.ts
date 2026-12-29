@@ -29,7 +29,14 @@ import {
   wrapAngle,
 } from './math.ts';
 import { PLAYER_TUNING } from './tuning.ts';
-import type { PlayerFrameSnapshot, PlayerMode, PlayerMove, SwingHand } from './types.ts';
+import type {
+  AirTrickKind,
+  PlayerFrameSnapshot,
+  PlayerMode,
+  PlayerMove,
+  SwingHand,
+  WorldBounds,
+} from './types.ts';
 
 interface MutablePlayerSnapshot {
   readonly position: MutableVec3;
@@ -62,6 +69,13 @@ interface MutablePlayerSnapshot {
   clearance: number;
   drop: number;
   wallNormal: Vec3 | null;
+  zipTarget: Vec3 | null;
+  zipPointLaunchReady: boolean;
+  trickKind: AirTrickKind | null;
+  trickProgress: number;
+  trickCombo: number;
+  waterSkimAge: number;
+  boundaryWarning: number;
 }
 
 interface WallContact {
@@ -74,6 +88,14 @@ interface WallContact {
 const DEFAULT_SPAWN: Vec3 = { x: 0, y: 2, z: 0 };
 const DOWN_DIR: Vec3 = { x: 0, y: -1, z: 0 };
 const UP_DIR: Vec3 = { x: 0, y: 1, z: 0 };
+const TRICK_CYCLE: readonly AirTrickKind[] = ['backflip', 'barrel', 'corkscrew'];
+const ZIP_FAN_OFFSETS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0, 0.06],
+  [0, -0.05],
+  [0.06, 0],
+  [-0.06, 0],
+];
 
 /**
  * Pure TypeScript web-swinging, diving, wall-running, and ground locomotion
@@ -176,6 +198,33 @@ export class SwingController {
   private wallClimbActive = false;
   private readonly wallClimbNormal: MutableVec3 = createMutableVec3();
 
+  // Web-zip & Point-Launch state
+  private zipActive = false;
+  private zipAge = 0;
+  private zipDuration = 0.3;
+  private zipCooldown = 0;
+  private hasZipTarget = false;
+  private zipPointLaunchReady = false;
+  private pointLaunchGrace = 0;
+  private readonly zipTargetPos: MutableVec3 = createMutableVec3();
+  private readonly zipAnchor: MutableVec3 = createMutableVec3();
+  private readonly zipStartPos: MutableVec3 = createMutableVec3();
+
+  // Air-trick & combo state
+  private trickActive = false;
+  private trickKind: AirTrickKind | null = null;
+  private trickProgress = 0;
+  private trickCombo = 0;
+  private trickCooldown = 0;
+  private trickCycleIdx = 0;
+
+  // Dnipro water-skim & world-edge boundary state
+  private waterLevelY: number | null = null;
+  private waterSkimAge = Infinity;
+  private waterCooldown = 0;
+  private worldBounds: WorldBounds | null = null;
+  private boundaryWarning = 0;
+
   // Pre-allocated scratch vectors & query outputs (zero hot-loop allocations)
   private readonly forward: MutableVec3 = createMutableVec3();
   private readonly intent: MutableVec3 = createMutableVec3();
@@ -239,8 +288,23 @@ export class SwingController {
       clearance: 0,
       drop: 0,
       wallNormal: null,
+      zipTarget: null,
+      zipPointLaunchReady: false,
+      trickKind: null,
+      trickProgress: 0,
+      trickCombo: 0,
+      waterSkimAge: Infinity,
+      boundaryWarning: 0,
     };
     this.reset(initialPosition, initialYaw);
+  }
+
+  public setWorldBounds(bounds: WorldBounds | null): void {
+    this.worldBounds = bounds;
+  }
+
+  public setWaterLevel(levelY: number | null): void {
+    this.waterLevelY = levelY;
   }
 
   public reset(position: Vec3 = DEFAULT_SPAWN, yaw = Math.PI): void {
@@ -301,6 +365,22 @@ export class SwingController {
     this.wallClimbCooldown = 0;
     this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
 
+    this.zipActive = false;
+    this.zipAge = 0;
+    this.zipDuration = 0.3;
+    this.zipCooldown = 0;
+    this.hasZipTarget = false;
+    this.zipPointLaunchReady = false;
+    this.pointLaunchGrace = 0;
+    this.trickActive = false;
+    this.trickKind = null;
+    this.trickProgress = 0;
+    this.trickCombo = 0;
+    this.trickCooldown = 0;
+    this.waterSkimAge = Infinity;
+    this.waterCooldown = 0;
+    this.boundaryWarning = 0;
+
     // Snap onto ground if spawned right above a floor
     if (this.probeGround(this.position.x, this.position.y, this.position.z, 0.35, this.rayHit)) {
       this.position.y = this.rayHit.point.y;
@@ -339,6 +419,11 @@ export class SwingController {
     this.age += fixedDt;
     this.wallRunCooldown = Math.max(0, this.wallRunCooldown - fixedDt);
     this.wallClimbCooldown = Math.max(0, this.wallClimbCooldown - fixedDt);
+    this.zipCooldown = Math.max(0, this.zipCooldown - fixedDt);
+    this.pointLaunchGrace = Math.max(0, this.pointLaunchGrace - fixedDt);
+    this.trickCooldown = Math.max(0, this.trickCooldown - fixedDt);
+    this.waterCooldown = Math.max(0, this.waterCooldown - fixedDt);
+    this.waterSkimAge += fixedDt;
     this.recastDelay = Math.max(0, this.recastDelay - fixedDt);
     this.leapTime += fixedDt;
     this.jumpBuffer = Math.max(0, this.jumpBuffer - fixedDt);
@@ -403,6 +488,33 @@ export class SwingController {
       this.hasSpentWall = false;
     }
 
+    // Handle active Web-Zip before normal ground/air branches
+    if (this.zipActive) {
+      this.stepZip(fixedDt, input, viewYaw);
+      this.applyWorldBounds();
+      this.syncSnapshot();
+      return this.snapshot;
+    }
+
+    // Post-arrival Point-Launch grace window right as feet touch the ledge
+    if (this.pointLaunchGrace > 0 && tappedJump) {
+      this.executePointLaunch(viewYaw);
+      this.applyWorldBounds();
+      this.syncSnapshot();
+      return this.snapshot;
+    }
+
+    // Update Web-Zip aim target ahead of the camera
+    this.updateZipTarget(viewYaw, viewPitch);
+
+    // Start Web-Zip when player presses F / LB with a valid target
+    if (input.zipDown && this.hasZipTarget && this.zipCooldown <= 0) {
+      this.startZip();
+      this.applyWorldBounds();
+      this.syncSnapshot();
+      return this.snapshot;
+    }
+
     // Grounded / coyote jump or grip-launch off ground
     const canGripLaunch =
       grip &&
@@ -423,6 +535,7 @@ export class SwingController {
       } else {
         this.faceDirection(this.intent.x, this.intent.z, fixedDt);
       }
+      this.checkWaterSkim();
     } else {
       this.stepAir(fixedDt, input, grip, viewPitch);
       if (this.wallRunActive) {
@@ -432,7 +545,10 @@ export class SwingController {
       } else {
         this.faceDirection(this.velocity.x, this.velocity.z, fixedDt);
       }
+      this.stepAirTrick(fixedDt, input);
     }
+
+    this.applyWorldBounds();
 
     // Update one-press-one-line state
     if (this.holding) {
@@ -1937,6 +2053,293 @@ export class SwingController {
     this.wallClimbActive = false;
   }
 
+  private updateZipTarget(viewYaw: number, viewPitch: number): void {
+    const zt = PLAYER_TUNING.zip;
+    this.hasZipTarget = false;
+    this.zipPointLaunchReady = false;
+
+    setVec3(
+      this.rayOrigin,
+      this.position.x,
+      this.position.y + PLAYER_TUNING.body.handHeight,
+      this.position.z,
+    );
+
+    let bestScore = Infinity;
+    for (let i = 0; i < ZIP_FAN_OFFSETS.length; i += 1) {
+      const pair = ZIP_FAN_OFFSETS[i]!;
+      const yaw = viewYaw + pair[0];
+      const pitch = clamp(viewPitch + pair[1], -1.1, 1.1);
+      const cp = Math.cos(pitch);
+      setVec3(this.rayDir, -Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp);
+
+      if (!this.physics.raycastInto(this.rayOrigin, this.rayDir, zt.maxDistance, this.rayHit)) {
+        continue;
+      }
+      if (this.rayHit.distance < zt.minDistance) {
+        continue;
+      }
+
+      let tx = this.rayHit.point.x;
+      let ty = this.rayHit.point.y;
+      let tz = this.rayHit.point.z;
+
+      // If hitting a vertical building/bridge face, snap to rooftop ledge above if within 14 m
+      if (this.rayHit.normal.y < 0.55) {
+        if (this.rayHit.surfaceTag !== 'building' && this.rayHit.surfaceTag !== 'bridge') {
+          continue;
+        }
+        const probeX = tx - this.rayHit.normal.x * 0.6;
+        const probeZ = tz - this.rayHit.normal.z * 0.6;
+        const roofY = this.probeFloorY(probeX, ty + 14, probeZ, 14.5);
+        if (roofY > ty - 1.0 && roofY < ty + 14.0) {
+          tx = probeX;
+          ty = roofY;
+          tz = probeZ;
+        } else {
+          continue;
+        }
+      }
+
+      const anglePenalty = (Math.abs(pair[0]) + Math.abs(pair[1])) * 120;
+      const score = anglePenalty + this.rayHit.distance * 0.25;
+      if (score < bestScore) {
+        bestScore = score;
+        setVec3(this.zipTargetPos, tx, ty, tz);
+        this.hasZipTarget = true;
+      }
+    }
+  }
+
+  private startZip(): void {
+    const zt = PLAYER_TUNING.zip;
+    this.releaseRope(0);
+    this.clearWallRun();
+    this.clearWallClimb();
+    this.trickActive = false;
+    this.trickKind = null;
+    this.trickProgress = 0;
+
+    this.grounded = false;
+    this.diveActive = false;
+    this.grace = 0;
+    this.jumpBuffer = 0;
+    this.pointLaunchGrace = 0;
+
+    copyVec3(this.zipStartPos, this.position);
+    copyVec3(this.zipAnchor, this.zipTargetPos);
+    const dist = distanceVec3(this.position, this.zipAnchor);
+    this.zipDuration = clamp(dist / zt.pullSpeed, 0.14, zt.maxDuration);
+    this.zipAge = 0;
+    this.zipActive = true;
+    this.zipPointLaunchReady = dist <= zt.pointLaunchWindowDist;
+    this.hasZipTarget = false;
+
+    const dx = this.zipAnchor.x - this.position.x;
+    const dz = this.zipAnchor.z - this.position.z;
+    if (Math.hypot(dx, dz) > 0.2) {
+      this.yaw = Math.atan2(dx, dz);
+    }
+    this.setMode('zip');
+    this.setMove(null);
+  }
+
+  private stepZip(dt: number, input: InputSnapshot, viewYaw: number): void {
+    const zt = PLAYER_TUNING.zip;
+    this.zipAge += dt;
+
+    const dx = this.zipAnchor.x - this.position.x;
+    const dy = this.zipAnchor.y - this.position.y;
+    const dz = this.zipAnchor.z - this.position.z;
+    const dist = Math.hypot(dx, dy, dz);
+    this.zipPointLaunchReady = dist <= zt.pointLaunchWindowDist;
+
+    if (this.zipPointLaunchReady && (input.jumpDown || this.jumpBuffer > 0)) {
+      this.executePointLaunch(viewYaw);
+      return;
+    }
+
+    if (dist <= zt.arrivalDistance || this.zipAge >= this.zipDuration) {
+      this.position.x = this.zipAnchor.x;
+      this.position.y = this.zipAnchor.y + 0.08;
+      this.position.z = this.zipAnchor.z;
+      setVec3(this.velocity, 0, 0, 0);
+      this.runSpeed = 0;
+      this.grounded = true;
+      this.zipActive = false;
+      this.zipPointLaunchReady = false;
+      this.zipCooldown = zt.cooldown;
+      this.pointLaunchGrace = zt.pointLaunchGraceTime;
+      this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
+      this.setMode('land');
+      this.impact = 4;
+      return;
+    }
+
+    const stepDist = Math.min(dist, zt.pullSpeed * dt);
+    const invD = 1 / Math.max(0.0001, dist);
+    this.velocity.x = dx * invD * zt.pullSpeed;
+    this.velocity.y = dy * invD * zt.pullSpeed + 2.5 * (1 - clamp(this.zipAge / this.zipDuration, 0, 1));
+    this.velocity.z = dz * invD * zt.pullSpeed;
+
+    this.position.x += dx * invD * stepDist;
+    this.position.y += dy * invD * stepDist + Math.sin(clamp(this.zipAge / this.zipDuration, 0, 1) * Math.PI) * 0.06;
+    this.position.z += dz * invD * stepDist;
+  }
+
+  private executePointLaunch(viewYaw: number): void {
+    const zt = PLAYER_TUNING.zip;
+    this.zipActive = false;
+    this.zipPointLaunchReady = false;
+    this.pointLaunchGrace = 0;
+    this.zipCooldown = zt.cooldown;
+
+    const fwdX = -Math.sin(viewYaw);
+    const fwdZ = -Math.cos(viewYaw);
+    setVec3(
+      this.velocity,
+      fwdX * zt.pointLaunchForwardSpeed,
+      zt.pointLaunchLift,
+      fwdZ * zt.pointLaunchForwardSpeed,
+    );
+    this.yaw = Math.atan2(fwdX, fwdZ);
+    this.flow = Math.min(1, this.flow + zt.flowBonus);
+    this.releaseQuality = 0.9;
+    this.releaseAge = 0;
+    this.releaseRise = zt.pointLaunchLift;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
+    this.takeOff(zt.pointLaunchLift);
+  }
+
+  private stepAirTrick(dt: number, input: InputSnapshot): void {
+    const tr = PLAYER_TUNING.trick;
+    const canTrick =
+      (this.mode === 'air' || this.mode === 'jump') &&
+      !this.anchorActive &&
+      !this.zipActive &&
+      !this.wallRunActive &&
+      !this.wallClimbActive;
+
+    if (!canTrick) {
+      this.trickActive = false;
+      this.trickKind = null;
+      this.trickProgress = 0;
+      return;
+    }
+
+    if (
+      input.trickDown &&
+      !this.trickActive &&
+      this.trickCooldown <= 0 &&
+      this.clearance >= tr.minClearance &&
+      this.age >= tr.minAirAge
+    ) {
+      this.trickActive = true;
+      this.trickProgress = 0;
+      if (this.diveActive) {
+        this.trickKind = 'dive_twist';
+      } else {
+        this.trickKind = TRICK_CYCLE[this.trickCycleIdx % TRICK_CYCLE.length] ?? 'backflip';
+        this.trickCycleIdx = (this.trickCycleIdx + 1) % TRICK_CYCLE.length;
+      }
+      this.velocity.y += tr.hangLiftBonus;
+    }
+
+    if (this.trickActive) {
+      this.trickProgress += dt / tr.duration;
+      if (this.trickProgress >= 1) {
+        this.trickCombo = Math.min(tr.maxCombo, this.trickCombo + 1);
+        this.flow = Math.min(1, this.flow + tr.flowBonus);
+        this.trickActive = false;
+        this.trickKind = null;
+        this.trickProgress = 0;
+        this.trickCooldown = tr.cooldown;
+      }
+    }
+  }
+
+  private checkWaterSkim(): boolean {
+    if (this.waterLevelY === null || this.waterCooldown > 0) {
+      return false;
+    }
+    const wt = PLAYER_TUNING.water;
+    if (this.position.y > this.waterLevelY) {
+      return false;
+    }
+    if (!this.probeGround(this.position.x, this.position.y + 0.5, this.position.z, 1.2, this.rayHit)) {
+      return false;
+    }
+    if (this.rayHit.surfaceTag !== 'terrain' || this.rayHit.normal.y <= 0.985) {
+      return false;
+    }
+
+    const hSpeed = flatLengthVec3(this.velocity);
+    if (hSpeed >= wt.minSkimSpeed) {
+      this.velocity.x *= wt.skimHorizontalKeep;
+      this.velocity.z *= wt.skimHorizontalKeep;
+      this.velocity.y = clamp(hSpeed * 0.45, wt.skimBounceMinVy, wt.skimBounceMaxVy);
+    } else {
+      this.velocity.x = this.heading.x * wt.slowRecoverForward;
+      this.velocity.z = this.heading.z * wt.slowRecoverForward;
+      this.velocity.y = wt.slowRecoverVy;
+    }
+    this.position.y = Math.max(this.position.y, this.waterLevelY + 0.08);
+    this.waterSkimAge = 0;
+    this.waterCooldown = wt.cooldown;
+    this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
+    this.takeOff(this.velocity.y);
+    return true;
+  }
+
+  private applyWorldBounds(): void {
+    const bounds = this.worldBounds;
+    if (!bounds) {
+      this.boundaryWarning = 0;
+      return;
+    }
+    const bt = PLAYER_TUNING.bounds;
+    const minX = bounds.minX + bt.insetMargin;
+    const maxX = bounds.maxX - bt.insetMargin;
+    const minZ = bounds.minZ + bt.insetMargin;
+    const maxZ = bounds.maxZ - bt.insetMargin;
+    if (minX >= maxX || minZ >= maxZ) {
+      this.boundaryWarning = 0;
+      return;
+    }
+
+    const distMinX = this.position.x - minX;
+    const distMaxX = maxX - this.position.x;
+    const distMinZ = this.position.z - minZ;
+    const distMaxZ = maxZ - this.position.z;
+    const minDist = Math.min(distMinX, distMaxX, distMinZ, distMaxZ);
+    this.boundaryWarning = clamp(1 - minDist / bt.warnDistance, 0, 1);
+
+    let pushed = false;
+    if (this.position.x < minX) {
+      this.position.x = minX;
+      if (this.velocity.x < bt.pushBackSpeed) this.velocity.x = bt.pushBackSpeed;
+      pushed = true;
+    } else if (this.position.x > maxX) {
+      this.position.x = maxX;
+      if (this.velocity.x > -bt.pushBackSpeed) this.velocity.x = -bt.pushBackSpeed;
+      pushed = true;
+    }
+
+    if (this.position.z < minZ) {
+      this.position.z = minZ;
+      if (this.velocity.z < bt.pushBackSpeed) this.velocity.z = bt.pushBackSpeed;
+      pushed = true;
+    } else if (this.position.z > maxZ) {
+      this.position.z = maxZ;
+      if (this.velocity.z > -bt.pushBackSpeed) this.velocity.z = -bt.pushBackSpeed;
+      pushed = true;
+    }
+
+    if (pushed && this.anchorActive) {
+      this.releaseRope(0.15);
+    }
+  }
+
   private handleLanding(downwardImpact: number): void {
     if (this.blockedOverhead) {
       this.blockedOverhead = false;
@@ -1945,6 +2348,10 @@ export class SwingController {
     this.releaseRope(0);
     this.clearWallRun();
     this.clearWallClimb();
+    this.trickActive = false;
+    this.trickKind = null;
+    this.trickProgress = 0;
+    this.trickCombo = 0;
     this.airJumpsRemaining = PLAYER_TUNING.jump.maxAirJumps;
     this.shoveTimer = 0;
     this.velocity.y = 0;
@@ -1953,6 +2360,7 @@ export class SwingController {
     this.runSpeed = flatLengthVec3(this.velocity);
     this.slideSpeed = this.runSpeed;
     this.justLanded = true;
+    this.checkWaterSkim();
   }
 
   /**
@@ -2157,9 +2565,17 @@ export class SwingController {
     out.age = this.age;
     out.grounded = this.grounded;
     out.dive = this.diveActive;
-    out.anchor = this.anchorActive ? this.anchorPoint : null;
-    out.hand = this.anchorActive ? this.hand : 0;
-    out.ropeLength = this.anchorActive ? this.ropeLength : 0;
+    out.anchor = this.zipActive
+      ? this.zipAnchor
+      : this.anchorActive
+        ? this.anchorPoint
+        : null;
+    out.hand = this.zipActive ? 1 : this.anchorActive ? this.hand : 0;
+    out.ropeLength = this.zipActive
+      ? distanceVec3(this.position, this.zipAnchor)
+      : this.anchorActive
+        ? this.ropeLength
+        : 0;
     out.tension = this.tension;
     out.slack = this.slack;
     out.flow = this.flow;
@@ -2177,6 +2593,13 @@ export class SwingController {
       : this.wallClimbActive
         ? this.wallClimbNormal
         : null;
+    out.zipTarget = this.hasZipTarget && !this.zipActive ? this.zipTargetPos : null;
+    out.zipPointLaunchReady = this.zipPointLaunchReady || this.pointLaunchGrace > 0;
+    out.trickKind = this.trickActive ? this.trickKind : null;
+    out.trickProgress = this.trickActive ? this.trickProgress : 0;
+    out.trickCombo = this.trickCombo;
+    out.waterSkimAge = this.waterSkimAge;
+    out.boundaryWarning = this.boundaryWarning;
   }
 
   public getLastAnchorDistance(): number {

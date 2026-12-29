@@ -27,6 +27,8 @@ export class SoundscapeController {
   private prevMode: PlayerMode = 'air';
   private prevMove: PlayerMove = null;
   private prevWebActive = false;
+  private prevTrickKind: string | null = null;
+  private prevWaterSkimAge = Infinity;
   private initialized = false;
 
   private stepAccum = 0;
@@ -62,6 +64,8 @@ export class SoundscapeController {
     this.initialized = false;
     this.prevWebActive = false;
     this.prevMove = null;
+    this.prevTrickKind = null;
+    this.prevWaterSkimAge = Infinity;
     this.stepAccum = 0;
     this.wallStepAccum = 0;
     this.windVol = 0;
@@ -117,10 +121,16 @@ export class SoundscapeController {
       this.prevMode = snap.mode;
       this.prevMove = snap.move;
       this.prevWebActive = webActive;
+      this.prevTrickKind = snap.trickKind ?? null;
+      this.prevWaterSkimAge = snap.waterSkimAge ?? Infinity;
       this.initialized = true;
     } else {
-      // Web attach
-      if (webActive && !this.prevWebActive) {
+      // Web-Zip start / Point-Launch / Web attach & release
+      if (snap.mode === 'zip' && this.prevMode !== 'zip') {
+        this.audio.playOneShot('web_shoot', { volume: 0.7, playbackRate: 1.18 });
+      } else if (this.prevMode === 'zip' && snap.mode === 'jump') {
+        this.audio.playOneShot('upswing_boost', { volume: 0.65, playbackRate: 1.12 });
+      } else if (webActive && !this.prevWebActive) {
         this.audio.playOneShot('web_shoot', {
           volume: 0.65,
           playbackRate: 0.92 + clamp(snap.ropeLength / 90, 0, 0.2),
@@ -139,8 +149,23 @@ export class SoundscapeController {
         }
       }
 
+      // Air trick whoosh
+      const nextTrick = snap.trickKind ?? null;
+      if (nextTrick !== null && this.prevTrickKind === null) {
+        this.audio.playOneShot('jump', { volume: 0.36, playbackRate: 1.28 });
+      }
+      this.prevTrickKind = nextTrick;
+
+      // Dnipro water-skim bounce
+      const nextWaterAge = snap.waterSkimAge ?? Infinity;
+      if (nextWaterAge < this.prevWaterSkimAge && nextWaterAge < 0.2) {
+        this.audio.playOneShot('skid', { volume: 0.48, playbackRate: 1.25 });
+        this.audio.playOneShot('jump', { volume: 0.42, playbackRate: 1.1 });
+      }
+      this.prevWaterSkimAge = nextWaterAge;
+
       // Jump / double jump
-      if (snap.mode === 'jump' && this.prevMode !== 'jump') {
+      if (snap.mode === 'jump' && this.prevMode !== 'jump' && this.prevMode !== 'zip') {
         const isDoubleJump = this.prevMode === 'air';
         this.audio.playOneShot('jump', {
           volume: isDoubleJump ? 0.48 : 0.4,

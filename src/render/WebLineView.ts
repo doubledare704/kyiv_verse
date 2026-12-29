@@ -65,6 +65,7 @@ export class WebLineView {
   readonly skinnedRig: SkinnedPlayerRig;
   readonly playerRoot: THREE.Group;
   readonly webMesh: THREE.Mesh;
+  readonly zipReticleMesh: THREE.Mesh;
 
   private readonly actorMaterial: THREE.ShaderMaterial;
   private readonly webGeometry: THREE.BufferGeometry;
@@ -72,6 +73,9 @@ export class WebLineView {
   private readonly webUniforms: WebRibbonUniforms;
   private readonly webPositions: Float32Array;
   private readonly webPositionAttr: THREE.BufferAttribute;
+  private readonly reticleGeometry: THREE.RingGeometry;
+  private readonly reticleMaterial: THREE.MeshBasicMaterial;
+  private readonly scratchCamPos = new THREE.Vector3();
 
   // Persistent web-line animation state (visual only; never mutates gameplay)
   private active = false;
@@ -157,6 +161,22 @@ export class WebLineView {
     this.webMesh.frustumCulled = false;
     this.webMesh.visible = false;
     this.group.add(this.webMesh);
+
+    this.reticleGeometry = new THREE.RingGeometry(0.45, 0.62, 4);
+    this.reticleMaterial = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.zipReticleMesh = new THREE.Mesh(this.reticleGeometry, this.reticleMaterial);
+    this.zipReticleMesh.name = 'kyiv_zip_reticle';
+    this.zipReticleMesh.renderOrder = 20;
+    this.zipReticleMesh.frustumCulled = false;
+    this.zipReticleMesh.visible = false;
+    this.group.add(this.zipReticleMesh);
   }
 
   async loadCharacter(
@@ -196,6 +216,26 @@ export class WebLineView {
       this.playerRig.root.visible = true;
       this.playerRig.update(snapshot);
       this.playerRig.getWristWorldPosition(handSide, this.wrist);
+    }
+
+    // 1b. Update 3D Web-Zip target reticle (zero allocations)
+    const zipTarget = snapshot.zipTarget ?? null;
+    if (zipTarget !== null && !snapshot.webActive) {
+      this.scratchCamPos.set(
+        snapshot.cameraPosition.x,
+        snapshot.cameraPosition.y,
+        snapshot.cameraPosition.z,
+      );
+      this.zipReticleMesh.position.set(zipTarget.x, zipTarget.y + 0.35, zipTarget.z);
+      this.zipReticleMesh.lookAt(this.scratchCamPos);
+      const dist = this.zipReticleMesh.position.distanceTo(this.scratchCamPos);
+      const pulse = 1 + 0.14 * Math.sin(snapshot.time * 8.0);
+      const s = Math.max(0.6, Math.min(3.5, dist * 0.045)) * pulse;
+      this.zipReticleMesh.scale.set(s, s, 1);
+      this.reticleMaterial.color.setHex(snapshot.zipPointLaunchReady ? 0xfbbf24 : 0x38bdf8);
+      this.zipReticleMesh.visible = true;
+    } else {
+      this.zipReticleMesh.visible = false;
     }
 
     const cosYaw = Math.cos(snapshot.playerYaw);
@@ -341,5 +381,7 @@ export class WebLineView {
     this.actorMaterial.dispose();
     this.webGeometry.dispose();
     this.webMaterial.dispose();
+    this.reticleGeometry.dispose();
+    this.reticleMaterial.dispose();
   }
 }

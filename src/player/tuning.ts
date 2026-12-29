@@ -178,4 +178,45 @@ export const PLAYER_TUNING = {
     mantleProbeHeight: 1.9,
     mantleMaxDrop: 2.0,
   },
+
+  zip: {
+    minDistance: 6,
+    maxDistance: 58,
+    pullSpeed: 44,
+    maxDuration: 0.72,
+    arrivalDistance: 1.6,
+    pointLaunchWindowDist: 6.5,
+    pointLaunchGraceTime: 0.35,
+    pointLaunchForwardSpeed: 34,
+    pointLaunchLift: 19.5,
+    cooldown: 0.35,
+    flowBonus: 0.25,
+  },
+
+  trick: {
+    minClearance: 3.5,
+    minAirAge: 0.12,
+    duration: 0.46,
+    cooldown: 0.12,
+    flowBonus: 0.18,
+    maxCombo: 8,
+    hangLiftBonus: 2.2,
+  },
+
+  water: {
+    levelY: 0.85,
+    minSkimSpeed: 8.0,
+    skimBounceMinVy: 11.5,
+    skimBounceMaxVy: 17.5,
+    skimHorizontalKeep: 0.88,
+    slowRecoverVy: 16.0,
+    slowRecoverForward: 12.0,
+    cooldown: 0.35,
+  },
+
+  bounds: {
+    insetMargin: 220,
+    warnDistance: 180,
+    pushBackSpeed: 28,
+  },
 } as const;
