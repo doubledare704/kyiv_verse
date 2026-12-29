@@ -170,7 +170,7 @@ def house_2(p):
             u = min(max(L * i / m, 0.3), L - 0.3)
             x, z = f.plan(u, 0.32)
             column(p, x, z, ground(x, z) - 0.3, y - 0.45, 0.32, ASH, n=8)
-    backs(p, ring, fronts, top, CERAMIC, D + 6, pitch, [(-374, 350.7)], height=1.8)
+    backs(p, ring, fronts, top + 0.5, CERAMIC, D + 6, pitch, [(-374, 350.7)], height=1.8)
     deck(p, ring, top + 0.5, ROOF, CERAMIC, 0.7)
     f = Frame(*fronts[1])
     roof_frame(p, f, 2, f.length - 2, top + 0.5, 3.0, -1.6)
@@ -209,7 +209,7 @@ def house_4(p):
         (5.0, 9.2, "shop", dict(mat=HONEY, awning=RED, fascia=RED, door=True)),
         (9.2, 12.8, "door", dict(width=2.0, height=3.4, leaf=BROWN)),
         (12.8, 17.6, "shop", dict(fascia=None, pier=0.9)), (17.6, L, "shop", dict(fascia=None, pier=0.9, door=True))])
-    backs(p, ring, (front,), top, HONEY, D + 5.2, pitch, [(-379, 372.7), (-375, 350.5)], height=1.9)
+    backs(p, ring, (front,), top + 0.6, HONEY, D + 5.2, pitch, [(-379, 372.7), (-375, 350.5)], height=1.9)
     deck(p, ring, top + 0.6, METAL, None, 1.8, 4.0)
     chimneys(p, f, [(4, 4), (11, 5), (18, 4)], top + 2.2, HONEY)
     pipes(p, f, (0.12, L - 0.12), y, top)
@@ -302,7 +302,7 @@ def house_6(p):
         words(p, "СЯЙВО", g, 0.75, D + 4.45, 0.26, WHITE, 0.05)
         words(p, "КНИГИ", g, 0.75, D + 4.1, 0.26, WHITE, 0.05)
     conditioners(p, f, [(u + 1.15, y + pitch * k + 0.5) for u, k in zip(plain * 2, (0, 1, 3, 2, 0, 4, 1, 2, 0, 3, 4, 1))])
-    backs(p, ring, (front,), top, UMBER, D + 6.4, pitch, [(-387, 415), (-379, 372.8)], height=1.8)
+    backs(p, ring, (front,), top + 1.0, UMBER, D + 6.4, pitch, [(-387, 415), (-379, 372.8)], height=1.8)
     slope_roof(p, ring, top + 1.0, 4.5, 2.4, TILE)
     pipes(p, f, (0.15, 21.7, L - 0.15), D + 1, top)
     if p.lod == 0:
@@ -365,7 +365,7 @@ def house_8(p):
         for u0, u1 in ((0.05, 0.95), (8.6, 10.0), (12.7, 13.7), (L - 0.35, L - 0.02)):
             g = max(ground(*f.plan(u0, 0.4)), ground(*f.plan(u1, 0.4)))
             quoins(p, f, u0, u1, g + 0.4, D + 4.2, ASH, 0.62, 0.12)
-    backs(p, ring, (front,), top, ASH, D + 5.2, pitch, [(-394, 436.7), (-389, 414.6)], height=1.9)
+    backs(p, ring, (front,), top + 0.6, ASH, D + 5.2, pitch, [(-394, 436.7), (-389, 414.6)], height=1.9)
     slope_roof(p, ring, top + 0.6, 5.0, 2.6, METAL)
     pipes(p, f, (0.14, L - 0.14), D + 1, top)
 
@@ -455,7 +455,7 @@ def house_10(p):
                 math.atan2(f.w[1], f.w[0]) + k * math.pi / 2, 0.5))
             ring8 = [g(0.5 + 0.42 * math.cos(math.pi * i / 4), t + 1.6 + 0.6 * math.sin(math.pi * i / 4), 0.12) for i in range(8)]
             p.face(ring8, GLASS_PANE)
-    backs(p, ring, (long, short, nose), top, MINT, D + 5.4, pitch, [(-394, 436.7), (-417, 485)], height=2.0)
+    backs(p, ring, (long, short, nose), top + 0.6, MINT, D + 5.4, pitch, [(-394, 436.7), (-417, 485)], height=2.0)
     deck(p, ring, top + 0.6, METAL, None, 1.4, 3.0)
     f = Frame(*long)
     chimneys(p, f, [(8, 5), (22, 6), (33, 5)], top + 1.8, MINT)
@@ -518,7 +518,7 @@ def house_12a(p):
     ledge(p, f, 0, L, y - 0.15, 0.3, 0.25, CREAM)
     conditioners(p, f, [(axes[i] + 1.25, y + pitch * k + 0.45) for i, k in ((0, 0), (2, 0), (3, 0), (4, 1), (6, 3), (0, 4), (2, 3), (4, 4))])
     board(p, f, 0.9, 3.2, y + 0.9, y + 2.5, WHITE, "НОТАРІУС", 0.3, BLUE)
-    backs(p, ring, (front,), loft, CERAMIC, D + 6, pitch, [(-417, 485)], height=1.8)
+    backs(p, ring, (front,), loft + 1.0, CERAMIC, D + 6, pitch, [(-417, 485)], height=1.8)
     deck(p, ring, loft + 1.0, TILE, None, 2.0, 4.0)
     pipes(p, f, (0.14, L - 0.14), y, loft)
 
@@ -560,7 +560,7 @@ def house_12(p):
     street(p, f, y - 0.25, BASALT, [
         (0, 7.6, "shop", dict(sign="BON·TON", size=0.55, door=True)), (7.6, 11.0, "door", dict(leaf=BROWN, frame=BASALT, width=1.5)),
         (11.0, L, "shop", dict(sign="RICCO", mat=RED, fascia=RED, size=0.6, door=True))])
-    backs(p, ring, (front,), top, AMBER, D + 5.1, pitch, [(-454, 509), (-439, 499)], height=1.9)
+    backs(p, ring, (front,), top + 0.6, AMBER, D + 5.1, pitch, [(-454, 509), (-439, 499)], height=1.9)
     deck(p, ring, top + 0.6, METAL, None, 1.2, 3.0)
     chimneys(p, f, [(4, 4), (13, 5)], top + 1.8, AMBER)
     pipes(p, f, (4.62, L - 0.12), y, top)

@@ -1,4 +1,4 @@
-"""Street furniture of Khreshchatyk and Velyka Vasylkivska: tree grates, underpass stairs, kiosks, light boxes, garlands,
+"""Street furniture of Khreshchatyk, Velyka Vasylkivska and Baseina: tree grates, underpass stairs, kiosks, light boxes, garlands,
 the flag circle on European Square and the skylight on Bessarabska.
 
 Positions come from khreshchatyk_plan.json, which khreshchatyk.py writes next to the baked ground.
@@ -258,8 +258,8 @@ def skylight(p):
             p.beam((a[0], y + 1.72, a[1]), (b[0], y + 1.72, b[1]), 0.05, WHITE)
 
 
-def section(name, north, south, extra=(), festive=True):
-    inside = lambda spot: north <= spot[1] < south
+def section(name, north, south, extra=(), festive=True, west=-math.inf, east=math.inf):
+    inside = lambda spot: north <= spot[1] < south and west <= spot[0] < east
     pick = lambda key: [row for row in PLAN[key] if inside(row)]
     flights = [row for row in PLAN["stairs"] if inside(row[0])]
 
@@ -302,5 +302,6 @@ MODELS = {
     "kh_street_upper": section("kh_street_upper", -950, -560, [flag_circle]),
     "kh_street_middle": section("kh_street_middle", -560, -60),
     "kh_street_lower": section("kh_street_lower", -60, 330, [skylight]),
-    "kh_street_vasylkivska": section("kh_street_vasylkivska", 330, 700, festive=False),
+    "kh_street_vasylkivska": section("kh_street_vasylkivska", 330, 700, festive=False, east=-300),
+    "kh_street_baseina": section("kh_street_baseina", 330, 745, festive=False, west=-300),
 }
