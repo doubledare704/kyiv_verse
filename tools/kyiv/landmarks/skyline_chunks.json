@@ -6,14 +6,14 @@
     "colliderUrl": "/world/landmarks/motherland/collider.glb",
     "bounds": {
       "min": {
-        "x": 2671,
+        "x": 2667,
         "y": 71,
-        "z": 2027
+        "z": 2023
       },
       "max": {
-        "x": 2733,
+        "x": 2737,
         "y": 187,
-        "z": 2089
+        "z": 2093
       }
     },
     "surfaceTag": "building",
@@ -35,14 +35,14 @@
     "colliderUrl": "/world/landmarks/olimpiyskiy/collider.glb",
     "bounds": {
       "min": {
-        "x": -355,
+        "x": -354,
         "y": 32,
-        "z": 1137
+        "z": 1129
       },
       "max": {
-        "x": -98,
-        "y": 83,
-        "z": 1444
+        "x": -99,
+        "y": 85,
+        "z": 1452
       }
     },
     "surfaceTag": "building",
@@ -64,14 +64,14 @@
     "colliderUrl": "/world/landmarks/kyiv_tv_tower/collider.glb",
     "bounds": {
       "min": {
-        "x": -5063,
+        "x": -5074,
         "y": 83,
-        "z": -2945
+        "z": -2956
       },
       "max": {
-        "x": -5011,
+        "x": -5000,
         "y": 485,
-        "z": -2893
+        "z": -2881
       }
     },
     "surfaceTag": "building",
@@ -95,10 +95,10 @@
       "min": {
         "x": -536,
         "y": 9,
-        "z": -2196
+        "z": -2197
       },
       "max": {
-        "x": -497,
+        "x": -498,
         "y": 56,
         "z": -2166
       }
