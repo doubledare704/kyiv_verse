@@ -44,8 +44,9 @@ EXCLUSION_ZONES: dict[str, list[sh.Polygon]] = {
     "landmark_st_sophia": [
         # St. Sophia's Cathedral complex.
         sh.box(-796, -917, -722, -842),
-        # St. Sophia Belltower (east of cathedral).
+        # St. Sophia Belltower (east of cathedral) + overlapping south-wing block.
         sh.box(-704, -891, -674, -860),
+        sh.box(-728, -850, -688, -806),
     ],
     "landmark_st_michaels": [
         # St. Michael's Golden-Domed Cathedral.
@@ -62,8 +63,8 @@ EXCLUSION_ZONES: dict[str, list[sh.Polygon]] = {
         sh.box(-843, -446, -808, -410),
     ],
     "landmark_motherland": [
-        # Motherland Monument statue and conical museum pedestal ring.
-        sh.Point(2700, 2056).buffer(42, quad_segs=32),
+        # Motherland Monument statue, conical pedestal, and outer circular museum base ring.
+        sh.Point(2700, 2056).buffer(70, quad_segs=32),
     ],
     "landmark_olimpiyskiy": [
         # NSC Olimpiyskiy main stadium bowl and roof/apron corners.
