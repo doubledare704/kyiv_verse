@@ -1,0 +1,118 @@
+[
+  {
+    "id": "landmark_motherland",
+    "name": "Motherland Monument",
+    "visualUrl": "/world/landmarks/motherland/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/motherland/collider.glb",
+    "bounds": {
+      "min": {
+        "x": 2671,
+        "y": 71,
+        "z": 2027
+      },
+      "max": {
+        "x": 2733,
+        "y": 187,
+        "z": 2089
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/motherland/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/motherland/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_olimpiyskiy",
+    "name": "NSC Olimpiyskiy Stadium",
+    "visualUrl": "/world/landmarks/olimpiyskiy/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/olimpiyskiy/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -355,
+        "y": 32,
+        "z": 1137
+      },
+      "max": {
+        "x": -98,
+        "y": 83,
+        "z": 1444
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/olimpiyskiy/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/olimpiyskiy/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_kyiv_tv_tower",
+    "name": "Kyiv TV Tower",
+    "visualUrl": "/world/landmarks/kyiv_tv_tower/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/kyiv_tv_tower/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -5063,
+        "y": 83,
+        "z": -2945
+      },
+      "max": {
+        "x": -5011,
+        "y": 485,
+        "z": -2893
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/kyiv_tv_tower/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/kyiv_tv_tower/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  },
+  {
+    "id": "landmark_podil_ferris_wheel",
+    "name": "Podil Ferris Wheel",
+    "visualUrl": "/world/landmarks/podil_ferris_wheel/visual_lod2.glb",
+    "colliderUrl": "/world/landmarks/podil_ferris_wheel/collider.glb",
+    "bounds": {
+      "min": {
+        "x": -536,
+        "y": 9,
+        "z": -2196
+      },
+      "max": {
+        "x": -497,
+        "y": 56,
+        "z": -2166
+      }
+    },
+    "surfaceTag": "building",
+    "details": [
+      {
+        "url": "/world/landmarks/podil_ferris_wheel/visual_lod0.glb",
+        "distance": 150
+      },
+      {
+        "url": "/world/landmarks/podil_ferris_wheel/visual_lod1.glb",
+        "distance": 520
+      }
+    ]
+  }
+]
