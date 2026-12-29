@@ -14,6 +14,7 @@ export interface MetroStation {
   readonly line: MetroLineId;
   readonly x: number;
   readonly z: number;
+  readonly secondaryEntrance?: { readonly x: number; readonly z: number };
 }
 
 export interface NearestMetroResult {
@@ -100,7 +101,8 @@ export const METRO_STATIONS: readonly MetroStation[] = [
   { id: 'syrets', nameUk: 'Сирець', line: 'green', x: -6659.2, z: -3510.8 },
   { id: 'dorohozhychi', nameUk: 'Дорогожичі', line: 'green', x: -5356.0, z: -3197.6 },
   { id: 'lukianivska', nameUk: 'Лук’янівська', line: 'green', x: -3054.2, z: -1915.6 },
-  { id: 'zoloti_vorota', nameUk: 'Золоті ворота', line: 'green', x: -808.1, z: -367.5 },
+  { id: 'zoloti_vorota', nameUk: 'Золоті ворота', line: 'green', x: -813.5, z: -390.9,
+    secondaryEntrance: { x: -782.15, z: -341.51 } },
   { id: 'palats_sportu', nameUk: 'Палац спорту', line: 'green', x: -283.6, z: 734.7 },
   { id: 'klovska', nameUk: 'Кловська', line: 'green', x: 468.0, z: 890.5 },
   { id: 'pecherska', nameUk: 'Печерська', line: 'green', x: 971.6, z: 1948.0 },
@@ -134,7 +136,12 @@ export function findNearestMetroStation(
     const s = METRO_STATIONS[i]!;
     const dx = s.x - x;
     const dz = s.z - z;
-    const d2 = dx * dx + dz * dz;
+    let d2 = dx * dx + dz * dz;
+    if (s.secondaryEntrance) {
+      const ex = s.secondaryEntrance.x - x;
+      const ez = s.secondaryEntrance.z - z;
+      d2 = Math.min(d2, ex * ex + ez * ez);
+    }
     if (d2 <= bestDistSq) {
       bestDistSq = d2;
       bestStation = s;

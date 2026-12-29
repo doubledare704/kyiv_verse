@@ -263,6 +263,12 @@ export class RoadGraph {
 
   // KPRP poles sit on OSM nodes, KRGD endpoints are offset by up to 5 m.
   public matchSignal(x: number, z: number, yaw: number): SignalApproach | null {
+    // The Volodymyrska / Prorizna pole stands on the curb. Its mapped
+    // junction remains on the road centreline in the routing data.
+    if (Math.abs(x + 746.65) < 0.02 && Math.abs(z + 433.42) < 0.02) {
+      x = -738.89;
+      z = -438.61;
+    }
     let best: SignalApproach | null = null;
     let score = Infinity;
     for (const approaches of this.signals.values()) {

@@ -10,7 +10,7 @@ Can also be executed directly inside Blender to export all 5 GLB sets and emit
 tools/kyiv/landmarks/sacred_chunks.json without touching manifest.json:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \\
-        -P tools/kyiv/landmarks/sacred.py -- [--export]
+        -P tools/kyiv/landmarks/sacred.py -- [--export [--golden-gate]]
 """
 
 import json
@@ -94,7 +94,7 @@ SITES = dict(
     st_sophia=(*world(50.4529, 30.5144), 105.56),
     st_michaels=(*world(50.4557, 30.5229), 98.26),
     st_andrews=(*world(50.4590, 30.5179), 86.26),
-    golden_gate=(*world(50.4488, 30.5133), 106.56),
+    golden_gate=(-824.77, -428.95, 106.76),
 )
 
 # ------------------------------------------------------------------ Helpers
@@ -744,82 +744,194 @@ def st_andrews_collider():
 
 # --------------------------------------------------- 5. Golden Gate (Zoloti Vorota)
 
-def golden_gate(lod):
-    p = Part(f"golden_gate_lod{lod}", lod, 105)
+# © OpenStreetMap contributors, ways 27830130 and 514581230–514581298.
+# Origin is the drum centre. Local +w points down the passage towards the southern steps.
+GATE_ANGLE = math.atan(1 / 3)
+CLAY = "landmark_paint_gate_clay"
+OAK = "landmark_paint_gate_oak"
+PALETTE.update({CLAY: "cc8064", OAK: "896047"})
+
+
+def gate_vault(p, f, start, end, height, collider):
+    # Extrude the whole intrados, including both spandrels. The southern outer
+    # portal sits below the main tower, so its arch has a lower spring line.
+    radius = 3.25
+    spring = 4.0 if height == 8 else 5.7
+    segments = [20, 10, 6][p.lod]
+    for left, right in ((-5.2, -radius), (radius, 5.2)):
+        p.box(f, left, right, -2, height, start, end, CLAY, "tu")
+    p.box(f, -5.2, 5.2, height, height + 0.9, start, end, CLAY, "u", top="landmark_roof")
+    arc = [(-math.cos(i * math.pi / segments), math.sin(i * math.pi / segments))
+           for i in range(segments + 1)]
+    for i, ((a, b), (c, d)) in enumerate(zip(arc, arc[1:])):
+        x, y = a * radius, spring + b * radius
+        xx, yy = c * radius, spring + d * radius
+        p.face([f(x, y, start), f(xx, yy, start), f(xx, yy, end), f(x, y, end)], BRICK)
+        for sign, w in ((-1, start), (1, end)):
+            p.face([f(x, y, w), f(xx, yy, w), f(xx, height, w), f(x, height, w)][::sign], CLAY)
+            if collider or p.lod == 2:
+                continue
+            outer = radius + 0.46
+            w += sign * 0.035
+            p.face([f(x, y, w), f(xx, yy, w), f(c * outer, spring + d * outer, w),
+                    f(a * outer, spring + b * outer, w)][::sign], BRICK if i % 3 else STONE_OLD)
+    if collider:
+        return
+    for sign, w in ((-1, start), (1, end)):
+        if w == 8.8 and sign < 0:
+            continue
+        if w == 8.8:
+            p.box(f, -5.2, 5.2, 13.45, 13.85, w, w + .17, BRICK)
+            for x in (-3.6, -1.8, 0, 1.8, 3.6):
+                p.box(f, x - .18, x + .18, 11, 12.45, w, w + .06, DARK)
+        for side in (-1, 1):
+            x = side * (radius + .23)
+            p.box(f, x - .23, x + .23, -1, spring, w - .05, w + .05, BRICK)
+        if p.lod == 0:
+            for i in range(27 if w == 8.8 else -3, round(height * 3)):
+                y = i / 3
+                half = math.sqrt(max(0, (radius + .47)**2 - max(0, y - spring)**2))
+                for left, right in ((-5.2, -half), (half, 5.2)):
+                    p.wall(f.plan(sign * left, w + sign * .018),
+                           f.plan(sign * right, w + sign * .018), f.y + y, f.y + y + .055, BRICK)
+    w = start + .45 if start < 0 else end - .45
+    if start < 0:
+        for side in (-1, 1):
+            x = side * 4.75
+            for depth in (-10.3, -8.8, -7.3, -5.8, 6.1, 7.6):
+                p.box(f, x - .45, x + .45, 13.9, 14.9, depth - .37, depth + .37, CLAY,
+                      "u", top="landmark_roof")
+        for x in (-4.8, -3.15, -1.57, 0, 1.57, 3.15, 4.8):
+            p.box(f, x - .38, x + .38, 13.9, 14.9, 7.9, 8.8, CLAY, "u", top="landmark_roof")
+    for x in (-4.8, -3.15, -1.57, 0, 1.57, 3.15, 4.8):
+        p.box(f, x - .38, x + .38, height + .9, height + 1.9, w - .45, w + .45,
+              CLAY, "u", top="landmark_roof")
+    if p.lod < 2:
+        # Raised portcullis leaves the player route through the museum passable.
+        w = start + .58
+        for i in range(-6, 7):
+            x = i * .47
+            p.box(f, x - .075, x + .075, spring + .1, spring + radius, w, w + .15, TIMBER)
+        for i in range(5):
+            h = spring + .34 + .6 * i
+            p.box(f, -radius, radius, h, h + .13, w - .09, w + .22, TIMBER)
+
+
+def gate_rampart(p, f, side, collider):
+    def box(a, b, low, high, start, end, mat):
+        p.box(f, *sorted((side * a, side * b)), low, high, start, end, mat)
+
+    for start, end, height in ((-12.3, -10, 6), (-10, -6.4, 8), (-6.4, -5, 10), (-5, 4.75, 13)):
+        box(5.2, 11.8, -2, height, start, end, TIMBER)
+        if not collider and p.lod < 2:
+            box(5.2, 11.9, height - .25, height + .05, start - .1, end + .06, SHINGLE)
+            if p.lod == 0:
+                for i in range(-3, height * 3):
+                    y = i / 3
+                    mat = OAK if i % 4 else TIMBER
+                    near, far = (end, start) if side > 0 else (start, end)
+                    p.wall(f.plan(11.85 * side, near), f.plan(11.85 * side, far),
+                           f.y + y, f.y + y + .28, mat)
+                    if y >= height - 2 or start == -12.3:
+                        right, left = sorted((11.8 * side, 5.2 * side), reverse=True)
+                        p.wall(f.plan(right, start - .025), f.plan(left, start - .025),
+                               f.y + y, f.y + y + .28, mat)
+    # Sloping log revetment on the south side.
+    a, b = side * 5.2, side * 11.8
+    p.face([f(a, -.9, 13.3), f(b, -.9, 13.3), f(b, 10, 4.75), f(a, 10, 4.75)][::side], SHINGLE)
+    p.face([f(b, -2, 13.3), f(b, -2, 4.75), f(b, 10, 4.75), f(b, -.9, 13.3)][::side], TIMBER)
+    box(5.2, 14.6, 13, 15.35, 1.5, 6, TIMBER)
+    p.face([f(14.6 * side, 15.35, 6), f(14.6 * side, 15.35, 1.5),
+            f(14.6 * side, 16.25, 3.75)][::side], OAK)
+    for w in (1.1, 6.4):
+        p.face([f(a, 15.35, w), f(15 * side, 15.35, w), f(15 * side, 16.25, 3.75),
+                f(a, 16.25, 3.75)][::(side if w > 3 else -side)], SHINGLE)
+    if collider or p.lod == 2:
+        return
+    for i in range(6):
+        x = 5.8 + i * 1.56
+        box(x, x + .72, 14, 14.85, 1.46, 6.04, "landmark_screen")
+    for w in (1.85, 3.2, 4.5):
+        p.beam(f(side * 11.7, 10.5, w), f(side * 14.2, 13, w), .53, OAK)
+    for w in (-11.9, -9.5, -6, -4.5, -.3, 4.45):
+        height = 6 if w < -10 else 8 if w < -6.4 else 10 if w < -5 else 13
+        box(11.8, 12.1, -1.4, height, w - .17, w + .17, TIMBER)
+    if p.lod == 0:
+        for i in range(7):
+            y = 13.08 + .32 * i
+            for w in (1.47, 6.03):
+                if 14 <= y < 14.85:
+                    continue
+                box(5.2, 14.63, y, y + .23, w - .025, w + .025, OAK)
+        for i in range(17):
+            x = side * (5.4 + i * .39)
+            p.beam(f(x, -.9, 13.35), f(x, 10, 4.8), .48, OAK if i % 5 else TIMBER)
+
+
+def gate_chapel(p, f, collider):
+    cx, cz = f.p
+    p.box(f, -5.2, 5.2, 13.9, 19, -5, 5, CLAY, "u", top="landmark_roof")
+    if not collider:
+        # Three curved zakomary on each elevation with a higher central vault.
+        for a, b in edges(rect_ring(cx, cz, 5.2, 5, GATE_ANGLE)):
+            front = Frame(a, b, f.y)
+            bay = front.length / 3
+            n = [10, 6, 4][p.lod]
+            for i in range(3):
+                mid = (i + .5) * bay
+                rise = 2 if i == 1 else 1
+                curve = [(mid - bay * .5 * math.cos(j * math.pi / n), 19 + rise * math.sin(j * math.pi / n))
+                         for j in range(n + 1)]
+                for (u, h), (v, k) in zip(curve, curve[1:]):
+                    p.face([front(u, 18.95), front(v, 18.95), front(v, k), front(u, h)], CLAY)
+                    p.face([front(u, h, .15), front(v, k, .15), front(v, k, -2), front(u, h, -2)], "landmark_roof")
+                if p.lod < 2:
+                    for (u, h), (v, k) in zip(curve, curve[1:]):
+                        p.face([front(u, h - .15, .04), front(v, k - .15, .04),
+                                front(v, k, .04), front(u, h, .04)], BRICK)
+                    p.box(front, mid - .32, mid + .32, 16.1, 18.7, .01, .08, DARK)
+                    p.box(front, i * bay, i * bay + .24, 14, 19, 0, .21, BRICK)
+                    if p.lod == 0:
+                        for x in (mid - .4, mid + .4):
+                            p.box(front, x - .08, x + .08, 16.05, 18.8, 0, .13, STONE_OLD, "b")
+                        p.box(front, mid - .49, mid + .49, 16, 16.13, 0, .16, STONE_OLD, "b")
+                        for j in range(4):
+                            p.box(front, mid - .95, mid + .95, 15 + j * .22, 15.1 + j * .22, 0, .1, BRICK)
+        hip_roof(p, rect_ring(cx, cz, 5.18, 4.98, GATE_ANGLE), f.y + 19, 3.6, 2.3, "landmark_roof")
+    else:
+        p.box(f, -4, 4, 19, 21, -4, 4, STONE, "u")
+    n = [24, 16, 8][p.lod]
+    p.lathe(cx, cz, [(2, f.y + 20), (2, f.y + 25)], n, CLAY, smooth=False)
+    p.lathe(cx, cz, [(r, f.y + h) for r, h in ((2, 24.8), (2.23, 25), (2, 25.7),
+                                                (1.48, 26.4), (.74, 26.8), (0, 27.15))], n, GOLD)
+    if collider:
+        return
+    if p.lod < 2:
+        for h in (21.37, 24.26, 24.64):
+            p.lathe(cx, cz, [(2, f.y + h), (2.13, f.y + h + .07), (2, f.y + h + .15)], n, BRICK)
+        for a, b in edges(circle(cx, cz, 2.18, 8)):
+            frame = Frame(a, b, f.y)
+            mid = frame.length / 2
+            p.box(frame, mid - .23, mid + .23, 21.7, 24, 0, .04, DARK, "b")
+            p.box(frame, 0, .19, 21, 24.8, -.2, .08, BRICK)
+    p.box(f, -.085, .085, 26.9, 29.25, -.085, .085, GOLD)
+    p.box(f, -.7, .7, 28.37, 28.52, -.09, .09, GOLD)
+
+
+def golden_gate(lod, collider=False):
+    p = Part("golden_gate_collider" if collider else f"golden_gate_lod{lod}", lod, 105)
     cx, cz, y = SITES["golden_gate"]
-    angle = 0.12
-    f = local_frame(cx, cz, angle)
-
-    # === Massive 11th-century opus mixtum masonry piers with 7.5 m x 12 m vaulted arch ===
-    pier_y1 = y + 14.2
-    for u0, u1 in ((-14.2, -3.75), (3.75, 14.2)):
-        p.box(f, u0, u1, y - 8.0, pier_y1, -8.0, 8.0, STONE_OLD, top=TIMBER)
-        # Bold alternating red-terracotta plinthos brick stripes across the entire height
-        if lod < 2:
-            for k in range(6):
-                by = y + 0.8 + k * 2.2
-                p.box(f, u0 - 0.06, u1 + 0.06, by, by + 0.72, -8.06, 8.06, BRICK, "tu")
-    # Vaulted bridge slab spanning above the 7.5 m archway
-    p.box(f, -3.85, 3.85, y + 9.4, pier_y1, -8.0, 8.0, STONE_OLD, top=TIMBER)
-    if lod < 2:
-        segs = 10 if lod == 0 else 5
-        for side_w in (-8.02, 8.02):
-            for i in range(segs):
-                a0 = math.pi * i / segs
-                a1 = math.pi * (i + 1) / segs
-                r = 3.80
-                p.beam(
-                    f(-r * math.cos(a0), y + 5.6 + r * math.sin(a0), side_w),
-                    f(-r * math.cos(a1), y + 5.6 + r * math.sin(a1), side_w),
-                    0.60, BRICK, 4,
-                )
-
-    # Flanking earthen/masonry rampart wing walls topped with timber palisade
-    for u0, u1 in ((-28.0, -14.2), (14.2, 28.0)):
-        p.box(f, u0, u1, y - 8.0, y + 7.8, -4.8, 4.8, STONE_OLD, top=TIMBER)
-        if lod < 2:
-            p.box(f, u0, u1, y + 7.8, y + 10.6, -3.4, 3.4, TIMBER, top=SHINGLE)
-
-    # === Dark oak overhanging timber defensive pavilion & steep shingle roof ===
-    p.box(f, -15.4, 15.4, pier_y1, pier_y1 + 3.8, -9.2, 9.2, TIMBER, top=SHINGLE)
-    if lod == 0:
-        # Exposed oak bracket struts supporting the overhanging hoarding gallery
-        for side_w in (-8.4, 8.4):
-            for u in (-13.0, -9.5, -6.0, 6.0, 9.5, 13.0):
-                p.beam(f(u, pier_y1 - 2.0, side_w * 0.88), f(u, pier_y1 + 0.1, side_w), 0.36, TIMBER, 4)
-        # Arrow-slit embrasures along the dark timber parapet
-        for side_w in (-9.22, 9.22):
-            for u in range(-12, 13, 3):
-                p.box(f, u - 0.18, u + 0.18, pier_y1 + 1.4, pier_y1 + 2.8, side_w - 0.04, side_w + 0.04, DARK, "b")
-    hip_roof(p, rect_ring(cx, cz, 15.6, 9.4, angle), pier_y1 + 3.8, 4.2, 2.8, SHINGLE)
-
-    # === Gate Church of the Annunciation crowning the gate ===
-    ch_y = pier_y1 + 6.0
-    chapel = rect_ring(cx, cz, 5.6, 4.8, angle)
-    p.prism(chapel, ch_y, ch_y + 5.6, WHITE, top=SHINGLE)
-    if lod < 2:
-        for a, b in edges(chapel):
-            facade_bays(p, a, b, ch_y, ch_y + 5.2, WHITE,
-                        count=3, win_w=0.68, win_h=2.2, pilaster_mat=BRICK, trim_mat=STONE_OLD)
-    pear_dome(p, cx, cz, ch_y + 5.6, 3.0, 5.6, mat=GOLD,
-              drum_r=2.4, drum_h=3.8, drum_mat=WHITE, drum_windows=6,
-              lantern=False, cross_h=2.6, base_ring_mat=GOLD, flute=0.05)
+    f = Frame((cx, cz), rot_plan(cx, cz, 1, 0, GATE_ANGLE), y)
+    gate_vault(p, f, -12.3, 8.8, 13, collider)
+    gate_vault(p, f, 8.8, 13.3, 8, collider)
+    for side in (-1, 1):
+        gate_rampart(p, f, side, collider)
+    gate_chapel(p, f, collider)
     return p
 
 
 def golden_gate_collider():
-    p = Part("golden_gate_collider", 2)
-    cx, cz, y = SITES["golden_gate"]
-    angle = 0.12
-    f = local_frame(cx, cz, angle)
-    for u0, u1 in ((-14.2, -3.75), (3.75, 14.2)):
-        p.box(f, u0, u1, y - 8.0, y + 14.2, -8.0, 8.0, STONE, top=STONE)
-    p.box(f, -3.85, 3.85, y + 9.4, y + 14.2, -8.0, 8.0, STONE, top=STONE)
-    for u0, u1 in ((-28.0, -14.2), (14.2, 28.0)):
-        p.box(f, u0, u1, y - 8.0, y + 10.6, -4.8, 4.8, STONE, top=STONE)
-    p.box(f, -15.4, 15.4, y + 14.2, y + 18.0, -9.2, 9.2, STONE, top=STONE)
-    p.prism(rect_ring(cx, cz, 5.6, 4.8, angle), y + 20.2, y + 30.8, STONE, top=STONE)
-    return p
+    return golden_gate(2, collider=True)
 
 
 MODELS = {
@@ -841,7 +953,7 @@ NAMES = {
 RANGES = {0: 150, 1: 520}
 
 
-def _export_all():
+def _export_all(only=None):
     import bpy
 
     def _export(obj, path):
@@ -880,6 +992,8 @@ def _export_all():
     chunks = []
     stats = {}
     for name, (build, build_collider) in MODELS.items():
+        if only and name != only:
+            continue
         col = bpy.data.collections.new(name.upper())
         root.children.link(col)
         folder = WORLD / "landmarks" / name
@@ -916,10 +1030,12 @@ def _export_all():
         print(name, json.dumps(entry), flush=True)
 
     out_json = HERE / "sacred_chunks.json"
+    if only:
+        chunks = [chunks[0] if c["id"] == chunks[0]["id"] else c for c in json.loads(out_json.read_text())]
     out_json.write_text(json.dumps(chunks, indent=2) + "\n")
     print(f"Wrote {out_json}", flush=True)
 
 
 if __name__ == "__main__":
     if "--export" in sys.argv:
-        _export_all()
+        _export_all("golden_gate" if "--golden-gate" in sys.argv else None)

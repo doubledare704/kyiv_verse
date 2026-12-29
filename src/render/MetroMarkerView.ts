@@ -199,7 +199,9 @@ export class MetroMarkerView {
         slot.sprite.material = this.spriteMats[station.line];
       }
 
-      slot.group.visible = true;
+      // At street level the physical entrance signs take over from the beacon.
+      slot.group.visible = station.id !== 'zoloti_vorota' ||
+        this.candidateDists[slotIdx]! > 45 * 45 || playerY > groundY + 20;
       slot.group.position.set(station.x, groundY, station.z);
       slot.ring.scale.set(pulse, 1, pulse);
       slot.sprite.position.y = 8.4 + bob;

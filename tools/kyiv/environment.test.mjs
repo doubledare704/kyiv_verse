@@ -833,6 +833,8 @@ test('citywide signal bindings restore short approaches and reject adjacent cycl
   }
   assert.deepEqual(counts, { pending: 1410, service: 19, cycleway: 37, construction: 2, 'no public incoming lane': 8 });
   assert.equal(matched, 1410);
+  assert.equal(graph.matchSignal(-746.65, -433.42, 0).ref.key,
+    graph.matchSignal(-738.89, -438.61, 0).ref.key);
   assert.equal(unmatched, 66);
   const { ref } = graph.matchSignal(-324.46, -2964.53, 0);
   assert(ref.tile.lengthMeters[ref.laneIdx] < 6);

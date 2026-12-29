@@ -34,6 +34,8 @@ import {
 import { Minimap } from './ui/Minimap';
 import { MetroMenu } from './ui/MetroMenu';
 import { SpeedHud } from './ui/SpeedHud';
+import { createGoldenGateFrontages } from './render/GoldenGateFrontages';
+import { createGoldenGateMetro } from './render/GoldenGateMetro';
 import { MetroMarkerView } from './render/MetroMarkerView';
 import { findNearestMetroStation, type MetroStation } from './world/metroStations';
 import { ChunkStream, ChunkLoader, extractMergedTrimesh, fetchWorldManifest } from './world';
@@ -502,6 +504,9 @@ async function bootstrap(): Promise<void> {
       async load(descriptor) {
         const chunk = await loader.loadChunk(descriptor, physics, root => {
           bindGlbMaterials(root, pipeline.sharedUniforms);
+          if (descriptor.id === 'golden_gate_square') {
+            root.add(createGoldenGateMetro(pipeline.sharedUniforms), createGoldenGateFrontages(pipeline.sharedUniforms));
+          }
         });
         pipeline.scene.add(chunk.visualRoot);
         events.emit('world:chunkLoaded', { chunkId: descriptor.id });
@@ -597,8 +602,10 @@ async function bootstrap(): Promise<void> {
           }
           physics.step(DEFAULT_CORE_CONFIG.fixedDt);
           const targetPos = resolveMetroGround(station.x, station.z);
-          player.reset(targetPos, Math.PI);
-          springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: targetPos });
+          // Look through the gate from the pedestrian promenade.
+          const yaw = station.id === 'zoloti_vorota' ? 0.35 : Math.PI;
+          player.reset(targetPos, yaw);
+          springCamera.reset({ yaw, pitch: 0.12, position: targetPos });
           soundscape.reset();
           stream?.update(targetPos);
           chunkLoader?.updateDetails(targetPos);
