@@ -432,8 +432,7 @@ def olimpiyskiy(lod):
 
     # --- Exterior foundation skirt & wide concrete podium into Cherepanova Hill ---
     outer_rx, outer_rz = 118.0, 153.0
-    plinth = _ellipse_ring(OX, OZ, outer_rx + 8.0, outer_rz + 8.0, n, yaw)
-    p.prism(plinth, O_FOUNDATION, OY + 5.8, CONCRETE_DARK, top=PAVING, smooth=False)
+    _ellipse_band(p, OX, OZ, outer_rx, outer_rz, outer_rx + 8.0, outer_rz + 8.0, O_FOUNDATION, OY + 5.8, n, CONCRETE_DARK, yaw, smooth=False)
 
     # --- Curved blue-silver faceted glass curtain wall wrapping the exterior ---
     facade_ring = _ellipse_ring(OX, OZ, outer_rx, outer_rz, n, yaw)
