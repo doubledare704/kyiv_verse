@@ -621,9 +621,9 @@ export class SwingController {
 
     if (input.run && !input.walk && flatLengthVec3(this.intent) > 0.05 && this.move === null) {
       this.sprintHoldTime += dt;
-      let targetMult = 1;
-      let targetTier: 1 | 2 | 3 | 4 = 1;
-      let charge = 0;
+      let targetMult: number = s.tier2Multiplier;
+      let targetTier: 1 | 2 | 3 | 4 = 2;
+      let charge = this.sprintHoldTime / s.tier3Time;
 
       if (this.sprintHoldTime >= s.tier4Time) {
         targetMult = s.tier4Multiplier;
@@ -633,15 +633,10 @@ export class SwingController {
         targetMult = s.tier3Multiplier;
         targetTier = 3;
         charge = (this.sprintHoldTime - s.tier3Time) / (s.tier4Time - s.tier3Time);
-      } else if (this.sprintHoldTime >= s.tier2Time) {
-        targetMult = s.tier2Multiplier;
-        targetTier = 2;
-        charge = (this.sprintHoldTime - s.tier2Time) / (s.tier3Time - s.tier2Time);
-      } else {
-        targetMult = 1;
-        targetTier = 1;
-        charge = this.sprintHoldTime / s.tier2Time;
       }
+
+      // x2 applies on the press itself; only the higher tiers ease in.
+      this.sprintMultiplier = Math.max(this.sprintMultiplier, s.tier2Multiplier);
 
       if (targetMult >= this.sprintMultiplier) {
         this.sprintMultiplier += (targetMult - this.sprintMultiplier) * (1 - Math.exp(-s.rampRate * dt));
@@ -2065,11 +2060,14 @@ export class SwingController {
       this.position.z,
     );
 
+    // Camera pitch is positive looking down. Airborne aim follows the view so a roof below can be
+    // picked; on the ground it stays mirrored, so a level camera still reaches rooftops.
+    const aimPitch = this.grounded ? viewPitch : -viewPitch;
     let bestScore = Infinity;
     for (let i = 0; i < ZIP_FAN_OFFSETS.length; i += 1) {
       const pair = ZIP_FAN_OFFSETS[i]!;
       const yaw = viewYaw + pair[0];
-      const pitch = clamp(viewPitch + pair[1], -1.1, 1.1);
+      const pitch = clamp(aimPitch + pair[1], -1.1, 1.1);
       const cp = Math.cos(pitch);
       setVec3(this.rayDir, -Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp);
 

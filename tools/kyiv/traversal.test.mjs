@@ -150,6 +150,25 @@ test('Web-Zip targets rooftop ledge ahead, pulls player, and Point-Launches on j
   assert.ok(snap.flow > 0, 'expected Point-Launch to grant flow bonus');
 });
 
+test('Web-Zip mid-air targets the roof the camera looks down at', () => {
+  const world = makeSimpleWorld({
+    groundY: 0,
+    roof: { minX: -12, maxX: 12, minZ: -40, maxZ: -18, y: 10 },
+  });
+  const ctrl = new SwingController(world, { x: 0, y: 30, z: 0 }, Math.PI);
+  // Positive camera pitch looks down.
+  let snap;
+  for (let i = 0; i < 12; i += 1) snap = ctrl.step(1 / 60, makeInput(), 0, 0.65);
+  assert.equal(snap.mode, 'air');
+  assert.ok(snap.zipTarget !== null, 'expected zip target on the roof below');
+  assert.ok(Math.abs(snap.zipTarget.y - 10) < 0.2, `expected roof y=10, got ${snap.zipTarget.y}`);
+
+  snap = ctrl.step(1 / 60, makeInput({ zip: true, zipDown: true }), 0, 0.65);
+  assert.equal(snap.mode, 'zip');
+  for (let i = 0; i < 60 && snap.mode === 'zip'; i += 1) snap = ctrl.step(1 / 60, makeInput(), 0, 0.65);
+  assert.ok(Math.abs(snap.position.y - 10) < 0.3, `expected to land on the roof, got y=${snap.position.y}`);
+});
+
 test('Air tricks cycle, build combo + flow, and reset combo on landing', () => {
   const world = makeSimpleWorld({ groundY: 0 });
   const ctrl = new SwingController(world, { x: 0, y: 30, z: 0 }, Math.PI);

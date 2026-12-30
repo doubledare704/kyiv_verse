@@ -51,7 +51,6 @@ export const PLAYER_TUNING = {
   },
 
   sprint: {
-    tier2Time: 2.0,
     tier2Multiplier: 2.0,
     tier3Time: 5.0,
     tier3Multiplier: 3.0,

@@ -533,23 +533,21 @@ test('SwingController multi-tier Shift sprint ramps x2/x3/x5 on jogSpeed, decays
   const baseLift = baseJumpSnap.velocity.y;
   ctrl.reset({ x: 0, y: 0, z: 0 }, Math.PI);
 
-  // Hold Shift + W for 1.5s -> still tier 1 (charging)
-  let snap = ctrl.getSnapshot();
-  for (let i = 0; i < 90; i++) {
-    snap = ctrl.step(dt, runInput, 0, 0);
-  }
-  assert.equal(snap.sprintTier, 1);
-  assert.ok(snap.sprintCharge > 0.7 && snap.sprintCharge < 0.8);
+  // First frame of Shift + W -> already tier 2 (x2 jogSpeed = 15.2 m/s)
+  let snap = ctrl.step(dt, runInput, 0, 0);
+  assert.equal(snap.sprintTier, 2);
+  assert.equal(snap.sprintMultiplier, 2);
 
-  // 2.2s total -> tier 2 (x2 jogSpeed = 15.2 m/s)
-  for (let i = 0; i < 42; i++) {
+  // 2.5s total -> still x2, half way to tier 3
+  for (let i = 0; i < 149; i++) {
     snap = ctrl.step(dt, runInput, 0, 0);
   }
   assert.equal(snap.sprintTier, 2);
-  assert.ok(snap.sprintMultiplier > 1.8 && snap.sprintMultiplier <= 2.01);
+  assert.equal(snap.sprintMultiplier, 2);
+  assert.ok(snap.sprintCharge > 0.45 && snap.sprintCharge < 0.55);
 
   // 5.2s total -> tier 3 (x3 jogSpeed = 22.8 m/s)
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 162; i++) {
     snap = ctrl.step(dt, runInput, 0, 0);
   }
   assert.equal(snap.sprintTier, 3);
@@ -572,10 +570,8 @@ test('SwingController multi-tier Shift sprint ramps x2/x3/x5 on jogSpeed, decays
   assert.equal(snap.sprintTier, 1);
   assert.ok(Math.abs(snap.sprintMultiplier - 1) < 1e-3, 'should finish decaying after 0.5s');
 
-  // Re-charge to tier 2 and jump: should give bigger lift and reset tier immediately
-  for (let i = 0; i < 150; i++) {
-    snap = ctrl.step(dt, runInput, 0, 0);
-  }
+  // Press Shift again and jump: should give bigger lift and reset tier immediately
+  snap = ctrl.step(dt, runInput, 0, 0);
   assert.equal(snap.sprintTier, 2);
   const boostedJump = ctrl.step(dt, makeInput({ moveY: 1, run: true, jump: true, jumpDown: true }), 0, 0);
   assert.ok(boostedJump.velocity.y > baseLift + 1.5, `expected boosted jump (${boostedJump.velocity.y}) > base (${baseLift})`);
