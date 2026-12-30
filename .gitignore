@@ -21,3 +21,5 @@ dist-ssr
 
 # Offline map tooling
 __pycache__/
+.vercel
+.env*
