@@ -27,6 +27,151 @@
       "surfaceTag": "building"
     },
     {
+      "id": "landmark_pecherska_towers",
+      "name": "Pecherska Towers",
+      "visualUrl": "/world/landmarks/pecherska_towers/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pecherska_towers/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 975,
+          "y": 89,
+          "z": 2012
+        },
+        "max": {
+          "x": 1332,
+          "y": 168,
+          "z": 2258
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pecherska_towers/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pecherska_towers/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_lesi_ukrainky_30",
+      "name": "Lesi Ukrainky 30",
+      "visualUrl": "/world/landmarks/lesi_ukrainky_30/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/lesi_ukrainky_30/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1170,
+          "y": 85,
+          "z": 2283
+        },
+        "max": {
+          "x": 1360,
+          "y": 183,
+          "z": 2493
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/lesi_ukrainky_30/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/lesi_ukrainky_30/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pryimachenko",
+      "name": "Pryimachenko",
+      "visualUrl": "/world/landmarks/pryimachenko/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pryimachenko/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1250,
+          "y": 73,
+          "z": 2493
+        },
+        "max": {
+          "x": 1458,
+          "y": 111,
+          "z": 2816
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pryimachenko/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pryimachenko/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pechersk_bridge_approach",
+      "name": "Pechersk Bridge Approach",
+      "visualUrl": "/world/landmarks/pechersk_bridge_approach/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pechersk_bridge_approach/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1419,
+          "y": 75,
+          "z": 2714
+        },
+        "max": {
+          "x": 1573,
+          "y": 142,
+          "z": 2847
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pechersk_bridge_approach/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pechersk_bridge_approach/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_zvirynetska_metro",
+      "name": "Zvirynetska Metro",
+      "visualUrl": "/world/landmarks/zvirynetska_metro/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/zvirynetska_metro/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 1329,
+          "y": 63,
+          "z": 2795
+        },
+        "max": {
+          "x": 1564,
+          "y": 99,
+          "z": 3078
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/zvirynetska_metro/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/zvirynetska_metro/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
       "id": "landmark_klovska",
       "name": "Klovska",
       "visualUrl": "/world/landmarks/klovska/visual_lod2.glb",

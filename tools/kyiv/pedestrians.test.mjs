@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { TrafficSimulation } from '../../src/world/traffic/TrafficSimulation.ts';
 import assert from 'node:assert/strict';
 
 import {
@@ -490,4 +492,89 @@ test('plaza strollers maintain personal separation in a dense crowd', () => {
     }
   }
   assert.ok(sim.getActiveCount() >= 25, 'should spawn dense Maidan crowd');
+});
+
+test('mapped road widths protect broad carriageways and newly streamed intersections', () => {
+  const graph = new RoadGraph();
+  const boulevard = buildTestRoadTile('boulevard', [
+    { roadClass: 1, points: [[0, 0, -90], [0, 0, 90]] },
+  ]);
+  boulevard.curbDistanceDm = Uint8Array.of(82);
+  graph.addTile(boulevard);
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0 });
+  const player = { x: 0, y: 0, z: 0 };
+  for (let i = 0; i < 20; i++) sim.step(PEDESTRIAN_FIXED_DT, player);
+  const walker = sim.getAgents().find(a => a.active);
+  assert.ok(walker);
+  const crossing = walker.currPos.z;
+  const side = buildTestRoadTile('side', [
+    { startHash: 4, endHash: 5, roadClass: 2, points: [[-80, 0, crossing], [80, 0, crossing]] },
+  ]);
+  side.curbDistanceDm = Uint8Array.of(60);
+  graph.addTile(side);
+  for (let i = 0; i < 150; i++) {
+    sim.step(PEDESTRIAN_FIXED_DT, player);
+    assert.ok(sim.getActiveCount() > 0);
+    for (const a of sim.getAgents()) {
+      if (!a.active) continue;
+      for (const pose of [a.prevPos, a.currPos]) {
+        assert.ok(Math.abs(pose.x) > 8.2);
+        assert.ok(Math.abs(pose.z - crossing) > 6);
+      }
+    }
+  }
+});
+
+test('pedestrians stay clear of the path joining offset lanes during a car turn', () => {
+  const graph = new RoadGraph();
+  graph.addTile(buildTestRoadTile('turn', [
+    { startHash: 1, endHash: 2, roadClass: 1, points: [[-60, 0, -5], [0, 0, -5]] },
+    { startHash: 2, endHash: 3, roadClass: 1, points: [[-5, 0, 0], [-5, 0, 60]] },
+  ]));
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0 });
+  for (let i = 0; i < 200; i++) {
+    sim.step(PEDESTRIAN_FIXED_DT, { x: 0, y: 0, z: 0 });
+    for (const a of sim.getAgents()) {
+      if (!a.active) continue;
+      const { x, z } = a.currPos;
+      const t = Math.min(1, Math.max(0, (z + 5 - x) / 10));
+      assert.ok(Math.hypot(x + 5 * t, z + 5 - 5 * t) >= 2.1);
+    }
+  }
+  assert.ok(sim.getActiveCount() > 0);
+});
+
+test('Zvirynetska pedestrians stay clear of moving traffic on released lanes', () => {
+  const root = new URL('../../public/', import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL('world/traffic/manifest.json', root)));
+  const graph = new RoadGraph();
+  for (const entry of manifest.tiles) {
+    assert.equal(atob(entry.curbDistanceDm).length, entry.laneCount, entry.id);
+    if (entry.id !== 'grid_1_1' && entry.id !== 'grid_0_1') continue;
+    const buffer = new Uint8Array(readFileSync(new URL(entry.url.slice(1), root))).buffer;
+    const tile = parseRoadGraphBinary(entry.id, buffer, entry.curbDistanceDm);
+    assert.ok(tile.curbDistanceDm.some(dm => dm > 40));
+    graph.addTile(tile);
+  }
+  const pedestrians = new PedestrianSimulation(graph, 'high');
+  const traffic = new TrafficSimulation(graph, 'high');
+  const position = { x: 1390, y: 66, z: 2994 };
+  let encounters = 0;
+  for (let tick = 0; tick < 300; tick++) {
+    traffic.step(PEDESTRIAN_FIXED_DT, position);
+    pedestrians.step(PEDESTRIAN_FIXED_DT, position);
+    const moving = traffic.getAgents().filter(car => car.active && car.speed > 1);
+    for (const ped of pedestrians.getAgents()) {
+      if (!ped.active) continue;
+      const { x, y, z } = ped.currPos;
+      for (const car of moving) {
+        const dx = car.currPos.x - x;
+        const dz = car.currPos.z - z;
+        if (Math.abs(car.currPos.y - y) > 3 || dx * dx + dz * dz > 64) continue;
+        encounters++;
+        assert.ok(dx * dx + dz * dz >= 4, 'pedestrian within 2 m of a moving car center');
+      }
+    }
+  }
+  assert.ok(encounters > 0);
 });

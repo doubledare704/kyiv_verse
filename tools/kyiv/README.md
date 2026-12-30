@@ -143,6 +143,33 @@ are interpretations. The references span different years and do not establish cu
 - [Jack House](https://jackhouse.com.ua/news/adres) and [7A](https://kyivbuildings.com/ukrayinki-lesi-bulv-7-a/)
   informed the contrast between stepped dark glazing and warm masonry with light floor bands.
 
+## Pecherska to Zvirynetska
+
+```sh
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- --blend /tmp/zvirynetska.blend zvirynetska
+```
+
+The five chunks in `landmarks/zvirynetska.py` cover 27 mapped structures along Lesi Ukrainky,
+Marii Pryimachenko and Mykoly Mikhnovskoho boulevards. The plan follows the same wall and ground
+sample format as the Klovska pass. Each chunk uses the district collision shell plus simplified
+rooftop colliders. The shop displays, signs and individual balcony alterations are illustrative.
+
+[Number 21](https://kyivbuildings.com/ukrayinki-lesi-bulv-21/) and
+[the boulevard photo index](https://kyivbuildings.com/ukrayinki-lesi-bulv/?page=2)
+show the white projecting balcony stacks on the brick towers, the rounded base near 23,
+the low masonry at 30 and longer balcony runs around 36. The
+[Mikhnovskoho photo index under the former street name](https://kyivbuildings.com/druzhbi-narodiv-bulv/)
+informed the mixed enclosed and open balconies near the station.
+
+## Pedestrian clearance
+
+`environment/generate_road_graph.py` writes `curbDistanceDm` alongside each traffic tile in
+`public/world/traffic/manifest.json`. This is one base64-encoded byte array per tile, in KRGD lane order.
+Each byte measures decimetres from the lane to the nearer road edge using the mapped road width and
+lane offset. Regenerate the manifest with the graph whenever lane ordering changes. The simulation
+also respects wider handcrafted streets, excludes the paths connecting turning lanes and rechecks
+walkers when tiles load. These are permanent roadway exclusions, independent of traffic signal phase.
+
 ## Bridges
 
 Hand-modeled bridges are landmark chunks with `surfaceTag: "bridge"`. `survey.py` collects their mapped

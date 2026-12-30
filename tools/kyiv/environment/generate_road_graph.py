@@ -12,6 +12,7 @@ Writes:
   - public/world/traffic/manifest.json
 """
 
+from base64 import b64encode
 from collections import Counter, defaultdict
 import json
 import math
@@ -316,6 +317,7 @@ def main():
     deck_samples = {}
     bridge_lane_count = 0
     signal_lane_count = 0
+    curb_distances: dict[str, bytearray] = defaultdict(bytearray)
     class_counts: Counter[int] = Counter()
 
     def emit_lane(
@@ -403,6 +405,9 @@ def main():
             float(mx),
             float(mz),
         ))
+        # Distance from each simulated lane to the nearer edge of its mapped road.
+        # Keep KRGD v1 records unchanged. The manifest stores decimetres in lane order.
+        curb_distances[tid].append(max(0, math.ceil((half_w - abs(right_offset)) * 10)))
         class_counts[rc] += 1
 
     print("Building directed lanes...", flush=True)
@@ -503,6 +508,7 @@ def main():
             "url": f"/world/traffic/road_{tid}.bin",
             "bytes": nbytes,
             "laneCount": len(lanes),
+            "curbDistanceDm": b64encode(curb_distances[tid]).decode("ascii"),
             "pointCount": len(points),
             "signalCount": sig_c,
         })
