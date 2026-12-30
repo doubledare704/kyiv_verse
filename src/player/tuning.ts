@@ -11,7 +11,8 @@ export const PLAYER_TUNING = {
     height: 1.75,
     handHeight: 1.28,
     stepHeight: 0.35,
-    groundSnapDistance: 0.22,
+    // Kyiv pavements sit up to ~0.6 m above the terrain; less than this and sprinting off one is a fall.
+    groundSnapDistance: 0.6,
     groundProbeOffset: 0.45,
     clearanceProbeMax: 150,
     ceilingProbeMargin: 0.12,
