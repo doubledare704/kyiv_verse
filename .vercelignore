@@ -1,0 +1,17 @@
+# Upload only what `npm run build` needs.
+/*
+!/src
+!/public
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.ts
+# StreetPropRenderer imports this one CSV from docs/.
+!/docs
+/docs/*
+!/docs/environment
+/docs/environment/*
+!/docs/environment/phase6d
+/docs/environment/phase6d/*
+!/docs/environment/phase6d/signals.csv
