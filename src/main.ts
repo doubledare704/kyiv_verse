@@ -13,6 +13,7 @@ import { InputRig } from './input/InputRig';
 import { RapierWorld, type MutableVec3, type Vec3 } from './physics';
 import { EnvironmentColliders } from './physics/EnvironmentColliders';
 import { VehicleColliders } from './physics/VehicleColliders';
+import { createMutableRaycastHit } from './player/math';
 import { SwingController } from './player/SwingController';
 import { PLAYER_TUNING } from './player/tuning';
 import type { AirTrickKind, PlayerFrameSnapshot, PlayerMode, WorldBounds } from './player/types';
@@ -791,13 +792,19 @@ async function bootstrap(): Promise<void> {
             pipeline.sharedUniforms,
             UI_QUALITY_ORDER[qualityIdx] ?? 'high',
           );
+          const groundRayStart = { x: 0, y: 120, z: 0 };
+          const groundRayDown = { x: 0, y: -1, z: 0 };
+          const groundHit = createMutableRaycastHit();
           const pSim = new PedestrianSimulation(
             graph,
             UI_QUALITY_ORDER[qualityIdx] ?? 'high',
             {
               groundHeightFn: (x, z) => {
-                const hit = physics.raycast({ x, y: 120, z }, { x: 0, y: -1, z: 0 }, 200);
-                return hit ? hit.point.y : null;
+                groundRayStart.x = x;
+                groundRayStart.z = z;
+                // Cars, benches and lamps are not ground to walk on.
+                return physics.raycastInto(groundRayStart, groundRayDown, 200, groundHit) && groundHit.surfaceTag !== 'prop'
+                  ? groundHit.point.y : null;
               },
             },
           );

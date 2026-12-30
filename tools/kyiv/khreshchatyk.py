@@ -355,7 +355,7 @@ def paint(ground, model, lines, axes, carriage):
 # ---------------------------------------------------------------- Released files
 
 
-def rewrite(path, change):
+def rewrite(path, change, bits=16):
     """Edit Draco primitives of a GLB: change(node name, points, faces, colors) returns the same or None to keep."""
     raw = path.read_bytes()
     size = struct.unpack_from("<I", raw, 12)[0]
@@ -393,7 +393,7 @@ def rewrite(path, change):
         if colors is not None:
             extra["colors"] = np.ascontiguousarray(colors, np.uint8)
         blob = DracoPy.encode(np.ascontiguousarray(points, np.float32), np.ascontiguousarray(faces, np.uint32),
-                              quantization_bits=16, normal_quantization_bits=8, compression_level=7, **extra)
+                              quantization_bits=bits, normal_quantization_bits=8, compression_level=7, **extra)
         back = DracoPy.decode(blob)
         kinds = {a["attribute_type"]: a["unique_id"] for a in back.attributes}
         ext["attributes"] = {k: kinds[{"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}[k]] for k in names}

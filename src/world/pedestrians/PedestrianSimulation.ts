@@ -86,7 +86,7 @@ export interface PedestrianAgent {
 }
 
 export interface PedestrianSimulationOptions {
-  /** Optional terrain/road height sampler for plaza strollers. */
+  /** Optional height of the ground below a walker, null where it is unknown. */
   groundHeightFn?: (x: number, z: number) => number | null;
   /** Optional override for minimum spawn distance from the player. */
   spawnMinDist?: number;
@@ -353,9 +353,8 @@ export class PedestrianSimulation {
     }
   }
 
-  /** The far footway of a wide road can lie well above or below its lanes on a slope. */
-  private sidewalkHeight(tile: ParsedRoadTile, laneIdx: number, x: number, laneY: number, z: number): number {
-    if ((tile.flags[laneIdx]! & FLAG_WIDE_ROADWAY) === 0) return laneY;
+  /** On a slope the footway lies above or below its lanes. */
+  private sidewalkHeight(x: number, laneY: number, z: number): number {
     const y = this.groundHeightFn?.(x, z) ?? laneY;
     return Math.abs(y - laneY) < 2 ? y : laneY;
   }
@@ -764,7 +763,7 @@ export class PedestrianSimulation {
     }
 
     a.currPos.x = candX;
-    a.currPos.y = this.sidewalkHeight(activeRef.tile, activeRef.laneIdx, candX, this.scratchPos.y, candZ);
+    a.currPos.y = this.sidewalkHeight(candX, this.scratchPos.y, candZ);
     a.currPos.z = candZ;
     // Humanoid geometry faces -Z forward (matches vehicle convention).
     a.currYaw = Math.atan2(-moveX, -moveZ);
@@ -1079,7 +1078,7 @@ export class PedestrianSimulation {
         sz = this.scratchPos.z + laneRightZ * lateralOffset;
         if (this.isPointOnRoadway(sx, sz)) continue;
       }
-      const sy = this.sidewalkHeight(tile, laneIdx, sx, this.scratchPos.y, sz);
+      const sy = this.sidewalkHeight(sx, this.scratchPos.y, sz);
       if (this.hasNearbyPedestrian(sx, sy, sz, PED_SPAWN_MIN_SPACING)) continue;
       const spDx = sx - playerPos.x;
       const spDz = sz - playerPos.z;

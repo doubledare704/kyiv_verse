@@ -192,7 +192,7 @@ def streets(dem, roads, terrain_points, left, top):
             )
         )
         if left == top == -HALF:
-            heights = elevation(dem, points)
+            heights = elevation(dem, points)  # environment/grade_roads.py drapes these over the border triangles
         else:
             uv = ((points - [left, top]) / STEP).clip(0, N - 1e-8)
             cell = uv.astype(int)
