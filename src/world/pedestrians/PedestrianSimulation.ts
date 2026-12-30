@@ -101,8 +101,11 @@ export function sidewalkOffsetForRoadClass(roadClass: number): number {
 }
 
 function sidewalkOffset(tile: ParsedRoadTile, laneIdx: number): number {
-  const wide = (tile.flags[laneIdx]! & FLAG_WIDE_ROADWAY) !== 0;
-  return sidewalkOffsetForRoadClass(tile.roadClass[laneIdx]!) + (wide ? WIDE_ROADWAY_EXTRA : 0);
+  const extra = (tile.flags[laneIdx]! & FLAG_WIDE_ROADWAY) !== 0 ? WIDE_ROADWAY_EXTRA : 0;
+  return Math.max(
+    sidewalkOffsetForRoadClass(tile.roadClass[laneIdx]!) + extra,
+    (tile.curbDistanceDm?.[laneIdx] ?? 0) * 0.1 + SIDEWALK_CURB_OFFSET,
+  );
 }
 
 /** Clearance half-width (m) around each lane centerline treated as active drivable roadway. */
@@ -276,6 +279,13 @@ export class PedestrianSimulation {
       this.cachedTiles.push(tile);
     }
     this.rebuildRoadGrid();
+    // Newly streamed cross streets can invalidate a previously safe sidewalk or plaza.
+    for (const a of this.agents) {
+      if (a.active && this.isPointOnRoadway(a.currPos.x, a.currPos.z)) {
+        a.active = false;
+        a.laneRef = null;
+      }
+    }
   }
 
   private rebuildRoadGrid(): void {
@@ -290,8 +300,8 @@ export class PedestrianSimulation {
       const tile = this.cachedTiles[ti]!;
       const pts = tile.points;
       for (let li = 0; li < tile.laneCount; li += 1) {
-        const clear = roadwayClearanceForRoadClass(tile.roadClass[li]!);
-        const clearSq = clear * clear;
+        // Keep a shoulder inside the walking line for separation and player avoidance.
+        const clear = Math.max(roadwayClearanceForRoadClass(tile.roadClass[li]!), sidewalkOffset(tile, li) - 0.6);
         const off = tile.pointOffset[li]!;
         const cnt = tile.pointCountPerLane[li]!;
         for (let k = 0; k < cnt - 1; k += 1) {
@@ -301,29 +311,44 @@ export class PedestrianSimulation {
           const az = pts[a3 + 2]!;
           const bx = pts[b3]!;
           const bz = pts[b3 + 2]!;
-          const segIdx = this.segAx.length;
-          this.segAx.push(ax);
-          this.segAz.push(az);
-          this.segBx.push(bx);
-          this.segBz.push(bz);
-          this.segClearSq.push(clearSq);
-
-          const minCx = Math.floor((Math.min(ax, bx) - clear) / ROAD_GRID_CELL);
-          const maxCx = Math.floor((Math.max(ax, bx) + clear) / ROAD_GRID_CELL);
-          const minCz = Math.floor((Math.min(az, bz) - clear) / ROAD_GRID_CELL);
-          const maxCz = Math.floor((Math.max(az, bz) + clear) / ROAD_GRID_CELL);
-          for (let cx = minCx; cx <= maxCx; cx += 1) {
-            for (let cz = minCz; cz <= maxCz; cz += 1) {
-              const key = roadGridKey(cx, cz);
-              let bucket = this.roadGrid.get(key);
-              if (!bucket) {
-                bucket = [];
-                this.roadGrid.set(key, bucket);
-              }
-              bucket.push(segIdx);
-            }
-          }
+          this.addRoadSegment(ax, az, bx, bz, clear);
         }
+        // Cars interpolate between offset lane endpoints as they turn.
+        const exits = this.graph.getOutgoing(tile.endHash[li]!);
+        if (!exits || cnt < 2) continue;
+        const end = (off + cnt - 1) * 3;
+        for (const exit of exits) {
+          const start = exit.tile.pointOffset[exit.laneIdx]! * 3;
+          const bx = exit.tile.points[start]!;
+          const bz = exit.tile.points[start + 2]!;
+          const gap = Math.hypot(bx - pts[end]!, bz - pts[end + 2]!);
+          if (gap > 0.1 && gap <= 11) this.addRoadSegment(pts[end]!, pts[end + 2]!, bx, bz, 2.1);
+        }
+      }
+    }
+  }
+
+  private addRoadSegment(ax: number, az: number, bx: number, bz: number, clear: number): void {
+    const segIdx = this.segAx.length;
+    this.segAx.push(ax);
+    this.segAz.push(az);
+    this.segBx.push(bx);
+    this.segBz.push(bz);
+    this.segClearSq.push(clear * clear);
+
+    const minCx = Math.floor((Math.min(ax, bx) - clear) / ROAD_GRID_CELL);
+    const maxCx = Math.floor((Math.max(ax, bx) + clear) / ROAD_GRID_CELL);
+    const minCz = Math.floor((Math.min(az, bz) - clear) / ROAD_GRID_CELL);
+    const maxCz = Math.floor((Math.max(az, bz) + clear) / ROAD_GRID_CELL);
+    for (let cx = minCx; cx <= maxCx; cx += 1) {
+      for (let cz = minCz; cz <= maxCz; cz += 1) {
+        const key = roadGridKey(cx, cz);
+        let bucket = this.roadGrid.get(key);
+        if (!bucket) {
+          bucket = [];
+          this.roadGrid.set(key, bucket);
+        }
+        bucket.push(segIdx);
       }
     }
   }
@@ -339,29 +364,38 @@ export class PedestrianSimulation {
     if (this.segAx.length === 0) return false;
     const cx = Math.floor(x / ROAD_GRID_CELL);
     const cz = Math.floor(z / ROAD_GRID_CELL);
-    for (let dx = -1; dx <= 1; dx += 1) {
-      for (let dz = -1; dz <= 1; dz += 1) {
-        const bucket = this.roadGrid.get(roadGridKey(cx + dx, cz + dz));
-        if (!bucket) continue;
-        for (let bi = 0; bi < bucket.length; bi += 1) {
-          const i = bucket[bi]!;
-          const ax = this.segAx[i]!;
-          const az = this.segAz[i]!;
-          const abx = this.segBx[i]! - ax;
-          const abz = this.segBz[i]! - az;
-          const apx = x - ax;
-          const apz = z - az;
-          const lenSq = abx * abx + abz * abz;
-          let t = lenSq > 1e-6 ? (apx * abx + apz * abz) / lenSq : 0;
-          if (t < 0) t = 0;
-          else if (t > 1) t = 1;
-          const qx = ax + abx * t - x;
-          const qz = az + abz * t - z;
-          if (qx * qx + qz * qz < this.segClearSq[i]!) {
-            return true;
-          }
-        }
+    // Each segment is already indexed into every cell intersecting its expanded bounds.
+    const bucket = this.roadGrid.get(roadGridKey(cx, cz));
+    if (!bucket) return false;
+    for (let bi = 0; bi < bucket.length; bi += 1) {
+      const i = bucket[bi]!;
+      const ax = this.segAx[i]!;
+      const az = this.segAz[i]!;
+      const abx = this.segBx[i]! - ax;
+      const abz = this.segBz[i]! - az;
+      const apx = x - ax;
+      const apz = z - az;
+      const lenSq = abx * abx + abz * abz;
+      let t = lenSq > 1e-6 ? (apx * abx + apz * abz) / lenSq : 0;
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+      const qx = ax + abx * t - x;
+      const qz = az + abz * t - z;
+      if (qx * qx + qz * qz < this.segClearSq[i]!) {
+        return true;
       }
+    }
+    return false;
+  }
+
+  private crossesRoadway(from: Vec3, x: number, z: number): boolean {
+    if (this.isPointOnRoadway(x, z)) return true;
+    const dx = x - from.x;
+    const dz = z - from.z;
+    // Ordinary 20 Hz steps are short. A change of tangent or lane can span several metres.
+    const steps = Math.ceil(Math.hypot(dx, dz) / 0.35);
+    for (let i = 1; i < steps; i += 1) {
+      if (this.isPointOnRoadway(from.x + dx * i / steps, from.z + dz * i / steps)) return true;
     }
     return false;
   }
@@ -568,6 +602,7 @@ export class PedestrianSimulation {
     const laneIdx = ref.laneIdx;
     const laneLen = tile.lengthMeters[laneIdx]!;
     const prevDist = a.distAlongLane;
+    const prevOffset = a.lateralOffset;
 
     // Peek current lane frame so we can yield to slower pedestrians directly ahead
     // and compute lateral avoidance before advancing distAlongLane.
@@ -699,21 +734,23 @@ export class PedestrianSimulation {
     let candX = this.scratchPos.x + laneRightX * totalLateral;
     let candZ = this.scratchPos.z + laneRightZ * totalLateral;
 
-    if (this.isPointOnRoadway(candX, candZ)) {
+    if (this.crossesRoadway(a.currPos, candX, candZ)) {
       if (a.pedAvoidOffset < 0) {
         a.pedAvoidOffset = 0;
         totalLateral = a.lateralOffset + a.dodgeOffset;
         candX = this.scratchPos.x + laneRightX * totalLateral;
         candZ = this.scratchPos.z + laneRightZ * totalLateral;
       }
-      if (this.isPointOnRoadway(candX, candZ)) {
+      if (this.crossesRoadway(a.currPos, candX, candZ)) {
         a.dodgeOffset = 0;
         a.pedAvoidOffset = 0;
         candX = baseX;
         candZ = baseZ;
-        if (this.isPointOnRoadway(candX, candZ)) {
+        if (this.crossesRoadway(a.currPos, candX, candZ)) {
           // Sidewalk reached a cross-street roadway band: turn around at the curb corner.
           a.direction = a.direction === 1 ? -1 : 1;
+          a.laneRef = ref;
+          a.lateralOffset = prevOffset;
           a.distAlongLane = prevDist;
           a.currPos.x = a.prevPos.x;
           a.currPos.y = a.prevPos.y;
@@ -727,7 +764,7 @@ export class PedestrianSimulation {
     }
 
     a.currPos.x = candX;
-    a.currPos.y = this.sidewalkHeight(tile, laneIdx, candX, this.scratchPos.y, candZ);
+    a.currPos.y = this.sidewalkHeight(activeRef.tile, activeRef.laneIdx, candX, this.scratchPos.y, candZ);
     a.currPos.z = candZ;
     // Humanoid geometry faces -Z forward (matches vehicle convention).
     a.currYaw = Math.atan2(-moveX, -moveZ);
@@ -766,7 +803,7 @@ export class PedestrianSimulation {
         const step = targetDodge * dodgeBlend * 0.5;
         const candX = a.currPos.x + rightX * step;
         const candZ = a.currPos.z + rightZ * step;
-        if (!this.isPointOnRoadway(candX, candZ)) {
+        if (!this.crossesRoadway(a.currPos, candX, candZ)) {
           a.currPos.x = candX;
           a.currPos.z = candZ;
         }
@@ -820,7 +857,7 @@ export class PedestrianSimulation {
 
     const nextX = a.currPos.x + dirX * stepDist + rightX * a.dodgeOffset * dt * 2.4 + repX * dt * 1.4;
     const nextZ = a.currPos.z + dirZ * stepDist + rightZ * a.dodgeOffset * dt * 2.4 + repZ * dt * 1.4;
-    if (this.isPointOnRoadway(nextX, nextZ)) {
+    if (this.crossesRoadway(a.currPos, nextX, nextZ)) {
       a.currPos.x = a.prevPos.x;
       a.currPos.y = a.prevPos.y;
       a.currPos.z = a.prevPos.z;

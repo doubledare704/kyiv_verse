@@ -1174,5 +1174,110 @@
       "triangles": 60,
       "kB": 1.7
     }
+  },
+  "pecherska_towers": {
+    "lod0": {
+      "triangles": 65984,
+      "kB": 647.4,
+      "materials": 17
+    },
+    "lod1": {
+      "triangles": 4696,
+      "kB": 67.7,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1132,
+      "kB": 19.8,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 48,
+      "kB": 1.5
+    }
+  },
+  "lesi_ukrainky_30": {
+    "lod0": {
+      "triangles": 18738,
+      "kB": 222.2,
+      "materials": 21
+    },
+    "lod1": {
+      "triangles": 2684,
+      "kB": 49.0,
+      "materials": 17
+    },
+    "lod2": {
+      "triangles": 1408,
+      "kB": 26.8,
+      "materials": 9
+    },
+    "collider": {
+      "triangles": 48,
+      "kB": 1.5
+    }
+  },
+  "pryimachenko": {
+    "lod0": {
+      "triangles": 62827,
+      "kB": 549.4,
+      "materials": 18
+    },
+    "lod1": {
+      "triangles": 4680,
+      "kB": 63.7,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 1062,
+      "kB": 22.4,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 36,
+      "kB": 1.3
+    }
+  },
+  "pechersk_bridge_approach": {
+    "lod0": {
+      "triangles": 42744,
+      "kB": 431.0,
+      "materials": 18
+    },
+    "lod1": {
+      "triangles": 5346,
+      "kB": 68.9,
+      "materials": 13
+    },
+    "lod2": {
+      "triangles": 1140,
+      "kB": 19.5,
+      "materials": 6
+    },
+    "collider": {
+      "triangles": 36,
+      "kB": 1.3
+    }
+  },
+  "zvirynetska_metro": {
+    "lod0": {
+      "triangles": 63189,
+      "kB": 569.3,
+      "materials": 18
+    },
+    "lod1": {
+      "triangles": 5414,
+      "kB": 72.3,
+      "materials": 14
+    },
+    "lod2": {
+      "triangles": 1634,
+      "kB": 29.5,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 36,
+      "kB": 1.3
+    }
   }
 }

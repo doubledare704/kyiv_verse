@@ -47,6 +47,7 @@ const MOVED_POLES: readonly (readonly [number, number, number, number])[] = [
 ];
 
 export interface TrafficTileEntry {
+  readonly curbDistanceDm?: string; // base64, one unsigned byte per lane
   readonly id: string;
   readonly minX: number;
   readonly minZ: number;
@@ -72,6 +73,7 @@ export interface TrafficManifest {
 }
 
 export interface ParsedRoadTile {
+  readonly curbDistanceDm?: Uint8Array;
   readonly id: string;
   readonly originX: number;
   readonly originZ: number;
@@ -117,7 +119,7 @@ function signalApproach(ref: LaneRef): SignalApproach {
   return { ref, x, z, yaw: Math.atan2(x - p[i - 3]!, z - p[i - 1]!) };
 }
 
-export function parseRoadGraphBinary(id: string, buffer: ArrayBuffer): ParsedRoadTile {
+export function parseRoadGraphBinary(id: string, buffer: ArrayBuffer, encodedCurbs?: string): ParsedRoadTile {
   const view = new DataView(buffer);
   if (buffer.byteLength < 32) {
     throw new Error(`KRGD tile ${id} too short (${buffer.byteLength} bytes)`);
@@ -199,8 +201,15 @@ export function parseRoadGraphBinary(id: string, buffer: ArrayBuffer): ParsedRoa
     lengthMeters[i] = Math.max(acc, 0.1);
   }
 
+  const curbDistanceDm = encodedCurbs === undefined
+    ? undefined
+    : Uint8Array.from(atob(encodedCurbs), (byte) => byte.charCodeAt(0));
+  if (curbDistanceDm && curbDistanceDm.length !== laneCount) {
+    throw new Error(`KRGD tile ${id} curb count does not match lane count`);
+  }
   return {
     id,
+    curbDistanceDm,
     originX,
     originZ,
     laneCount,
@@ -230,13 +239,13 @@ export async function fetchTrafficManifest(url: string): Promise<TrafficManifest
   return (await res.json()) as TrafficManifest;
 }
 
-export async function fetchRoadGraphTile(id: string, url: string): Promise<ParsedRoadTile> {
+export async function fetchRoadGraphTile(id: string, url: string, encodedCurbs?: string): Promise<ParsedRoadTile> {
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to fetch road graph tile ${id}: ${res.status}`);
   }
   const buf = await res.arrayBuffer();
-  return parseRoadGraphBinary(id, buf);
+  return parseRoadGraphBinary(id, buf, encodedCurbs);
 }
 
 /**

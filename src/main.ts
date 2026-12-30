@@ -792,7 +792,7 @@ async function bootstrap(): Promise<void> {
           pipeline.scene.add(pedRenderer.group);
 
           const tStreamer = new TrafficStreamer(trafficManifest.tiles, {
-            fetchTile: (entry) => fetchRoadGraphTile(entry.id, entry.url),
+            fetchTile: (entry) => fetchRoadGraphTile(entry.id, entry.url, entry.curbDistanceDm),
             onTileLoaded: (tile) => {
               graph.addTile(tile);
             },
