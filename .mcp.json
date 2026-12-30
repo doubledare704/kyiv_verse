@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "openstreetmap": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@cyanheads/openstreetmap-mcp-server@0.7.7"
+      ]
+    }
+  }
+}
