@@ -1,6 +1,6 @@
 """Build landmarks, save an editable .blend and export game GLBs.
 
-blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names... | bridges | khreshchatyk | pechersk | zvirynetska]
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- [--blend PATH] [names... | bridges | khreshchatyk | olimpiiska | pechersk | zvirynetska]
 """
 
 import importlib
@@ -12,6 +12,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
 import maidan
+import olimpiiska_quarter
 import towers
 import pechersk
 import zvirynetska
@@ -24,7 +25,7 @@ for file in sorted(Path(__file__).parent.glob("bridges_*.py")):
 STREET = {}
 for file in sorted(Path(__file__).parent.glob("khreshchatyk_*.py")):
     STREET.update(getattr(importlib.import_module(file.stem), "MODELS", {}))
-MODELS = {**towers.MODELS, **maidan.MODELS, **STREET, **pechersk.MODELS, **zvirynetska.MODELS, **BRIDGES}
+MODELS = {**towers.MODELS, **maidan.MODELS, **STREET, **olimpiiska_quarter.MODELS, **pechersk.MODELS, **zvirynetska.MODELS, **BRIDGES}
 COLLECTIONS = {"independence_monument": "INDEPENDENCE_MONUMENT", "post_office": "MAIN_POST_OFFICE",
                "maidan_square": "PUBLIC_SPACE"}
 # Maximum distance to the landmark bounds at which each level is requested.
@@ -72,7 +73,7 @@ def run(names, blend):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = collection("KYIV_LANDMARKS", bpy.context.scene.collection)
     groups = {}
-    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "PECHERSK", "BRIDGES"):
+    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "OLIMPIISKA", "PECHERSK", "BRIDGES"):
         groups[name] = collection(name, root)
     colliders = collection("COLLIDERS", groups["MAIDAN"])
     stats = {}
@@ -83,6 +84,8 @@ def run(names, blend):
         tower = collection(name.upper(), groups["BRIDGES"]) if bridge else groups.get(name.upper())
         if name in pechersk.MODELS or name in zvirynetska.MODELS:
             tower = collection(name.upper(), groups["PECHERSK"])
+        if name in olimpiiska_quarter.MODELS:
+            tower = collection(name.upper(), groups["OLIMPIISKA"])
         home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["KHRESHCHATYK" if name in STREET else "MAIDAN"])
         entry = stats[name] = {}
         folder = WORLD / "landmarks" / name
@@ -125,7 +128,7 @@ def run(names, blend):
             surroundings(names)
         else:
             bpy.ops.import_scene.gltf(filepath=str(WORLD / "kyiv_center_visual.glb"))
-            if (pechersk.MODELS.keys() | zvirynetska.MODELS.keys()) & set(names):
+            if (olimpiiska_quarter.MODELS.keys() | pechersk.MODELS.keys() | zvirynetska.MODELS.keys()) & set(names):
                 for tile in ("grid_0_0", "grid_0_1", "grid_1_1"):
                     bpy.ops.import_scene.gltf(filepath=str(WORLD / f"kyiv_{tile}_visual.glb"))
         for obj in set(bpy.data.objects) - before:
@@ -149,5 +152,5 @@ if __name__ == "__main__":
         i = args.index("--blend")
         blend = args[i + 1]
         del args[i : i + 2]
-    sets = {"zvirynetska": list(zvirynetska.MODELS), "pechersk": list(pechersk.MODELS), "bridges": list(BRIDGES), "khreshchatyk": list(STREET)}
+    sets = {"zvirynetska": list(zvirynetska.MODELS), "pechersk": list(pechersk.MODELS), "bridges": list(BRIDGES), "khreshchatyk": list(STREET), "olimpiiska": list(olimpiiska_quarter.MODELS)}
     run(sets.get(args[0], args) if args else list(MODELS), blend)

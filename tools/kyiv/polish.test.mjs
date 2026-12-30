@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BoxGeometry, BufferAttribute, PerspectiveCamera, Vector3, Vector4 } from 'three';
+import {
+  BoxGeometry, BufferAttribute, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3, Vector4,
+} from 'three';
 import { chooseTreeLod, treeFits, includeGround } from '../../src/render/VegetationLod.ts';
 import { ENVIRONMENT_QUALITY_PRESETS } from '../../src/world/environment/EnvironmentTypes.ts';
 import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStreamer.ts';
@@ -22,6 +24,7 @@ const { EnvironmentLighting } = await import('../../src/render/EnvironmentLighti
 const { StreetPropRenderer } = await import('../../src/render/StreetPropRenderer.ts');
 const { VegetationRenderer } = await import('../../src/render/VegetationRenderer.ts');
 const { PublicTransportRenderer } = await import('../../src/render/PublicTransportRenderer.ts');
+const { bindGlbMaterials } = await import('../../src/render/materialBinder.ts');
 rawImports.deregister();
 
 test('season changes start from the displayed mix and converge to an exact endpoint', () => {
@@ -310,4 +313,21 @@ test('both transit LODs feed independent section directions to the articulation 
   }
   renderer.dispose();
   geom.dispose();
+});
+
+test('landmark material slots share one draw and keep their colors, other meshes stay apart', () => {
+  const slot = (color, landmark) => {
+    const geometry = new BoxGeometry();
+    if (landmark) geometry.setAttribute('_facade', new BufferAttribute(new Float32Array(24 * 4), 4));
+    return new Mesh(geometry, new MeshStandardMaterial({ name: 'landmark_paint_test', color }));
+  };
+  const root = new Group().add(slot(0xff0000, true), slot(0x0000ff, true), slot(0x00ff00, false));
+  const materials = bindGlbMaterials(root, {});
+  assert.equal(root.children.length, 2);
+  assert.equal(materials.length, 2);
+  const joined = root.children[0].geometry;
+  assert.equal(joined.getAttribute('position').count, 48);
+  assert.equal(joined.index.count, 72);
+  assert.deepEqual([...joined.getAttribute('color').array.slice(0, 3)].map(Math.round), [1, 0, 0]);
+  assert.deepEqual([...joined.getAttribute('color').array.slice(72, 75)].map(Math.round), [0, 0, 1]);
 });

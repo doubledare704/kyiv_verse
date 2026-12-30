@@ -1,9 +1,12 @@
-"""Regression tests for bridge traffic heights in the offline KRGD generator."""
+"""Regression tests for traffic heights on bridges and streets."""
 
 import struct
 import unittest
 from unittest.mock import Mock
 
+import numpy as np
+
+from environment.grade_roads import LANE, densify, slices, surface
 from environment.generate_road_graph import (
     BridgeDeckSampler,
     OUT_DIR,
@@ -52,3 +55,25 @@ class RoadDecks(unittest.TestCase):
         terrain.height.return_value = 8.3
         align_road_decks(lanes, points, {("road", 0): [6, None, None]}, terrain)
         self.assertAlmostEqual(points["road"][1][1], 8.35)
+
+    def test_released_lanes_and_cars_do_not_float(self):
+        # Fizkultury street beside the hotel at Velyka Vasylkivska 55, where the lanes hung 1.4 m over a dip.
+        data = (OUT_DIR / "road_grid_0_1.bin").read_bytes()
+        table = np.frombuffer(data, LANE, struct.unpack_from("<I", data, 16)[0], 32)
+        lines = [densify(q)[0] for q in slices(table, data, 32 + table.nbytes)]
+        points = np.concatenate(lines)
+        points = points[(np.abs(points[:, 0] + 540) < 250) & (np.abs(points[:, 2] - 1400) < 250)]
+        self.assertGreater(len(points), 500)
+        gap = points[:, 1] - np.fmax(*surface(points[:, [0, 2]]))
+        self.assertLess(np.nanmax(np.abs(gap)), 0.4)
+
+    def test_released_trees_and_props_stand_on_the_ground(self):
+        # The leveled bank below the Podilskyi bridge, where willows and lamps hung up to 14 m in the air.
+        for prefix, cell, size in (("veg", 24, 20), ("props", 8, 16)):
+            data = (OUT_DIR.parent / f"environment/{prefix}_grid_0_-1.bin").read_bytes()
+            start = 32 + cell * struct.unpack_from("<H", data, 6)[0] ** 2
+            count, = struct.unpack_from("<I", data, 16)
+            at = np.ndarray((count, 3), "<f4", data, start, (size, 4)).astype(float)
+            self.assertGreater(count, 100)
+            gap = at[:, 1] - np.fmax(*surface(at[:, [0, 2]]))
+            self.assertLess(np.nanmax(np.abs(gap)), 0.6)

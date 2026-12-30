@@ -115,6 +115,24 @@ replace from the center files, places furniture, trees and parked cars, and writ
 repeated. Run the first again after regenerating the center tile, road graph, props, vegetation or parking.
 Sources and approximations are in [khreshchatyk-references.md](../../docs/khreshchatyk-references.md).
 
+## Palats Sportu and Olimpiiska
+
+```sh
+python tools/kyiv/olimpiiska.py kyiv.osm south.osm
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- olimpiiska
+```
+
+The first step writes `landmarks/olimpiiska_plan.json` with the outline, street fronts, party walls and named shops
+of 374 buildings, and clears their generic shells from the center, grid_0_0 and grid_0_1 files. `--plan` writes the
+outlines only. `south.osm` is an Overpass export of 50.4270,30.5110,50.4378,30.5300 (buildings, streets and shops),
+since the center extract ends at Saksahanskoho. The second step builds the 27 `ol_*` landmark chunks. Both can be
+repeated. Run the first again after regenerating one of the three tiles.
+
+Every building goes through `house()` in `landmarks/olimpiiska_kit.py`. To change one, edit its entry in the `HOUSES`
+table of an `olimpiiska_*.py` file, or add one keyed by its OpenStreetMap way. Buildings without an entry get a style
+from their use and storeys. Sights with their own geometry are listed in `MODELED`.
+Sources and approximations are in [olimpiiska-references.md](../../docs/olimpiiska-references.md).
+
 ## Klovska to Pecherska
 
 ```sh
@@ -160,6 +178,20 @@ show the white projecting balcony stacks on the brick towers, the rounded base n
 the low masonry at 30 and longer balcony runs around 36. The
 [Mikhnovskoho photo index under the former street name](https://kyivbuildings.com/druzhbi-narodiv-bulv/)
 informed the mixed enclosed and open balconies near the station.
+
+## Heights of traffic, trees and props
+
+```sh
+python tools/kyiv/environment/grade_roads.py
+```
+
+Cars, buses and trolleybuses follow baked (x, y, z) polylines, they do not feel the ground. Run this last, after any change
+to the tiles, the road graph, the transit routes, parking, vegetation or street props. It reads the drawn terrain and road
+ribbons back, lays ribbons that miss the terrain on it, adds lane points where the grade bends, keeps the decks of the
+modeled bridges with their approaches and seats the parked cars, trees and street props. A bridge that is not modeled has no
+deck, so its lanes run on the ribbon along the ground. A long ramp that a bridge model lacks is laid on the street and cut
+from the deck, so cars leave traffic at the end of that deck. It can be repeated. Pedestrians take the height of the footway
+from the colliders while they walk.
 
 ## Pedestrian clearance
 

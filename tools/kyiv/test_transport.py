@@ -24,12 +24,12 @@ class BridgeDecks(unittest.TestCase):
             points = list(struct.iter_unpack("<fff", data[offset:offset + size * 12]))
             samples = [decks.deck_height(x, z) for x, _, z in points]
             for j, height in enumerate(samples):
-                if height is None:
+                if height is None or height - points[j][1] > 2:  # no deck, or a street below it
                     continue
                 if (j and samples[j - 1] is not None) or (j + 1 < size and samples[j + 1] is not None):
                     self.assertAlmostEqual(points[j][1], height + 0.05, delta=0.02, msg=f"Route {i}, point {j}")
                     checked += 1
-        self.assertGreater(checked, 0)
+        self.assertGreater(checked, 400)
 
     def test_underpass_keeps_its_grade(self):
         points = [(0, 2, 0), (20, 3, 0), (40, 4, 0)]

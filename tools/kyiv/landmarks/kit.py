@@ -80,16 +80,20 @@ def material(name):
 
 
 @lru_cache(None)
-def _terrain():
+def _terrain(tile):
     # The visible mesh, because the collider splits the same grid along other diagonals.
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(WORLD / "kyiv_center_visual.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(WORLD / f"kyiv_{tile}_visual.glb"))
     loaded = [o for o in bpy.data.objects if o not in before]
-    land = next(o for o in loaded if o.name.startswith("Kyiv_Terrain"))
-    land.data.calc_loop_triangles()
-    points = np.array([land.matrix_world @ v.co for v in land.data.vertices])
-    index = np.array([t.vertices for t in land.data.loop_triangles])
-    tri = np.stack([points[:, 0], points[:, 2], -points[:, 1]], 1)[index]
+    # The grid tiles cut parks and water out of their terrain.
+    names = ("Kyiv_Terrain",) if tile == "center" else ("terrain", "park", "water")
+    tri = []
+    for land in (o for o in loaded if o.name.startswith(names)):
+        land.data.calc_loop_triangles()
+        points = np.array([land.matrix_world @ v.co for v in land.data.vertices])
+        index = np.array([t.vertices for t in land.data.loop_triangles])
+        tri.append(np.stack([points[:, 0], points[:, 2], -points[:, 1]], 1)[index])
+    tri = np.concatenate(tri)
     for obj in loaded:
         bpy.data.objects.remove(obj)
     bpy.data.orphans_purge(do_recursive=True)
@@ -100,13 +104,17 @@ def _terrain():
 
 
 def ground(x, z):
-    """Visible terrain height below a game position."""
-    a, e1, e2, det = _terrain()
-    dx, dz = x - a[:, 0], z - a[:, 2]
-    s = (dx * e2[:, 2] - dz * e2[:, 0]) / det
-    t = (e1[:, 0] * dz - e1[:, 2] * dx) / det
-    hit = np.flatnonzero((s >= -1e-6) & (t >= -1e-6) & (s + t <= 1 + 1e-6))[0]
-    return float(a[hit, 1] + s[hit] * e1[hit, 1] + t[hit] * e2[hit, 1])
+    """Visible terrain height below a game position, in the center or the tiles south of it."""
+    for tile in ("center", "grid_0_0", "grid_0_1"):
+        a, e1, e2, det = _terrain(tile)
+        dx, dz = x - a[:, 0], z - a[:, 2]
+        s = (dx * e2[:, 2] - dz * e2[:, 0]) / det
+        t = (e1[:, 0] * dz - e1[:, 2] * dx) / det
+        hits = np.flatnonzero((s >= -1e-6) & (t >= -1e-6) & (s + t <= 1 + 1e-6))
+        if len(hits):
+            hit = hits[0]
+            return float(a[hit, 1] + s[hit] * e1[hit, 1] + t[hit] * e2[hit, 1])
+    raise ValueError(f"no terrain at {x:.0f}, {z:.0f}")
 
 
 def footprint(group, way):
@@ -465,7 +473,7 @@ def mast(part, x, z, y0, y1, width, red="landmark_signage"):
 
 def drape(part, poly, lift, mat):
     """Pave a polygon parallel to the terrain, cut along the terrain's own triangles."""
-    a, e1, e2, _ = _terrain()
+    a, e1, e2, _ = _terrain("center")
     corners = np.stack([a, a + e1, a + e2], 1)
     xs, zs = [p[0] for p in poly], [p[1] for p in poly]
     near = (

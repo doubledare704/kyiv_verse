@@ -467,6 +467,17 @@ test('faster trailing pedestrian never clips through slower pedestrian ahead', (
   }
 });
 
+test('walkers stand on the footway of a sloped street, not at the height of its lanes', () => {
+  const graph = new RoadGraph();
+  graph.addTile(buildTestRoadTile('slope', [{ roadClass: 2, points: [[0, 10, -90], [0, 10, 90]] }]));
+  const footway = (x) => 9.8 - x * 0.06;
+  const sim = new PedestrianSimulation(graph, 'low', { spawnMinDist: 0, groundHeightFn: footway });
+  for (let i = 0; i < 40; i++) sim.step(PEDESTRIAN_FIXED_DT, { x: 0, y: 10, z: 0 });
+  const walkers = sim.getAgents().filter((a) => a.active);
+  assert.ok(walkers.length > 0);
+  for (const a of walkers) assert.ok(Math.abs(a.currPos.y - footway(a.currPos.x)) < 1e-6);
+});
+
 test('plaza strollers maintain personal separation in a dense crowd', () => {
   const maidan = PEDESTRIAN_PLAZA_ZONES.find((z) => z.id === 'maidan_nezalezhnosti');
   assert.ok(maidan);
