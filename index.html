@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Kyiv Verse — Three.js + Rapier</title>
   </head>
   <body>
@@ -37,6 +37,17 @@
     <div id="minimap" aria-label="Kyiv radar minimap">
       <canvas id="minimap-canvas"></canvas>
     </div>
+    <div id="touch-controls">
+      <div class="touch-stick" aria-hidden="true"><i></i></div>
+      <button type="button" data-hold="grip">Swing</button>
+      <button type="button" data-hold="jump">Jump</button>
+      <button type="button" data-hold="zip">Zip</button>
+      <button type="button" data-hold="dive">Dive</button>
+      <button type="button" data-hold="trick">Trick</button>
+    </div>
+    <button id="touch-menu-btn" type="button" aria-label="Menu">☰</button>
+    <dialog id="touch-menu" aria-label="Menu"></dialog>
+    <div id="rotate-hint" role="status">Turn your phone sideways for best play</div>
     <a id="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
       © OpenStreetMap contributors · ODbL
     </a>

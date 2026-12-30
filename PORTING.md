@@ -101,6 +101,7 @@ src/
 | Tune swing gravity, speed, launch boost, dive, or wall-run feel | [src/player/tuning.ts](./src/player/tuning.ts) |
 | Adjust pendulum, air, dive, or wall-run state logic | [src/player/SwingController.ts](./src/player/SwingController.ts) |
 | Change keybindings, gamepad deadzones, or touch actions | [src/input/InputRig.ts](./src/input/InputRig.ts) |
+| Change the on-screen touch buttons, highlights or menu | [src/ui/TouchControls.ts](./src/ui/TouchControls.ts), [touchCues.ts](./src/ui/touchCues.ts), [TouchMenu.ts](./src/ui/TouchMenu.ts) |
 | Tune camera lag, shoulder offset, roll banking, or dynamic FOV | [src/camera/SpringCamera.ts](./src/camera/SpringCamera.ts) |
 | Modify Rapier raycasts or swing-anchor search fan/scoring | [src/physics/RapierWorld.ts](./src/physics/RapierWorld.ts) |
 | Add/change district `.glb` chunks | [public/world/manifest.json](./public/world/manifest.json) & [src/world/ChunkLoader.ts](./src/world/ChunkLoader.ts) |

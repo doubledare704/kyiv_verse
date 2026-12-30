@@ -71,6 +71,8 @@ const TOUCH_STICK_DEAD = 4;
 const TOUCH_STICK_RADIUS = 46;
 const TOUCH_AIM_DEAD = 9;
 const TOUCH_AIM_RADIUS = 44;
+/** Thumb wobble allowed on an action button before it starts turning the camera. */
+const TOUCH_BUTTON_LOOK_SLOP = 8;
 
 const KEY_ACTIONS: Readonly<Record<string, ActionKey>> = {
   KeyE: 'grip',
@@ -251,6 +253,11 @@ export class InputRig {
     this.abort = new AbortController();
 
     this.bindEvents();
+  }
+
+  /** Touch origin and thumb position of the movement stick while it is held. */
+  public get walkStick(): Readonly<Pick<ActivePointer, 'x' | 'y' | 'ox' | 'oy'>> | null {
+    return this.walkPointer;
   }
 
   public setPaused(paused: boolean): void {
@@ -651,16 +658,21 @@ export class InputRig {
       return;
     }
 
-    if (active.role === 'mouse' || active.role === 'orbit') {
-      const isMouse = active.role === 'mouse';
-      if (isMouse && this.isCanvasPointerLocked()) return;
-      if (isMouse && e.buttons === 0) {
-        this.releasePointer(active);
-        return;
-      }
-      this.pointerDx -= (active.x - oldX) * (isMouse ? MOUSE_YAW_SCALE : TOUCH_YAW_SCALE);
-      this.pointerDy += (active.y - oldY) * (isMouse ? MOUSE_PITCH_SCALE : TOUCH_PITCH_SCALE);
+    // Mouse drag, empty-screen drag, or a thumb sliding off a held action button.
+    if (
+      isActionKey(active.role) &&
+      Math.hypot(active.x - active.ox, active.y - active.oy) < TOUCH_BUTTON_LOOK_SLOP
+    ) {
+      return;
     }
+    const isMouse = active.role === 'mouse';
+    if (isMouse && this.isCanvasPointerLocked()) return;
+    if (isMouse && e.buttons === 0) {
+      this.releasePointer(active);
+      return;
+    }
+    this.pointerDx -= (active.x - oldX) * (isMouse ? MOUSE_YAW_SCALE : TOUCH_YAW_SCALE);
+    this.pointerDy += (active.y - oldY) * (isMouse ? MOUSE_PITCH_SCALE : TOUCH_PITCH_SCALE);
   };
 
   private readonly handlePointerUp = (e: PointerEvent): void => {

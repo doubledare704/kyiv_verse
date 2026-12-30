@@ -58,6 +58,7 @@ interface MutablePlayerSnapshot {
   ropeLength: number;
   tension: number;
   slack: number;
+  airJumpReady: boolean;
   flow: number;
   releaseQuality: number;
   releaseAge: number;
@@ -281,6 +282,7 @@ export class SwingController {
       releaseQuality: 0,
       releaseAge: Infinity,
       releaseRise: 0,
+      airJumpReady: true,
       hang: 0,
       catchSpeed: 0,
       catchAge: Infinity,
@@ -2577,6 +2579,7 @@ export class SwingController {
     out.tension = this.tension;
     out.slack = this.slack;
     out.flow = this.flow;
+    out.airJumpReady = this.airJumpsRemaining > 0;
     out.releaseQuality = this.releaseQuality;
     out.releaseAge = this.releaseAge;
     out.releaseRise = this.releaseRise;

@@ -85,6 +85,7 @@ export interface RenderFrameSnapshot {
   readonly playerYaw: number;
   readonly playerPitch: number;
   readonly mode: PlayerMovementMode;
+  readonly airJumpReady?: boolean;
   readonly move?: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   readonly runSpeed?: number;
   readonly sprintMultiplier?: number;

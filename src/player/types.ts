@@ -64,6 +64,8 @@ export interface PlayerFrameSnapshot {
   readonly tension: number;
   /** Positive slack distance when swinging over the anchor. */
   readonly slack: number;
+  /** True while the mid-air jump is still unused. */
+  readonly airJumpReady: boolean;
   /** Momentum chain meter in [0, 1] built by timed upswing releases. */
   readonly flow: number;
   /** Last upswing release quality in [0, 1]. */

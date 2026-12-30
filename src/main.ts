@@ -34,6 +34,8 @@ import {
 import { Minimap } from './ui/Minimap';
 import { MetroMenu } from './ui/MetroMenu';
 import { SpeedHud } from './ui/SpeedHud';
+import { TouchControls } from './ui/TouchControls';
+import { TouchMenu, type MenuAction } from './ui/TouchMenu';
 import { createGoldenGateFrontages } from './render/GoldenGateFrontages';
 import { createGoldenGateMetro } from './render/GoldenGateMetro';
 import { MetroMarkerView } from './render/MetroMarkerView';
@@ -87,6 +89,7 @@ interface MutableRenderFrameSnapshot {
   playerYaw: number;
   playerPitch: number;
   mode: PlayerMovementMode;
+  airJumpReady: boolean;
   move: 'skid' | 'roll' | 'wallrun' | 'wallclimb' | null;
   runSpeed: number;
   sprintMultiplier: number;
@@ -248,7 +251,9 @@ async function bootstrap(): Promise<void> {
     Math.min(window.devicePixelRatio || 1, QUALITY_MAX_DPR[quality]);
 
   let seasonIdx = SEASON_ORDER.indexOf('summer');
-  let qualityIdx = UI_QUALITY_ORDER.indexOf('high');
+  // Phones and tablets start on the cheap preset; the menu can raise it.
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  let qualityIdx = UI_QUALITY_ORDER.indexOf(coarsePointer ? 'low' : 'high');
   const qualityBadgeEl = document.getElementById('quality-badge');
   const updateQualityBadge = (quality: EnvironmentQuality): void => {
     if (!qualityBadgeEl) return;
@@ -263,6 +268,7 @@ async function bootstrap(): Promise<void> {
     width: window.innerWidth,
     height: window.innerHeight,
     pixelRatio: getTargetPixelRatio(UI_QUALITY_ORDER[qualityIdx] ?? 'high'),
+    quality: QUALITY_PAINTERLY_LEVEL[UI_QUALITY_ORDER[qualityIdx] ?? 'high'],
   });
 
   const audioManager = new ThreeAudioManager();
@@ -358,13 +364,16 @@ async function bootstrap(): Promise<void> {
   };
   document.addEventListener('visibilitychange', handleVisibilityChange);
 
-  const unlockAudioOnce = (): void => {
-    void audioManager.unlock();
-    window.removeEventListener('pointerdown', unlockAudioOnce);
-    window.removeEventListener('keydown', unlockAudioOnce);
+  // A touch `pointerdown` does not count as user activation on iOS, so listen for the
+  // release too and keep trying until the context is actually running.
+  const unlockEvents = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
+  const unlockAudio = (): void => {
+    void audioManager.unlock().then(() => {
+      if (!audioManager.isUnlocked()) return;
+      for (const type of unlockEvents) window.removeEventListener(type, unlockAudio);
+    });
   };
-  window.addEventListener('pointerdown', unlockAudioOnce);
-  window.addEventListener('keydown', unlockAudioOnce);
+  for (const type of unlockEvents) window.addEventListener(type, unlockAudio);
 
   const webLineView = new WebLineView(pipeline.sharedUniforms);
   pipeline.scene.add(webLineView.group);
@@ -550,7 +559,22 @@ async function bootstrap(): Promise<void> {
     prevWebActive = false;
   };
 
-  const inputRig = new InputRig(canvas, { onReset: resetSession });
+  const touchRoot = document.getElementById('touch-controls');
+  const inputRig = new InputRig(canvas, { touchContainer: touchRoot, onReset: resetSession });
+  const touchControls = new TouchControls(touchRoot, inputRig);
+
+  let touchUi = false;
+  const enableTouchUi = (): void => {
+    if (touchUi) return;
+    touchUi = true;
+    document.body.classList.add('touch');
+    // With both thumbs busy the camera has to follow the player by itself.
+    springCamera.assist = true;
+  };
+  if (coarsePointer) enableTouchUi();
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') enableTouchUi();
+  });
 
   let isTeleporting = false;
   let currentNearbyMetro: MetroStation | null = null;
@@ -865,14 +889,14 @@ async function bootstrap(): Promise<void> {
       text = 'World edge · Returning to Kyiv';
       kind = 'warn';
     } else if (snap.zipPointLaunchReady) {
-      text = '[Space] Point-Launch!';
+      text = touchUi ? 'Point-Launch!' : '[Space] Point-Launch!';
       kind = 'launch';
     } else if (snap.trickKind) {
       const label = snap.trickKind.replace('_', ' ');
       const combo = (snap.trickCombo ?? 0) + 1;
       text = combo > 1 ? `${label} ×${combo} · FLOW` : `${label} · FLOW`;
       kind = 'launch';
-    } else if (snap.zipTarget && !snap.webActive) {
+    } else if (snap.zipTarget && !snap.webActive && !touchUi) {
       text = '[F] Web-Zip';
     }
     const key = `${kind}:${text}`;
@@ -900,6 +924,7 @@ async function bootstrap(): Promise<void> {
     playerYaw: Math.PI,
     playerPitch: 0,
     mode: 'air',
+    airJumpReady: true,
     move: null,
     runSpeed: 0,
     sprintMultiplier: 1,
@@ -937,6 +962,33 @@ async function bootstrap(): Promise<void> {
   let nightMode = false;
   let lastInput = inputRig.sample();
 
+  const toggleNight = (): void => {
+    nightMode = !nightMode;
+    pipeline.setNight(nightMode ? 1 : 0, true);
+  };
+  const cycleSeason = (): void => {
+    seasonIdx = (seasonIdx + 1) % SEASON_ORDER.length;
+    const nextSeason: Season = SEASON_ORDER[seasonIdx] ?? 'summer';
+    vegetationRenderer?.setSeason(nextSeason, true);
+  };
+  const cycleQuality = (): void => {
+    qualityIdx = (qualityIdx + 1) % UI_QUALITY_ORDER.length;
+    const nextQuality: EnvironmentQuality = UI_QUALITY_ORDER[qualityIdx] ?? 'high';
+    updateQualityBadge(nextQuality);
+    pipeline.setQuality(QUALITY_PAINTERLY_LEVEL[nextQuality]);
+    pipeline.resize(window.innerWidth, window.innerHeight, getTargetPixelRatio(nextQuality));
+    vegetationRenderer?.setQuality(nextQuality);
+    envStreamer?.setCanopyRange(ENVIRONMENT_QUALITY_PRESETS[nextQuality].clusterMaxDist);
+    streetPropRenderer?.setQuality(nextQuality);
+    parkedVehicleRenderer?.setQuality(nextQuality);
+    trafficSim?.setQuality(nextQuality);
+    trafficRenderer?.setQuality(nextQuality);
+    pedestrianSim?.setQuality(nextQuality);
+    pedestrianRenderer?.setQuality(nextQuality);
+    transitSim?.setQuality(nextQuality);
+    transitRenderer?.setQuality(nextQuality);
+  };
+
   window.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.repeat) {
       return;
@@ -944,32 +996,11 @@ async function bootstrap(): Promise<void> {
     if (event.code === 'KeyR') {
       resetSession();
     } else if (event.code === 'KeyN') {
-      nightMode = !nightMode;
-      pipeline.setNight(nightMode ? 1 : 0, true);
+      toggleNight();
     } else if (event.code === 'KeyV') {
-      seasonIdx = (seasonIdx + 1) % SEASON_ORDER.length;
-      const nextSeason: Season = SEASON_ORDER[seasonIdx] ?? 'summer';
-      vegetationRenderer?.setSeason(nextSeason, true);
+      cycleSeason();
     } else if (event.code === 'KeyG') {
-      qualityIdx = (qualityIdx + 1) % UI_QUALITY_ORDER.length;
-      const nextQuality: EnvironmentQuality = UI_QUALITY_ORDER[qualityIdx] ?? 'high';
-      updateQualityBadge(nextQuality);
-      pipeline.setQuality(QUALITY_PAINTERLY_LEVEL[nextQuality]);
-      pipeline.resize(
-        window.innerWidth,
-        window.innerHeight,
-        getTargetPixelRatio(nextQuality),
-      );
-      vegetationRenderer?.setQuality(nextQuality);
-      envStreamer?.setCanopyRange(ENVIRONMENT_QUALITY_PRESETS[nextQuality].clusterMaxDist);
-      streetPropRenderer?.setQuality(nextQuality);
-      parkedVehicleRenderer?.setQuality(nextQuality);
-      trafficSim?.setQuality(nextQuality);
-      trafficRenderer?.setQuality(nextQuality);
-      pedestrianSim?.setQuality(nextQuality);
-      pedestrianRenderer?.setQuality(nextQuality);
-      transitSim?.setQuality(nextQuality);
-      transitRenderer?.setQuality(nextQuality);
+      cycleQuality();
     } else if (event.code === 'KeyM') {
       minimap.cycleMode();
     } else if (event.code === 'KeyC') {
@@ -979,6 +1010,47 @@ async function bootstrap(): Promise<void> {
     } else if (event.code === 'KeyB') {
       toggleMusic();
     }
+  });
+
+  let lookSensitivity = 1;
+  let invertLook = false;
+  const onOff = (value: boolean): string => (value ? 'ON' : 'OFF');
+  const menuActions: readonly MenuAction[] = [
+    { label: () => 'Reset position', run: resetSession, closes: true },
+    { label: () => 'Change map view', run: () => minimap.cycleMode() },
+    {
+      label: () => `Hero: ${characterList[activeCharacterIdx]?.name ?? '…'}`,
+      run: () => selectCharacterByIndex(activeCharacterIdx + 1),
+    },
+    { label: () => `Night: ${onOff(nightMode)}`, run: toggleNight },
+    { label: () => `Season: ${SEASON_ORDER[seasonIdx] ?? 'summer'}`, run: cycleSeason },
+    { label: () => `Graphics: ${UI_QUALITY_ORDER[qualityIdx] ?? 'high'}`, run: cycleQuality },
+    { label: () => `Sound: ${onOff(!soundscape.isMuted())}`, run: toggleSoundMute },
+    { label: () => `Music: ${onOff(soundscape.isMusicEnabled())}`, run: toggleMusic },
+    {
+      label: () => `Auto camera: ${onOff(springCamera.assist)}`,
+      run: () => {
+        springCamera.assist = !springCamera.assist;
+      },
+    },
+    {
+      label: () => `Invert look: ${onOff(invertLook)}`,
+      run: () => {
+        invertLook = !invertLook;
+        inputRig.setInvertY(invertLook);
+      },
+    },
+  ];
+  const touchMenu = new TouchMenu({
+    dialog: document.getElementById('touch-menu') as HTMLDialogElement | null,
+    openButton: document.getElementById('touch-menu-btn'),
+    actions: menuActions,
+    sensitivity: () => lookSensitivity,
+    onSensitivity: (value) => {
+      lookSensitivity = value;
+      inputRig.setSensitivity(value);
+    },
+    onOpenChange: (open) => inputRig.setPaused(open),
   });
 
   window.addEventListener('resize', () => {
@@ -1017,6 +1089,7 @@ async function bootstrap(): Promise<void> {
 
     renderSnapshot.mode = toRenderMode(snap.mode);
     renderSnapshot.move = snap.move;
+    renderSnapshot.airJumpReady = snap.airJumpReady;
     renderSnapshot.runSpeed = snap.runSpeed;
     renderSnapshot.sprintMultiplier = snap.sprintMultiplier;
     renderSnapshot.sprintTier = snap.sprintTier;
@@ -1086,7 +1159,7 @@ async function bootstrap(): Promise<void> {
 
   const loop = new GameLoop({
     onFixedUpdate: (fixedDt: number) => {
-      if (metroMenu.isOpen || isTeleporting) {
+      if (metroMenu.isOpen || touchMenu.isOpen || isTeleporting) {
         return;
       }
       lastInput = inputRig.sample();
@@ -1213,6 +1286,7 @@ async function bootstrap(): Promise<void> {
       const frameSnapshot = syncRenderSnapshot(playerSnap, alpha, frameDt);
       webLineView.update(frameSnapshot);
       speedHud.update(frameSnapshot);
+      touchControls.update(frameSnapshot);
       updateTraversalToast(frameSnapshot);
       minimap.update(frameSnapshot, roadGraph, transitSim);
       pipeline.render(frameSnapshot);
