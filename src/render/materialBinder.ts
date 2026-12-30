@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import washVert from '../shaders/wash.vert?raw';
 import washFrag from '../shaders/wash.frag?raw';
 import {
@@ -7,7 +8,7 @@ import {
   type SharedWashUniforms,
   type SurfaceBindingSpec,
   type WashUniforms,
-} from './types';
+} from './types.ts';
 
 export interface BindGlbOptions {
   /** Override surface type for meshes with unnamed/default Blender material slots. */
@@ -572,6 +573,7 @@ export function bindGlbMaterials(
   const coverage = options?.coverage ?? 1.0;
   const inMotion = options?.inMotion ?? false;
   const createdMaterials: THREE.ShaderMaterial[] = [];
+  const paintedSlots = new Map<string, THREE.Mesh[]>();
 
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -638,6 +640,12 @@ export function bindGlbMaterials(
 
     obj.material = washMat;
     createdMaterials.push(washMat);
+    if (obj.parent && !cardTexture && obj.geometry.hasAttribute('_facade')) {
+      const key = `${obj.parent.uuid}_${side}`;
+      const slots = paintedSlots.get(key);
+      if (slots) slots.push(obj);
+      else paintedSlots.set(key, [obj]);
+    }
 
     for (const oldMat of sourceList) {
       if (oldMat !== washMat) {
@@ -646,5 +654,23 @@ export function bindGlbMaterials(
     }
   });
 
-  return createdMaterials;
+  for (const slots of paintedSlots.values()) joinPaintedSlots(slots);
+  return createdMaterials.filter((material) => material.userData['joined'] !== true);
+}
+
+/** Landmark slots differ only in vertex attributes once bound, so siblings share one draw call. */
+function joinPaintedSlots(meshes: readonly THREE.Mesh[]): void {
+  const [first, ...rest] = meshes;
+  if (!first || !rest.length) return;
+  const joined: THREE.BufferGeometry | null = mergeGeometries(meshes.map((mesh) => mesh.geometry));
+  if (!joined) return; // attribute sets differ: keep one draw per slot
+  for (const mesh of meshes) mesh.geometry.dispose();
+  first.geometry = joined;
+  for (const mesh of rest) {
+    mesh.removeFromParent();
+    if (mesh.material instanceof THREE.Material) {
+      mesh.material.userData['joined'] = true;
+      mesh.material.dispose();
+    }
+  }
 }

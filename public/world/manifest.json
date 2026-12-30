@@ -27,6 +27,789 @@
       "surfaceTag": "building"
     },
     {
+      "id": "landmark_ol_antonovycha_1",
+      "name": "Ol Antonovycha 1",
+      "visualUrl": "/world/landmarks/ol_antonovycha_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_antonovycha_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -931,
+          "y": 68,
+          "z": 552
+        },
+        "max": {
+          "x": -818,
+          "y": 105,
+          "z": 774
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_antonovycha_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_antonovycha_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_antonovycha_2",
+      "name": "Ol Antonovycha 2",
+      "visualUrl": "/world/landmarks/ol_antonovycha_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_antonovycha_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -922,
+          "y": 46,
+          "z": 770
+        },
+        "max": {
+          "x": -816,
+          "y": 92,
+          "z": 997
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_antonovycha_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_antonovycha_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_antonovycha_3",
+      "name": "Ol Antonovycha 3",
+      "visualUrl": "/world/landmarks/ol_antonovycha_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_antonovycha_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -919,
+          "y": 34,
+          "z": 1019
+        },
+        "max": {
+          "x": -820,
+          "y": 149,
+          "z": 1211
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_antonovycha_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_antonovycha_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_antonovycha_4",
+      "name": "Ol Antonovycha 4",
+      "visualUrl": "/world/landmarks/ol_antonovycha_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_antonovycha_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -946,
+          "y": 25,
+          "z": 1237
+        },
+        "max": {
+          "x": -825,
+          "y": 128,
+          "z": 1546
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_antonovycha_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_antonovycha_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_hospitalna_1",
+      "name": "Ol Hospitalna 1",
+      "visualUrl": "/world/landmarks/ol_hospitalna_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_hospitalna_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -108,
+          "y": 46,
+          "z": 548
+        },
+        "max": {
+          "x": 213,
+          "y": 151,
+          "z": 852
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_hospitalna_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_hospitalna_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_hospitalna_2",
+      "name": "Ol Hospitalna 2",
+      "visualUrl": "/world/landmarks/ol_hospitalna_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_hospitalna_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -111,
+          "y": 58,
+          "z": 806
+        },
+        "max": {
+          "x": 248,
+          "y": 151,
+          "z": 1086
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_hospitalna_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_hospitalna_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_hospitalna_3",
+      "name": "Ol Hospitalna 3",
+      "visualUrl": "/world/landmarks/ol_hospitalna_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_hospitalna_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -123,
+          "y": 55,
+          "z": 1050
+        },
+        "max": {
+          "x": 308,
+          "y": 116,
+          "z": 1279
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_hospitalna_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_hospitalna_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_hospitalna_4",
+      "name": "Ol Hospitalna 4",
+      "visualUrl": "/world/landmarks/ol_hospitalna_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_hospitalna_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": 59,
+          "y": 83,
+          "z": 1315
+        },
+        "max": {
+          "x": 214,
+          "y": 108,
+          "z": 1607
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_hospitalna_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_hospitalna_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_rustaveli_1",
+      "name": "Ol Rustaveli 1",
+      "visualUrl": "/world/landmarks/ol_rustaveli_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_rustaveli_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -465,
+          "y": 50,
+          "z": 546
+        },
+        "max": {
+          "x": -298,
+          "y": 94,
+          "z": 697
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_rustaveli_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_rustaveli_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_rustaveli_2",
+      "name": "Ol Rustaveli 2",
+      "visualUrl": "/world/landmarks/ol_rustaveli_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_rustaveli_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -469,
+          "y": 48,
+          "z": 681
+        },
+        "max": {
+          "x": -300,
+          "y": 89,
+          "z": 812
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_rustaveli_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_rustaveli_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_rustaveli_3",
+      "name": "Ol Rustaveli 3",
+      "visualUrl": "/world/landmarks/ol_rustaveli_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_rustaveli_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -454,
+          "y": 39,
+          "z": 797
+        },
+        "max": {
+          "x": -315,
+          "y": 117,
+          "z": 995
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_rustaveli_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_rustaveli_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_rustaveli_4",
+      "name": "Ol Rustaveli 4",
+      "visualUrl": "/world/landmarks/ol_rustaveli_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_rustaveli_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -445,
+          "y": 38,
+          "z": 1021
+        },
+        "max": {
+          "x": -302,
+          "y": 81,
+          "z": 1234
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_rustaveli_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_rustaveli_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_rustaveli_5",
+      "name": "Ol Rustaveli 5",
+      "visualUrl": "/world/landmarks/ol_rustaveli_5/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_rustaveli_5/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -476,
+          "y": 32,
+          "z": 1268
+        },
+        "max": {
+          "x": -356,
+          "y": 98,
+          "z": 1586
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_rustaveli_5/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_rustaveli_5/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_stadium_1",
+      "name": "Ol Stadium 1",
+      "visualUrl": "/world/landmarks/ol_stadium_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_stadium_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -317,
+          "y": 42,
+          "z": 554
+        },
+        "max": {
+          "x": -99,
+          "y": 115,
+          "z": 801
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_stadium_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_stadium_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_stadium_2",
+      "name": "Ol Stadium 2",
+      "visualUrl": "/world/landmarks/ol_stadium_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_stadium_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -268,
+          "y": 39,
+          "z": 764
+        },
+        "max": {
+          "x": -104,
+          "y": 83,
+          "z": 1118
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_stadium_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_stadium_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_stadium_3",
+      "name": "Ol Stadium 3",
+      "visualUrl": "/world/landmarks/ol_stadium_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_stadium_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -290,
+          "y": 38,
+          "z": 1087
+        },
+        "max": {
+          "x": -84,
+          "y": 77,
+          "z": 1564
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_stadium_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_stadium_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_1",
+      "name": "Ol Vasylkivska Even 1",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -788,
+          "y": 66,
+          "z": 555
+        },
+        "max": {
+          "x": -648,
+          "y": 102,
+          "z": 726
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_2",
+      "name": "Ol Vasylkivska Even 2",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -789,
+          "y": 57,
+          "z": 720
+        },
+        "max": {
+          "x": -648,
+          "y": 94,
+          "z": 875
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_3",
+      "name": "Ol Vasylkivska Even 3",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -789,
+          "y": 50,
+          "z": 853
+        },
+        "max": {
+          "x": -648,
+          "y": 88,
+          "z": 996
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_4",
+      "name": "Ol Vasylkivska Even 4",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -788,
+          "y": 38,
+          "z": 1021
+        },
+        "max": {
+          "x": -648,
+          "y": 84,
+          "z": 1216
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_5",
+      "name": "Ol Vasylkivska Even 5",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_5/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_5/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -794,
+          "y": 29,
+          "z": 1243
+        },
+        "max": {
+          "x": -645,
+          "y": 131,
+          "z": 1434
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_5/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_5/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_even_6",
+      "name": "Ol Vasylkivska Even 6",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_6/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_6/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -793,
+          "y": 27,
+          "z": 1463
+        },
+        "max": {
+          "x": -649,
+          "y": 82,
+          "z": 1594
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_odd_1",
+      "name": "Ol Vasylkivska Odd 1",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_odd_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_odd_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -617,
+          "y": 55,
+          "z": 644
+        },
+        "max": {
+          "x": -453,
+          "y": 97,
+          "z": 828
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_odd_2",
+      "name": "Ol Vasylkivska Odd 2",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_odd_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_odd_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -615,
+          "y": 47,
+          "z": 786
+        },
+        "max": {
+          "x": -480,
+          "y": 86,
+          "z": 995
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_odd_3",
+      "name": "Ol Vasylkivska Odd 3",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_odd_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_odd_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -616,
+          "y": 32,
+          "z": 1019
+        },
+        "max": {
+          "x": -479,
+          "y": 130,
+          "z": 1219
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_odd_4",
+      "name": "Ol Vasylkivska Odd 4",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_odd_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_odd_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -617,
+          "y": 29,
+          "z": 1244
+        },
+        "max": {
+          "x": -470,
+          "y": 64,
+          "z": 1413
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_ol_vasylkivska_odd_5",
+      "name": "Ol Vasylkivska Odd 5",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_odd_5/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_odd_5/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -619,
+          "y": 30,
+          "z": 1398
+        },
+        "max": {
+          "x": -441,
+          "y": 122,
+          "z": 1597
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_5/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_odd_5/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
       "id": "landmark_pecherska_towers",
       "name": "Pecherska Towers",
       "visualUrl": "/world/landmarks/pecherska_towers/visual_lod2.glb",
