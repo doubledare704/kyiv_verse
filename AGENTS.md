@@ -123,3 +123,11 @@ export interface IPhysicsWorld {
 * Run `npm run typecheck` (`tsc --noEmit`) and `npm run build` after any structural or shader change.
 * Never introduce runtime network dependencies, backend databases, or asset encryption.
 * Keep `src/player/` physics constants isolated in `src/player/tuning.ts` so feel adjustments never require touching solver logic.
+
+
+When the user asks to inspect or view a street in Ukraine:
+1. GEOCODE FIRST: Use OpenStreetMap (Nominatim) with the Ukrainian street name and city (e.g., "вулиця Сагайдачного, Київ"). If the street was recently renamed and Nominatim returns nothing, query Overpass for `old_name` or nearby intersections.
+2. SAMPLE MULTIPLE POINTS: A street name resolves to a single point. For long streets, run an Overpass query to get the street's geometry (start, middle, and end coordinates) so you inspect multiple blocks rather than one spot.
+3. FETCH MAPILLARY IMAGERY: Query Mapillary around those coordinates (start with a ~50–100m radius; expand to 200m if coverage is sparse).
+4. FILTER BY FRESHNESS & DIRECTION: Prefer images with the most recent `captured_at` timestamp and check `compass_angle` (heading) so you know which direction along the street the camera is facing.
+5. REPORT METADATA: Always state the exact coordinates, capture date, and heading alongside your visual analysis of the street.
