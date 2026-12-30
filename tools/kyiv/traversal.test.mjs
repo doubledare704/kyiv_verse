@@ -242,3 +242,21 @@ test('a car that drives into the player does not hide the street below', async (
   assert.equal(hit.normal.y, 1);
   world.dispose();
 });
+
+test('Sprinting off a pavement kerb stays on foot and keeps the multiplier', () => {
+  const world = makeSimpleWorld({
+    groundY: 0,
+    roof: { minX: -12, maxX: 12, minZ: -5, maxZ: 5, y: 0.45 },
+  });
+  const ctrl = new SwingController(world, { x: 0, y: 0.45, z: 0 }, Math.PI);
+  const sprint = makeInput({ moveY: 1, run: true });
+
+  let snap = ctrl.getSnapshot();
+  for (let i = 0; i < 60 && snap.position.z > -10; i += 1) {
+    snap = ctrl.step(1 / 60, sprint, 0, 0);
+    assert.equal(snap.mode, 'ground', `left the ground at z=${snap.position.z.toFixed(2)}`);
+  }
+  assert.ok(snap.position.z < -5, 'expected to run past the kerb');
+  assert.equal(snap.position.y, 0);
+  assert.ok(snap.sprintMultiplier >= PLAYER_TUNING.sprint.tier2Multiplier);
+});
