@@ -5,6 +5,7 @@ import { PlatformClearance, type TramPlatform } from '../world/traffic/TramPlatf
 
 const WIRE_HEIGHT = 5.17;
 const WIRE_OFFSET = 0.32;
+const LONGEST_ARM = 11; // ARM in roadside.py and its reach past the wires
 const CAPACITY = 4096;
 
 function pool(name: string, color: number): THREE.InstancedMesh<THREE.BoxGeometry, THREE.MeshBasicMaterial> {
@@ -36,7 +37,7 @@ export class TransitCorridors {
   private readonly supportsRange = { start: 0, count: 0 };
   readonly supports = pool('trolley_supports', 0x575864);
   private readonly sag: Float32Array;
-  private readonly anchors = new Set<number>();
+  private readonly poles: Float32Array;
   private readonly wiresRange = { start: 0, count: 0 };
   readonly wires = pool('trolley_wires', 0x34323c);
   private readonly routes: ParsedTransitRoutes;
@@ -51,7 +52,9 @@ export class TransitCorridors {
   private lastZ = Infinity;
   private lastRadius = 0;
 
-  constructor(routes: ParsedTransitRoutes, stops: readonly TramPlatform[] = [], clearance = new PlatformClearance()) {
+  constructor(routes: ParsedTransitRoutes, stops: readonly TramPlatform[] = [], clearance = new PlatformClearance(),
+    poles: Float32Array = new Float32Array()) {
+    this.poles = poles;
     this.wheels.name = 'tram_wheels';
     this.wheels.frustumCulled = false;
     this.wheels.count = 0;
@@ -87,22 +90,25 @@ export class TransitCorridors {
     out.set(p[i]! - dz * f, p[i + 1]! + height - (height === WIRE_HEIGHT ? this.sag[i / 3]! : 0), p[i + 2]! + dx * f);
   }
 
-  private support(i: number, first: number, last: number): void {
-    if (this.sag[i / 3] || this.supports.count + 2 > CAPACITY) return;
-    this.offsetPoint(this.start, i, first, last, 4.6, 0);
-    const key = Math.round(this.start.x) * 65536 + Math.round(this.start.z);
-    if (this.anchors.has(key)) return;
-    this.anchors.add(key);
-    const height = WIRE_HEIGHT + 0.08;
-    this.matrix.makeScale(0.13, height, 0.13).setPosition(
-      this.start.x, this.start.y + height / 2, this.start.z);
-    this.supports.setMatrixAt(this.supports.count++, this.matrix);
-    this.offsetPoint(this.end, i, first, last, -0.65, 0);
-    this.tangent.subVectors(this.end, this.start);
-    this.rotation.setFromUnitVectors(this.axis, this.tangent.normalize());
-    this.start.lerp(this.end, 0.5).y += height;
-    this.matrix.compose(this.start, this.rotation, this.scale.set(0.09, 0.12, 5.25));
-    this.supports.setMatrixAt(this.supports.count++, this.matrix);
+  /** Each record is the foot of a pole and the far end of its arm, or of the cable to the pole across the street. */
+  private addSupports(x: number, z: number, reach: number): void {
+    const p = this.poles;
+    for (let i = 0; i < p.length && this.supports.count + 2 <= CAPACITY; i += 6) {
+      if ((p[i]! - x) ** 2 + (p[i + 2]! - z) ** 2 > reach * reach) continue;
+      const top = p[i + 4]!;
+      const height = top - p[i + 1]! + 0.06;
+      this.matrix.makeScale(0.13, height, 0.13).setPosition(p[i]!, p[i + 1]! + height / 2, p[i + 2]!);
+      this.supports.setMatrixAt(this.supports.count++, this.matrix);
+      this.start.set(p[i]!, top, p[i + 2]!);
+      this.tangent.set(p[i + 3]!, top, p[i + 5]!).sub(this.start);
+      const length = this.tangent.length();
+      if (length < 0.01) continue; // the cable belongs to the other pole
+      const cable = length > LONGEST_ARM;
+      this.rotation.setFromUnitVectors(this.axis, this.tangent.normalize());
+      this.start.addScaledVector(this.tangent, length / 2);
+      this.matrix.compose(this.start, this.rotation, this.scale.set(cable ? 0.036 : 0.09, cable ? 0.036 : 0.12, length));
+      this.supports.setMatrixAt(this.supports.count++, this.matrix);
+    }
   }
 
   // Solve the GLB rod length against the same piecewise-linear wire used for drawing.
@@ -197,8 +203,8 @@ export class TransitCorridors {
       this.platforms.setMatrixAt(this.platforms.count++, this.matrix);
     }
     markInstances(this.platforms.instanceMatrix, this.platforms.count, this.platformsRange);
-    this.anchors.clear();
     this.rails.count = this.wires.count = this.supports.count = 0;
+    this.addSupports(x, z, radius * 0.65);
     const r = this.routes;
     for (let k = 0; k < r.routeCount; k++) {
       const mode = r.mode[k]!;
@@ -215,10 +221,6 @@ export class TransitCorridors {
         const dx = (p[i]! + p[i + 3]!) * 0.5 - x;
         const dz = (p[i + 2]! + p[i + 5]!) * 0.5 - z;
         if (dx * dx + dz * dz > reach * reach) continue;
-        if (wire) {
-          this.support(i, first, last);
-          if (i + 3 === last) this.support(last, first, last);
-        }
         for (let side = -1; side <= 1; side += 2) {
           const width = side * (wire ? WIRE_OFFSET : 0.762);
           // KTRN tram centres follow the rail head. Trolley poles end 5.17 m above the route.

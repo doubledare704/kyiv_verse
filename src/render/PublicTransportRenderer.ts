@@ -141,11 +141,12 @@ export class PublicTransportRenderer {
     clearance: PlatformClearance,
     sharedUniforms: SharedWashUniforms,
     initialQuality: EnvironmentQuality = 'high',
+    trolleyPoles?: Float32Array,
   ) {
     this.group.name = 'kyiv_public_transport_group';
     this.routes = routes;
     this.lib = lib;
-    this.corridors = new TransitCorridors(routes, platforms, clearance);
+    this.corridors = new TransitCorridors(routes, platforms, clearance, trolleyPoles);
     this.group.add(this.corridors.wheels, this.corridors.rails, this.corridors.wires, this.corridors.supports, this.corridors.platforms);
     this.halfLengths = lib.catalog.transit.map((t) => t.length * 0.5);
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];

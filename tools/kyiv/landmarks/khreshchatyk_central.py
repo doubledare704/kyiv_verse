@@ -2,6 +2,7 @@
 
 import math
 
+import druzhba as hill
 from kit import MASONRY, PALETTE, WINDOW, GLASS, Frame, Part, cells, dentils, dist, edges, elevation, ground, \
     lerp, offset, oriented, railing
 from khreshchatyk_kit import (AWNING_GREEN, BLACK, CERAMIC, CREAM, GLASS_PANE, LIT, pilasters, plan, shopfront,
@@ -1386,7 +1387,7 @@ def house_21(p):
 
 # ------------------------------------------------------------ 23
 
-Y23, T23 = 66.6, 77.4
+Y23, T23 = 64.2, 75.0
 F23 = Frame((-213.6, -38.4), (-222.8, 4.3))
 D23 = 27.5
 # Tower inside the podium: u range, w range, corner cut.
@@ -1882,72 +1883,162 @@ def house_25(p):
     tower_25(p)
 
 
-# Terrace: lower wall with three doors, side flights, middle flight.
-T_W, T_Y, T_HALF = 53.0, 73.2, 9.5
+# ------------------------------------------------------------ Hillside below 25, levels in druzhba.py
+
+
+def steps(p, at, n, y0, y1, mat, bends=1):
+    """Treads from the foot up; at(t) is the left and right end of a tread. The furthest level and the collider are ramps."""
+    flat = p.lod < 2
+    n = bends if not flat else max(3, n // 3) if p.lod else n
+    for i in range(n):
+        (a, b), (d, c) = at(i / n), at((i + 1) / n)
+        lo, hi = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
+        if flat:
+            p.face([(a[0], lo, a[1]), (b[0], lo, b[1]), (b[0], hi, b[1]), (a[0], hi, a[1])], mat)
+        near = hi if flat else lo
+        p.face([(a[0], near, a[1]), (b[0], near, b[1]), (c[0], hi, c[1]), (d[0], hi, d[1])], mat)
+
+
+def cheek(p, line, tops, lows, thick, mat, rail=False, cope=None):
+    """Wall along a plan line with its own height at every point, and a steel handrail."""
+    left, right = offset(line, thick / 2, False), offset(line, -thick / 2, False)
+    for i in range(len(line) - 1):
+        for a, b, k, j in ((left[i], left[i + 1], i, i + 1), (right[i + 1], right[i], i + 1, i)):
+            p.face([(a[0], lows[k], a[1]), (b[0], lows[j], b[1]), (b[0], tops[j], b[1]), (a[0], tops[k], a[1])], mat)
+        a, b, c, d = left[i], left[i + 1], right[i + 1], right[i]
+        p.face([(a[0], tops[i], a[1]), (b[0], tops[i + 1], b[1]), (c[0], tops[i + 1], c[1]), (d[0], tops[i], d[1])], cope or mat)
+    for a, b, k in ((right[0], left[0], 0), (left[-1], right[-1], -1)):
+        p.face([(a[0], lows[k], a[1]), (b[0], lows[k], b[1]), (b[0], tops[k], b[1]), (a[0], tops[k], a[1])], mat)
+    if rail and p.lod == 0:
+        bar = [(x, y + 0.55, z) for (x, z), y in zip(line, tops)]
+        for a, b in zip(bar, bar[1:]):
+            p.beam(a, b, 0.07, METAL, 5)
+        for (x, y, z) in bar[:: max(1, len(bar) // 4)]:
+            p.beam((x, y - 0.6, z), (x, y, z), 0.05, METAL)
+
+
+def pedestal(p, u, w, y, half, high, low):
+    f = F25
+    p.box(f, u - half, u + half, low, y + high, w - half, w + half, GRANITE, "u")
+    if p.lod == 0:
+        for h, k in ((0.0, 0.1), (high - 0.16, 0.08)):
+            p.box(f, u - half - k, u + half + k, y + h, y + h + 0.2, w - half - k, w + half + k, GRANITE)
+
+
+def lamp_foot(p, u, w, y, half=0.68, high=1.3, low=None):
+    """The lamp itself is a street prop."""
+    pedestal(p, u, w, y, half, high, y - 1.5 if low is None else low)
+    if p.lod < 2:
+        p.lathe(*F25.plan(u, w), [(0.5, y + high), (0.52, y + high + 0.2), (0.36, y + high + 0.5), (0.3, y + high + 0.9), (0, y + high + 0.92)], 10, BLACK)
 
 
 def terrace_25(p):
-    """Rock-faced retaining wall in front of the hill, with a stair on either side."""
-    f = F25
-    c = AXIS25
-    g = Frame(f.plan(c - T_HALF, T_W), f.plan(c + T_HALF, T_W))
+    """Drive behind the podiums of 23 and 27, the stairs down to the square and up around the curved wall to the cinema."""
+    f, c, h = F25, hill.AXIS, hill.HALF
+    flat = {0: 12, 1: 6, 2: 4}[p.lod]
+    below = lambda u, w: ground(*f.plan(u, w)) - 1
+    near, far_off = hill.LANDING
+    # Footway to landing, landing, two flights along the wall.
+    top = hill.PARAPET - 0.05  # under the edge of the footway
+    steps(p, lambda t: (f.plan(c - h, near + (top - near) * t), f.plan(c + h, near + (top - near) * t)), 22, hill.LAND, hill.KERB, PORTAL)
+    p.cap(rect(f, c - h, c + h, near, far_off), hill.LAND, PORTAL)
+    for side in (-1, 1):
+        u0, u1 = c + side * h, hill.FEET[side > 0]
+        y1 = hill.flight(u1)
+        ends = lambda t: [f.plan(u1 + (u0 - u1) * t, w) for w in ((far_off, near) if side > 0 else (near, far_off))]
+        steps(p, ends, round((hill.LAND - y1) / hill.RISE), y1, hill.LAND, PORTAL)
+        for w, rise in ((near, 0.7), (far_off, 0.9)):
+            us = [u0 + (u1 - u0) * k / flat for k in range(flat + 1)]
+            cheek(p, [f.plan(u, w) for u in us], [hill.flight(u) + rise for u in us], [below(u, far_off + 1) for u in us], 0.45, GRANITE, True, PORTAL)
+        ws = [hill.PARAPET + 0.6, near]
+        cheek(p, [f.plan(u0, w) for w in ws], [hill.descent(w) + 0.7 for w in ws], [hill.LAND - 2] * 2, 0.45, GRANITE, True, PORTAL)
+    g = Frame(f.plan(c - h, far_off), f.plan(c + h, far_off))
     L = g.length
-    low = deep(g, 0, L, -1, 2)
-    back = 38.0
+    low = deep(g, 0, L, 0.5, 2)
     if p.lod == 2:
-        p.prism(rect(f, c - T_HALF, c + T_HALF, back, T_W), low, T_Y, GRANITE, TRIM)
+        quad(p, g, 0, L, low, hill.LAND, GRANITE)
     else:
         bay = L / 3
         for i in range(3):
             m = bay * (i + 0.5)
-            y = grade(g, m - 1.2, m + 1.2)
-            p.arch(g, bay * i, bay * (i + 1), low, T_Y, m - 1.05, m + 1.05, max(y + 1.6, T_Y - 2.6), GRANITE, 0.7, GRANITE,
-                   BLACK, 10, y + 0.05)
-            archivolt(p, g, m, max(y + 1.6, T_Y - 2.6), 1.05, 0.45, 0.2, GRANITE)
+            y = grade(g, m - 1.2, m + 1.2) + hill.SQUARE_LIFT
+            spring = y + 2.3
+            p.arch(g, bay * i, bay * (i + 1), low, hill.LAND, m - 1.05, m + 1.05, spring, GRANITE, 0.7, GRANITE, BLACK, 10, y)
+            archivolt(p, g, m, spring, 1.05, 0.45, 0.2, GRANITE)
             for a, b in ((bay * i, m - 1.55), (m + 1.55, bay * (i + 1))):
-                ashlar(p, g, a, b, y - 0.3, T_Y - 0.4, GRANITE, 0.75, i)
-        p.cap(rect(f, c - T_HALF, c + T_HALF, back, T_W), T_Y, TRIM)
-        for u, side in ((c - T_HALF, 1), (c + T_HALF, -1)):
-            x = [f(u, low - 2, back), f(u, low - 2, T_W), f(u, T_Y, T_W), f(u, T_Y, back)]
-            p.face(x if side > 0 else x[::-1], GRANITE)
-        balustrade(p, [g.plan(0), g.plan(L)], T_Y, GRANITE, 1.05, 0.6)
-    # Flights along the wall, from both ends up to the landing.
-    for side in (-1, 1):
-        u0 = c + side * T_HALF
-        u1 = c + side * (T_HALF + 14)
-        y1 = ground(*f.plan(u1, T_W + 0.5)) + 0.05
-        n = {0: max(4, round((T_Y - y1) / 0.16)), 1: 4, 2: 1}[p.lod]
+                ashlar(p, g, a, b, y - 0.3, hill.LAND - 0.4, GRANITE, 0.75, i)
+    cheek(p, [g.plan(-0.2, -0.22), g.plan(L + 0.2, -0.22)], [hill.LAND + 1.0] * 2, [hill.LAND - 0.3] * 2, 0.45, GRANITE, False, PORTAL)
+    # Drive: kerbs, and a parapet with lamps, urns and iron scrolls over a retaining wall.
+    for a, b, w, y in ((-45, 62, 39.5, hill.KERB), (-30, c - 6.1, 33.2, hill.ROAD + 0.2), (c + 6.1, 62, 33.2, hill.ROAD + 0.2),
+                       (-12, c - 16.6, 9.6, hill.YARD + 0.12), (c + 16.6, 70, 9.6, hill.YARD + 0.12)):
+        p.box(f, a, b, y - 0.5, y + 0.01, w - 0.15, w + 0.15, PORTAL, "u")
+    w, y = hill.PARAPET, hill.KERB
+    for a, b in ((-5.3, c - h - 0.5), (c + h + 0.5, 68)):
+        n = round((b - a) / 4)
+        us = [a + (b - a) * k / n for k in range(n + 1)]
+        cheek(p, [f.plan(u, w) for u in us], [y + 0.42] * (n + 1), [below(u, w + 0.6) for u in us], 0.5, GRANITE, False, PORTAL)
+    stops = [(u, True) for u in hill.LAMPS] + [(66.2, False)]
+    for (a, lit), (b, _) in zip(stops, stops[1:]):
+        n = 1 if a < c < b else round((b - a) / 3.3)
         for k in range(n):
-            a, b = u0 + (u1 - u0) * k / n, u0 + (u1 - u0) * (k + 1) / n
-            y = T_Y - (T_Y - y1) * (k + 0.5) / n
-            p.box(f, min(a, b), max(a, b), y1 - 2.5, y, T_W - 3.6, T_W - 0.35, TRIM if p.lod < 2 else GRANITE, "u")
-        if p.lod < 2:
-            q = [f(u0, T_Y + 0.9, T_W - 0.35), f(u1, y1 + 0.9, T_W - 0.35), f(u1, y1 - 3, T_W - 0.35), f(u0, y1 - 3, T_W - 0.35)]
-            r = [f(u0, T_Y + 0.9, T_W), f(u1, y1 + 0.9, T_W), f(u1, y1 - 3, T_W), f(u0, y1 - 3, T_W)]
-            p.face(r[::-1] if side > 0 else r, GRANITE)
-            p.face(q if side > 0 else q[::-1], GRANITE)
-            cap = [q[0], q[1], r[1], r[0]]
-            p.face(cap if side < 0 else cap[::-1], GRANITE)
-    if p.lod:
-        return
-    stairs(p, f, c - 4.2, c + 4.2, back, 22.5, TRIM)
-    for u in (c - 4.7, c + 4.2):
-        for k in range(8):
-            w = back - (back - 22.5) * k / 8
-            e = Frame(f.plan(u, w), f.plan(u + 0.5, w))
-            y = grade(e, 0, 0.5, -1)
-            p.box(e, 0, 0.5, y - 1.5, y + 0.75, -(back - 22.5) / 8, 0, GRANITE, "ub")
-    # Parapet with urns along the drive in front of the house.
-    for a, b in ((c - 27, c - 12), (c - 11, c + 11), (c + 12, c + 27)):
-        n = round((b - a) / 3.7)
-        for i in range(n):
-            u, v = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
-            y = max(ground(*f.plan(q, 13.6)) for q in (u, v))
-            p.box(f, u, v, y - 2.2, y + 0.75, 13.3, 13.8, GRANITE, "u")
-            p.box(f, u - 0.35, u + 0.35, y - 2.2, y + 1.15, 13.1, 14.0, GRANITE, "u")
-            if i % 2 == 0:
-                x, z = f.plan(u, 13.55)
-                p.lathe(x, z, [(0.22, y + 1.15), (0.12, y + 1.4), (0.5, y + 1.8), (0.58, y + 2.2), (0, y + 2.1)], 8, BLACK)
+            u, v = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+            if k:
+                pedestal(p, u, w, y, 0.45, 1.05, y - 1.2)
+                if p.lod < 2:
+                    at = y + 1.05
+                    p.lathe(*f.plan(u, w), [(0.3, at), (0.3, at + 0.1), (0.13, at + 0.25), (0.16, at + 0.4), (0.42, at + 0.6), (0.4, at + 1.0), (0.56, at + 1.25),
+                                            (0.5, at + 1.25), (0, at + 1.1)], 12 if p.lod == 0 else 6, BLACK)
+            if n > 1 and p.lod < 2:
+                p.box(f, u, v, y + 0.95, y + 1.02, w - 0.05, w + 0.05, BLACK, "lr")
+            if n > 1 and p.lod == 0:
+                for l, r in cells(u + 0.5, v - 0.5, 5, 0.44):
+                    ring = [f((l + r) / 2 + 0.22 * math.cos(math.pi * q / 4), y + 0.69 + 0.24 * math.sin(math.pi * q / 4), w) for q in range(8)]
+                    for q in range(8):
+                        p.beam(ring[q], ring[(q + 1) % 8], 0.05, BLACK, 3)
+        if lit:
+            lamp_foot(p, a, w, y)
+    pedestal(p, 66.2, w, y, 0.45, 1.05, y - 1.2)
+    # Straight flights up, with walls that step in at the landing.
+    for (w0, w1, half), n, y0, y1 in ((hill.WIDE, 13, hill.ROAD, hill.MIDDLE), (hill.NARROW, hill.STEPS - 13, hill.MIDDLE, hill.SPLIT)):
+        steps(p, lambda t: (f.plan(c + half, w1 + (w0 - w1) * t), f.plan(c - half, w1 + (w0 - w1) * t))[::-1], n, y0, y1, PORTAL)
+    p.cap(rect(f, c - hill.WIDE[2], c + hill.WIDE[2], hill.NARROW[1], hill.WIDE[0]), hill.MIDDLE, PORTAL)
+    for side in (-1, 1):
+        line = [(hill.NARROW[2], 22.6), (hill.NARROW[2], 26.5), (hill.WIDE[2], 28.2), (hill.WIDE[2], 33.1)]
+        cheek(p, [f.plan(c + side * (u + 0.2), v) for u, v in line], [hill.climb(v) + 0.7 for _, v in line],
+              [below(c + side * (u + 1), v) for u, v in line], 0.5, GRANITE, True, PORTAL)
+        # Around the wall: flight, landing, flight.
+        arc = lambda r, a: f.plan(*hill.around(r, side * a))
+        r0, r1 = hill.WALL, hill.OUTER
+        level = hill.SPLIT
+        for a, b, n in hill.ARC:
+            sides = (r1, r0) if side > 0 else (r0, r1)
+            steps(p, lambda t: [arc(r, a + (b - a) * t) for r in sides][::-1], n, level, level + n * hill.RISE, PORTAL, 4)
+            level += n * hill.RISE
+        for a, b in ((0, hill.ARC[0][0]), (hill.ARC[0][1], hill.ARC[1][0])):
+            m = 2 if p.lod else 4
+            for k in range(m):
+                q = [arc(r, a + (b - a) * (k + j) / m) for r, j in ((r0, 0), (r1, 0), (r1, 1), (r0, 1))]
+                p.cap(oriented(q), hill.spiral((a + b) / 2), PORTAL)
+        angles = [15 + 64 * k / flat for k in range(flat + 1)]
+        outer = [arc(r1 + 0.2, a) for a in angles]
+        tops = [hill.spiral(a) + 0.7 for a in angles]
+        cheek(p, outer, tops, [ground(*arc(r1 + 1.2, a)) - 1 for a in angles], 0.5, GRANITE, True, PORTAL)
+        u, v = hill.around(r1 + 0.35, side * 80)
+        lamp_foot(p, u, v, hill.YARD, low=hill.YARD - 2.5)
+    n = {0: 24, 1: 12, 2: 8}[p.lod]
+    ring = [f.plan(*hill.around(hill.WALL - 0.25, 79 - 158 * k / n)) for k in range(n + 1)]
+    cheek(p, ring, [hill.YARD + 0.45] * (n + 1), [hill.SPLIT - 1] * (n + 1), 0.5, GRANITE, False, PORTAL)
+    if p.lod == 0:
+        for i, (a, b) in enumerate(edges(ring, False)):
+            g = Frame(b, a)
+            ashlar(p, g, 0, g.length, hill.SPLIT, hill.YARD + 0.05, GRANITE, 0.42, i, 0.12)
+    # Yard of number 8, held above the drive.
+    line = [(-48.7, 27.3), (-46, 30.8), (-47.6, 34.9), (-62, 36.1), (-76, 37.3), (-90, 38.4), (-104, 39.6)]
+    around = [[ground(*f.plan(u + a, v + b)) for a, b in ((-1.2, 0), (1.2, 0), (0, -1.2), (0, 1.2))] for u, v in line]
+    cheek(p, [f.plan(*q) for q in line], [max(ys) + 0.5 for ys in around], [min(ys) - 1 for ys in around], 0.5, GRANITE, False, PORTAL)
+    # The parapet wall turns to the corner of either podium.
+    for u, v in ((-5.2, 44.0), (67.9, 44.8)):
+        cheek(p, [f.plan(u, hill.PARAPET), f.plan(u, v)], [hill.KERB + 0.42] * 2, [58] * 2, 0.5, GRANITE, False, PORTAL)
 
 
 def kh_metro_side(lod):
@@ -2004,15 +2095,7 @@ def kh_metro_side_collider():
     p.prism(rect(f, AXIS25 - 7.5, AXIS25 + 7.5, -2.1, 1.6), EAVE + 1.4, EAVE + 5.8, SOLID, SOLID)
     p.prism(rect(f, AXIS25 - 5.6, AXIS25 + 5.6, -14.2, -3.0), EAVE + 1.4, EAVE + 17.7, SOLID, SOLID)
     p.lathe(*f.plan(AXIS25, -8.6), [(3.3, EAVE + 17.7), (2.0, EAVE + 22), (0.4, EAVE + 26), (0, Y25 + 81)], 5, SOLID)
-    c = AXIS25
-    p.prism(rect(f, c - T_HALF, c + T_HALF, 38.0, T_W), 60, T_Y, SOLID, SOLID)
-    ramp(p, f, c - 4.2, c + 4.2, 38.0, 22.5)
-    for side in (-1, 1):
-        u0, u1 = c + side * T_HALF, c + side * (T_HALF + 14)
-        y1 = ground(*f.plan(u1, T_W + 0.5))
-        a, b, d, e = (f(u, y, w) for u, y, w in ((u0, T_Y, T_W), (u1, y1, T_W), (u1, y1, T_W - 3.6), (u0, T_Y, T_W - 3.6)))
-        p.face([a, b, d, e] if side < 0 else [e, d, b, a], SOLID)
-        p.face([a, (a[0], 60, a[2]), (b[0], 60, b[2]), b] if side > 0 else [b, (b[0], 60, b[2]), (a[0], 60, a[2]), a], SOLID)
+    terrace_25(p)
     return p
 
 

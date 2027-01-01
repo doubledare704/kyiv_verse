@@ -3,35 +3,35 @@
   "tileSize": 2100,
   "cellGrid": 10,
   "cellSize": 210,
-  "totalProps": 188334,
-  "totalLamps": 144567,
-  "totalBytes": 3220512,
+  "totalProps": 188142,
+  "totalLamps": 144494,
+  "totalBytes": 3217440,
   "kindCounts": {
-    "lamp_residential": 97872,
-    "lamp_avenue_single": 31898,
-    "zebra_crossing": 10391,
-    "sign_crossing": 10278,
-    "bench_park": 10262,
-    "lamp_park": 9057,
-    "lamp_historic": 5397,
-    "trash_bin": 4317,
-    "bus_stop_glass": 2690,
+    "lamp_residential": 97835,
+    "lamp_avenue_single": 31714,
+    "zebra_crossing": 10352,
+    "sign_crossing": 10233,
+    "bench_park": 10275,
+    "lamp_park": 9003,
+    "lamp_historic": 5335,
+    "trash_bin": 4312,
+    "bus_stop_glass": 2676,
     "playground": 1503,
     "traffic_light": 1476,
-    "bike_rack": 656,
-    "recycling_bin": 488,
-    "planter": 383,
-    "cafe_umbrella": 321,
+    "bike_rack": 646,
+    "recycling_bin": 487,
+    "planter": 380,
+    "cafe_umbrella": 318,
     "bus_stop_metal": 317,
     "lamp_avenue_double": 178,
-    "metro_pavilion": 167,
+    "metro_pavilion": 160,
     "bollard": 162,
-    "utility_box": 165,
+    "utility_box": 160,
     "kiosk": 142,
     "sign_oneway": 20,
     "sign_priority": 19,
     "sign_speed": 10,
-    "lamp_khreshchatyk": 165
+    "lamp_khreshchatyk": 429
   },
   "tiles": [
     {
@@ -41,9 +41,9 @@
       "maxX": 1050,
       "maxZ": 1050,
       "url": "/world/environment/props_center.bin",
-      "bytes": 59856,
-      "propCount": 3689,
-      "lampCount": 2129
+      "bytes": 59136,
+      "propCount": 3644,
+      "lampCount": 2115
     },
     {
       "id": "grid_-10_-1",
@@ -1130,9 +1130,9 @@
       "maxX": 1050,
       "maxZ": -1050,
       "url": "/world/environment/props_grid_0_-1.bin",
-      "bytes": 50528,
-      "propCount": 3106,
-      "lampCount": 1628
+      "bytes": 50128,
+      "propCount": 3081,
+      "lampCount": 1625
     },
     {
       "id": "grid_0_-2",
@@ -1185,9 +1185,9 @@
       "maxX": 1050,
       "maxZ": 1050,
       "url": "/world/environment/props_grid_0_0.bin",
-      "bytes": 4528,
-      "propCount": 231,
-      "lampCount": 202
+      "bytes": 4224,
+      "propCount": 212,
+      "lampCount": 184
     },
     {
       "id": "grid_0_1",
@@ -1196,9 +1196,9 @@
       "maxX": 1050,
       "maxZ": 3150,
       "url": "/world/environment/props_grid_0_1.bin",
-      "bytes": 51456,
-      "propCount": 3164,
-      "lampCount": 2287
+      "bytes": 49808,
+      "propCount": 3061,
+      "lampCount": 2249
     },
     {
       "id": "grid_0_2",

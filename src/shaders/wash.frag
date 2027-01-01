@@ -550,7 +550,12 @@ void main() {
     printed = (tone.x + tone.y) * (1.0 - smoothstep(260.0, 520.0, dist)) * smoothstep(0.07, 0.3, abs(dot(N, eye)));
     pageStep = fwidth(page);
     vec3 turnOfForm = fwidth(N);
-    float curved = smoothstep(0.0008, 0.006, turnOfForm.x + turnOfForm.y + turnOfForm.z);
+    float turn = turnOfForm.x + turnOfForm.y + turnOfForm.z;
+    float curved = smoothstep(0.0008, 0.006, turn);
+    // From afar one pixel spans metres, so rolling ground would pass as a rounded form: also test radians per metre.
+    // Level ground folds a little along every triangle edge, a form that faces up has to bend more. Metal domes stay as they are.
+    float fold = k == 4 || k == 5 ? 1.0 : 1.0 + 9.0 * smoothstep(0.75, 0.92, N.y);
+    curved *= smoothstep(0.02, 0.06, turn / max(0.0001, (pageStep.x + pageStep.y) * fold));
     graze = curved * shadow * smoothstep(-0.12, 0.02, sunDot) * (1.0 - smoothstep(0.0, 0.6, sunDot));
     graze *= (1.0 - night) * (1.0 - 0.8 * glass) * subtle;
     float fallen = solid * (1.0 - shadow) * (1.0 - night);

@@ -11,10 +11,14 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
+import hrushevskoho_podil_props
+import hrushevskoho_podil_quarter
 import maidan
 import olimpiiska_quarter
-import towers
+import palats_ukraina_quarter
 import pechersk
+import towers
+import vasylkivska_props
 import zvirynetska
 from bridge_render import surroundings
 from kit import WORLD
@@ -25,7 +29,19 @@ for file in sorted(Path(__file__).parent.glob("bridges_*.py")):
 STREET = {}
 for file in sorted(Path(__file__).parent.glob("khreshchatyk_*.py")):
     STREET.update(getattr(importlib.import_module(file.stem), "MODELS", {}))
-MODELS = {**towers.MODELS, **maidan.MODELS, **STREET, **olimpiiska_quarter.MODELS, **pechersk.MODELS, **zvirynetska.MODELS, **BRIDGES}
+MODELS = {
+    **towers.MODELS,
+    **maidan.MODELS,
+    **STREET,
+    **olimpiiska_quarter.MODELS,
+    **palats_ukraina_quarter.MODELS,
+    **vasylkivska_props.MODELS,
+    **hrushevskoho_podil_quarter.MODELS,
+    **hrushevskoho_podil_props.MODELS,
+    **pechersk.MODELS,
+    **zvirynetska.MODELS,
+    **BRIDGES,
+}
 COLLECTIONS = {"independence_monument": "INDEPENDENCE_MONUMENT", "post_office": "MAIN_POST_OFFICE",
                "maidan_square": "PUBLIC_SPACE"}
 # Maximum distance to the landmark bounds at which each level is requested.
@@ -73,7 +89,7 @@ def run(names, blend):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = collection("KYIV_LANDMARKS", bpy.context.scene.collection)
     groups = {}
-    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "OLIMPIISKA", "PECHERSK", "BRIDGES"):
+    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "OLIMPIISKA", "PALATS_UKRAINA", "VASYLKIVSKA_PROPS", "HRUSHEVSKOHO_PODIL", "PECHERSK", "BRIDGES"):
         groups[name] = collection(name, root)
     colliders = collection("COLLIDERS", groups["MAIDAN"])
     stats = {}
@@ -86,6 +102,12 @@ def run(names, blend):
             tower = collection(name.upper(), groups["PECHERSK"])
         if name in olimpiiska_quarter.MODELS:
             tower = collection(name.upper(), groups["OLIMPIISKA"])
+        if name in palats_ukraina_quarter.MODELS:
+            tower = collection(name.upper(), groups["PALATS_UKRAINA"])
+        if name in vasylkivska_props.MODELS:
+            tower = collection(name.upper(), groups["VASYLKIVSKA_PROPS"])
+        if name in hrushevskoho_podil_quarter.MODELS or name in hrushevskoho_podil_props.MODELS:
+            tower = collection(name.upper(), groups["HRUSHEVSKOHO_PODIL"])
         home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["KHRESHCHATYK" if name in STREET else "MAIDAN"])
         entry = stats[name] = {}
         folder = WORLD / "landmarks" / name
@@ -128,8 +150,16 @@ def run(names, blend):
             surroundings(names)
         else:
             bpy.ops.import_scene.gltf(filepath=str(WORLD / "kyiv_center_visual.glb"))
-            if (olimpiiska_quarter.MODELS.keys() | pechersk.MODELS.keys() | zvirynetska.MODELS.keys()) & set(names):
-                for tile in ("grid_0_0", "grid_0_1", "grid_1_1"):
+            if (
+                olimpiiska_quarter.MODELS.keys()
+                | palats_ukraina_quarter.MODELS.keys()
+                | vasylkivska_props.MODELS.keys()
+                | hrushevskoho_podil_quarter.MODELS.keys()
+                | hrushevskoho_podil_props.MODELS.keys()
+                | pechersk.MODELS.keys()
+                | zvirynetska.MODELS.keys()
+            ) & set(names):
+                for tile in ("grid_0_0", "grid_0_1", "grid_1_1", "grid_0_-1"):
                     bpy.ops.import_scene.gltf(filepath=str(WORLD / f"kyiv_{tile}_visual.glb"))
         for obj in set(bpy.data.objects) - before:
             for owner in obj.users_collection:
@@ -152,5 +182,16 @@ if __name__ == "__main__":
         i = args.index("--blend")
         blend = args[i + 1]
         del args[i : i + 2]
-    sets = {"zvirynetska": list(zvirynetska.MODELS), "pechersk": list(pechersk.MODELS), "bridges": list(BRIDGES), "khreshchatyk": list(STREET), "olimpiiska": list(olimpiiska_quarter.MODELS)}
-    run(sets.get(args[0], args) if args else list(MODELS), blend)
+    sets = {
+        "zvirynetska": list(zvirynetska.MODELS),
+        "pechersk": list(pechersk.MODELS),
+        "bridges": list(BRIDGES),
+        "khreshchatyk": list(STREET),
+        "olimpiiska": list(olimpiiska_quarter.MODELS),
+        "palats_ukraina": list(palats_ukraina_quarter.MODELS),
+        "vasylkivska_props": list(vasylkivska_props.MODELS),
+        "hrushevskoho_podil": list(hrushevskoho_podil_quarter.MODELS),
+        "hp_props": list(hrushevskoho_podil_props.MODELS),
+    }
+    expanded = [n for arg in args for n in sets.get(arg, [arg])] if args else list(MODELS)
+    run(expanded, blend)

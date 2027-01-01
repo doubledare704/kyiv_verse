@@ -111,6 +111,15 @@ const PAINT_SPEC = landmarkSpec(WeaveKind.Paint, -0.2);
 
 const scratchColor = new THREE.Color();
 
+/**
+ * Terrain, lawns and paving lie centimetres apart, less than one depth step a few hundred metres away.
+ * Terrain yields to lawns and lawns yield to paving, by this many polygon-offset layers.
+ */
+function groundDepthLayer(slot: string): number {
+  if (slot === 'terrain' || slot === 'game_terrain') return 2;
+  return slot === 'park' || slot === 'game_park' ? 1 : 0;
+}
+
 function createMulberry32(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -603,11 +612,14 @@ export function bindGlbMaterials(
     if (isStandardLikeMaterial(primarySource)) {
       // GLTFLoader decodes baseColorFactor to linear; convert to sRGB for Swingverse's painterly palette.
       scratchColor.copy(primarySource.color).convertLinearToSRGB();
-      // Blosm assigned the same neutral gray to roads, paths and bare ground.
+      // Blosm assigned the same neutral gray to every ground slot.
       if (paving) scratchColor.setRGB(0.54, 0.50, 0.46);
       else if (obj.name === 'Kyiv_paths_cycleway') scratchColor.setRGB(0.48, 0.26, 0.22);
       else if (primarySource.name === 'game_road') scratchColor.setRGB(0.27, 0.27, 0.31);
       else if (primarySource.name === 'game_terrain') scratchColor.setRGB(0.44, 0.42, 0.40);
+      // The grid tiles' park and water colors, so the center matches its neighbors.
+      else if (primarySource.name === 'game_park') scratchColor.setRGB(0.42, 0.60, 0.40);
+      else if (primarySource.name === 'game_water') scratchColor.setRGB(0.28, 0.53, 0.63);
       tint = scratchColor;
       cardTexture = primarySource.map ?? null;
       transparentCard = primarySource.transparent && cardTexture !== null;
@@ -637,6 +649,13 @@ export function bindGlbMaterials(
       side,
       name: `wash_${surfaceType}_${primarySource.name || obj.name}`,
     });
+
+    const depthLayer = groundDepthLayer(primarySource.name);
+    if (depthLayer > 0) {
+      washMat.polygonOffset = true;
+      washMat.polygonOffsetFactor = depthLayer;
+      washMat.polygonOffsetUnits = depthLayer * 4;
+    }
 
     obj.material = washMat;
     createdMaterials.push(washMat);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  BoxGeometry, BufferAttribute, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3, Vector4,
+  BoxGeometry, BufferAttribute, Color, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3, Vector4,
 } from 'three';
 import { chooseTreeLod, treeFits, includeGround } from '../../src/render/VegetationLod.ts';
 import { ENVIRONMENT_QUALITY_PRESETS } from '../../src/world/environment/EnvironmentTypes.ts';
@@ -330,4 +330,84 @@ test('landmark material slots share one draw and keep their colors, other meshes
   assert.equal(joined.index.count, 72);
   assert.deepEqual([...joined.getAttribute('color').array.slice(0, 3)].map(Math.round), [1, 0, 0]);
   assert.deepEqual([...joined.getAttribute('color').array.slice(72, 75)].map(Math.round), [0, 0, 1]);
+});
+
+test('center lawns and water get their own colors and ground layers keep a depth order', () => {
+  const slots = ['game_terrain', 'terrain', 'game_park', 'park', 'game_water', 'game_road'];
+  const root = new Group().add(...slots.map((name) =>
+    new Mesh(new BoxGeometry(), new MeshStandardMaterial({ name, color: new Color(0.8, 0.8, 0.8) }))));
+  const materials = bindGlbMaterials(root, {});
+  assert.deepEqual(materials.map((m) => m.polygonOffset ? m.polygonOffsetUnits : 0), [8, 8, 4, 4, 0, 0]);
+  const color = (i) => [...root.children[i].geometry.getAttribute('color').array.slice(0, 3)];
+  const [parkR, parkG, parkB] = color(2);
+  assert(parkG > parkR && parkG > parkB, 'lawns are green');
+  const [waterR, , waterB] = color(4);
+  assert(waterB > waterR, 'water is blue');
+});
+
+test('cars parked behind Khreshchatyk 25 and 27 stand level on the forecourt, the drive and the yard', () => {
+  const raw = readFileSync(new URL('../../public/world/environment/parked_center.bin', import.meta.url));
+  const first = 32 + 8 * raw.readUInt16LE(6) ** 2;
+  const levels = { forecourt: [], drive: [], yard: [] };
+  for (let at = first; at < raw.length; at += 20) {
+    // Along the facade of number 25 (u) and from it towards the street (w).
+    const [x, z] = [raw.readFloatLE(at) + 154.8, raw.readFloatLE(at + 8) - 24.5];
+    const [u, w] = [(x * -12.2 + z * 55) / 56.337, (x * -55 - z * 12.2) / 56.337];
+    const place = u > -12 && u < 68 && w > 0 && w < 9.5 ? 'forecourt' : u > -45 && u < 68 && w > 33 && w < 42 ? 'drive' : u > 112 && u < 123 && w > 43 && w < 57 ? 'yard' : null;
+    if (!place) continue;
+    assert.ok(Math.abs(raw.readInt8(at + 14)) <= 2 && Math.abs(raw.readInt8(at + 15)) <= 2, `tilted at ${u}, ${w}`);
+    levels[place].push(raw.readFloatLE(at + 4));
+  }
+  for (const [place, height] of [['forecourt', 82.0], ['drive', 72.6], ['yard', 60.1]]) {
+    assert.ok(levels[place].length > (place === 'yard' ? 2 : 4), place);
+    for (const y of levels[place]) assert.ok(Math.abs(y - height) < 0.1, `${place} ${y}`);
+  }
+});
+
+test('trolleybus poles and street furniture stand beside every lane', () => {
+  const traffic = new URL('../../public/world/traffic/', import.meta.url);
+  const read = (name) => readFileSync(new URL(name, traffic));
+  const raw = read('trolley_poles.bin');
+  const poles = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+  const cells = new Map();
+  for (let i = 0; i < poles.length; i += 6) {
+    const height = poles[i + 4] - poles[i + 1];
+    assert.ok(height > 3 && height < 8, `pole of ${height} m`);
+    const key = `${Math.floor(poles[i] / 10)},${Math.floor(poles[i + 2] / 10)}`;
+    cells.set(key, [...(cells.get(key) ?? []), i]);
+  }
+  assert.ok(poles.length / 6 > 5000);
+  const posts = [...poles];
+  const environment = new URL('../environment/', traffic);
+  for (const { id } of JSON.parse(readFileSync(new URL('props_manifest.json', environment))).tiles) {
+    const raw = readFileSync(new URL(`props_${id}.bin`, environment));
+    for (let k = 0, at = 32 + 8 * raw.readUInt16LE(6) ** 2; k < raw.readUInt32LE(16); k++, at += 16) {
+      if (raw[at + 12] === 12) continue; // zebra
+      const [x, z] = [raw.readFloatLE(at), raw.readFloatLE(at + 8)];
+      const key = `${Math.floor(x / 10)},${Math.floor(z / 10)}`;
+      cells.set(key, [...(cells.get(key) ?? []), posts.length]);
+      posts.push(x, 0, z, 0, 0, 0);
+    }
+  }
+  const blocked = new Set();
+  for (const { id } of JSON.parse(read('manifest.json')).tiles) {
+    const road = read(`road_${id}.bin`);
+    const count = road.readUInt32LE(16);
+    for (let k = 0; k < count; k++) {
+      const first = 32 + 28 * count + 12 * road.readUInt32LE(32 + 28 * k + 8);
+      for (let n = 1; n < road.readUInt16LE(32 + 28 * k + 12); n++) {
+        const [ax, az, bx, bz] = [first + 12 * n - 12, first + 12 * n - 4, first + 12 * n, first + 12 * n + 8].map((o) => road.readFloatLE(o));
+        const length = Math.hypot(bx - ax, bz - az) || 1;
+        for (let d = 0; d <= length; d += 2) {
+          const [x, z] = [ax + (bx - ax) * d / length, az + (bz - az) * d / length];
+          for (const u of [-1.4, 1.4]) for (const v of [-1.4, 1.4]) {
+            for (const i of cells.get(`${Math.floor((x + u) / 10)},${Math.floor((z + v) / 10)}`) ?? []) {
+              if (Math.hypot(posts[i] - x, posts[i + 2] - z) < 1) blocked.add(i);
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual([...blocked].map((i) => [posts[i], posts[i + 2]]), []);
 });

@@ -35,7 +35,7 @@ import {
 } from '../../src/world/traffic/RoadGraph.ts';
 import { PlatformClearance, tramPlatforms } from '../../src/world/traffic/TramPlatforms.ts';
 import { TransitCorridors } from '../../src/render/TransitCorridors.ts';
-import { cautionLens, getSignalState, laneSignal, poleAudit } from '../../src/world/traffic/TrafficSignals.ts';
+import { cautionLens, getSignalState, laneSignal, mappedPoles, poleAudit } from '../../src/world/traffic/TrafficSignals.ts';
 import { TrafficSimulation } from '../../src/world/traffic/TrafficSimulation.ts';
 import {
   PublicTransportSimulation,
@@ -816,15 +816,17 @@ test('citywide signal bindings restore short approaches and reject adjacent cycl
   for (const t of tiles('traffic/manifest.json')) graph.addTile(parseRoadGraphBinary(t.id, binary(t)));
   let matched = 0;
   const classify = poleAudit(readFileSync(new URL('../../docs/environment/phase6d/signals.csv', import.meta.url), 'utf8'));
+  const mapped = mappedPoles(readFileSync(new URL('../../src/world/traffic/movedSignals.csv', import.meta.url), 'utf8'));
   const counts = {};
   let unmatched = 0;
   for (const t of tiles('environment/props_manifest.json')) {
     const p = parsePropsBinary(t.id, binary(t));
     for (let i = 0; i < p.propCount; i++) {
       if (p.propKind[i] !== 5) continue;
-      const status = classify(p.propPos[i * 3], p.propPos[i * 3 + 2]);
+      const [x, z] = mapped(p.propPos[i * 3], p.propPos[i * 3 + 2]);
+      const status = classify(x, z);
       counts[status] = (counts[status] ?? 0) + 1;
-      if (graph.matchSignal(p.propPos[i * 3], p.propPos[i * 3 + 2], p.propYaw[i])) {
+      if (graph.matchSignal(x, z, p.propYaw[i])) {
         assert.equal(status, 'pending');
         matched++;
       }
@@ -1035,9 +1037,11 @@ test('sagged contacts preserve rod length in both directions and supports cull',
     points: [0,12,0, 10,12,0, 20,12,0, 30,12,0],
     pointCountPerRoute: [4], cumDist: [0,10,20,30], lengthMeters: [30], mode: [2],
   });
-  const c = new TransitCorridors(routes);
+  // One pole with an arm, and two with a cable between them.
+  const poles = [0,12,5, 0,17.25,-0.65, 30,12,9, 30,17.25,-9, 30,12,-9, 30,17.25,-9];
+  const c = new TransitCorridors(routes, [], undefined, new Float32Array(poles));
   c.update(15, 0, 100);
-  assert.equal(c.supports.count, 4);
+  assert.equal(c.supports.count, 5);
   for (const dir of [-1, 1]) for (const side of [-1, 1]) {
     const body = new Matrix4().makeRotationY(-dir * Math.PI / 2).setPosition(15, 12, 0);
     const tip = new Vector3();

@@ -9,9 +9,13 @@ from kit import (GLASS, MASONRY, PALETTE, WINDOW, Frame, Part, cells, circle, de
 from maidan import balcony, cornice, lowest, parapet, slope_roof
 
 PALETTE.update(landmark_paint_lemon="dcc588", landmark_paint_rose="a2776a", landmark_paint_umber="745f57",
-               landmark_paint_porphyry="7d5b50", landmark_paint_tile="d8c4a2")
+               landmark_paint_porphyry="7d5b50", landmark_paint_tile="d8c4a2",
+               landmark_paint_phil_wall="e7e3d8", landmark_paint_phil_trim="f2f0ea",
+               landmark_paint_phil_frame="7c342b", landmark_paint_phil_plinth="9ea2a6")
 LEMON, ROSE, UMBER, PORPHYRY, FAIENCE = (
     f"landmark_paint_{n}" for n in ("lemon", "rose", "umber", "porphyry", "tile"))
+PHIL_WALL, PHIL_TRIM, PHIL_FRAME, PHIL_PLINTH = (
+    f"landmark_paint_phil_{n}" for n in ("wall", "trim", "frame", "plinth"))
 ROOF, TILE = "landmark_roof", "landmark_roof_tile"
 STEEL, GRANITE = "landmark_metal_dark", "landmark_granite"
 SOOT, STONE, HEDGE = "landmark_concrete_dark", "landmark_stone_light", "landmark_spruce"
@@ -329,12 +333,12 @@ def phil_tower(p, f, u, w):
     x, z = f.plan(u, w)
     n = [20, 12, 8][p.lod]
     r = 3.0
-    p.lathe(x, z, [(r, lowest((x, z))), (r, PD + 11.4)], n, LEMON)
+    p.lathe(x, z, [(r, lowest((x, z))), (r, PD + 11.4)], n, PHIL_WALL)
     if p.lod < 2:
-        p.lathe(x, z, [(r, PD + 5.0), (r + 0.95, PD + 5.8), (r + 0.95, PD + 6.0), (r, PD + 6.0)], n, WHITE, False)
-        p.lathe(x, z, [(r + 0.12, lowest((x, z))), (r + 0.12, PD + 1.1), (r, PD + 1.1)], n, GREY, False)
-    p.lathe(x, z, [(r, PD + 10.6), (r + 0.5, PD + 11.2), (r + 0.5, PD + 11.6), (2.6, PD + 11.6)], n, WHITE, False)
-    p.lathe(x, z, [(2.6, PD + 11.6), (2.6, PD + 13.3), (2.9, PD + 13.5), (2.9, PD + 13.7)], n, LEMON, False)
+        p.lathe(x, z, [(r, PD + 5.0), (r + 0.95, PD + 5.8), (r + 0.95, PD + 6.0), (r, PD + 6.0)], n, PHIL_TRIM, False)
+        p.lathe(x, z, [(r + 0.12, lowest((x, z))), (r + 0.12, PD + 1.1), (r, PD + 1.1)], n, PHIL_PLINTH, False)
+    p.lathe(x, z, [(r, PD + 10.6), (r + 0.5, PD + 11.2), (r + 0.5, PD + 11.6), (2.6, PD + 11.6)], n, PHIL_TRIM, False)
+    p.lathe(x, z, [(2.6, PD + 11.6), (2.6, PD + 13.3), (2.9, PD + 13.5), (2.9, PD + 13.7)], n, PHIL_WALL, False)
     p.lathe(x, z, [(2.9, PD + 13.7), (2.5, PD + 14.6), (1.6, PD + 15.6), (0.5, PD + 16.1), (0.4, PD + 16.8),
                    (0, PD + 17)], n, ROOF)
     p.beam((x, PD + 16.6, z), (x, PD + 21.5, z), 0.14, STEEL)
@@ -354,10 +358,12 @@ def phil_tower(p, f, u, w):
             p.face([g(a, PD + b, r + 0.02) for a, b in k], GLASS_PANE, WINDOW,
                    [(0.5 + a * 0.79, (b - base) / (spring + 0.64 - base)) for a, b in k])
             q = Frame(g.plan(-3, r - 0.06), g.plan(3, r - 0.06))
-            archivolt(p, q, 3, PD + spring, 0.62, 0.86, 0.18, WHITE, 6)
-            for a in (2.14, 3.62):
-                p.box(q, a, a + 0.24, PD + base, PD + spring, 0, 0.18, WHITE, "bt")
-        disc(p, Frame(g.plan(-3, 2.55), g.plan(3, 2.55)), 3, PD + 12.5, 0.42, 0, 0.1, GLASS_PANE, 10)
+            archivolt(p, q, 3, PD + spring, 0.58, 0.74, 0.14, PHIL_FRAME, 6)
+            for a in (2.28, 3.58):
+                p.box(q, a, a + 0.14, PD + base, PD + spring, 0, 0.14, PHIL_FRAME, "bt")
+            p.box(q, 2.95, 3.05, PD + base, PD + spring + 0.58, 0.04, 0.12, PHIL_FRAME, "btu")
+            p.box(q, 2.38, 3.62, PD + base + (spring - base) * 0.62, PD + base + (spring - base) * 0.62 + 0.1, 0.04, 0.12, PHIL_FRAME, "blr")
+        disc(p, Frame(g.plan(-3, 2.55), g.plan(3, 2.55)), 3, PD + 12.5, 0.42, 0, 0.1, PHIL_FRAME, 10)
 
 
 def philharmonic(p):
@@ -368,37 +374,37 @@ def philharmonic(p):
     g = Frame(hall[0], hall[1])
     low = lowest(*hall)
     cols, wide = cells(0, C, 5, 2.0), cells(0, C, 5, 2.2)
-    arches(p, g, 0, C, low, PD + 5.6, cols, PD + 1.5, PD + 3.5, LEMON, trim=WHITE)
-    p.openings(g, 0, C, PD + 5.6, PD + 10.2, wide, [(PD + 6.5, PD + 9.7)], LEMON, 0.35, reveal=WHITE)
-    surrounds(p, g, wide, [(PD + 6.5, PD + 9.7)], WHITE)
-    arches(p, g, 0, C, PD + 10.2, PD + 15.4, cols, PD + 11.0, PD + 12.6, LEMON, trim=WHITE)
-    pilasters(p, g, [0.45, *(C * i / 5 for i in range(1, 5)), C - 0.45], 0.8, PD + 5.9, PD + 14.6, 0.22, WHITE)
+    arches(p, g, 0, C, low, PD + 5.6, cols, PD + 1.5, PD + 3.5, PHIL_WALL, trim=PHIL_FRAME)
+    p.openings(g, 0, C, PD + 5.6, PD + 10.2, wide, [(PD + 6.5, PD + 9.7)], PHIL_WALL, 0.35, reveal=PHIL_FRAME)
+    surrounds(p, g, wide, [(PD + 6.5, PD + 9.7)], PHIL_TRIM)
+    arches(p, g, 0, C, PD + 10.2, PD + 15.4, cols, PD + 11.0, PD + 12.6, PHIL_WALL, trim=PHIL_FRAME)
+    pilasters(p, g, [0.45, *(C * i / 5 for i in range(1, 5)), C - 0.45], 0.8, PD + 5.9, PD + 14.6, 0.22, PHIL_TRIM)
     if lod < 2:
-        p.box(g, 0, C, low, PD + 1.1, 0, 0.15, GREY, "b")
-        band(p, hall[0], hall[1], PD + 5.4, 0.5, 0.3, WHITE)
-        p.box(g, C / 2 - 2.1, C / 2 + 2.1, PD + 13.95, PD + 15.4, 0, 0.3, WHITE, "b")
+        p.box(g, 0, C, low, PD + 1.1, 0, 0.15, PHIL_PLINTH, "b")
+        band(p, hall[0], hall[1], PD + 5.4, 0.5, 0.3, PHIL_TRIM)
+        p.box(g, C / 2 - 2.1, C / 2 + 2.1, PD + 13.95, PD + 15.4, 0, 0.3, PHIL_TRIM, "b")
         p.text("НАЦІОНАЛЬНА", g, C / 2, PD + 14.8, 0.28, BLACK, 0.05, 0.33)
         p.text("ФІЛАРМОНІЯ", g, C / 2, PD + 14.2, 0.44, BLACK, 0.05, 0.33)
-    cornice(p, hall, PD + 15.4, 0.9, 1.1, WHITE)
-    dentils(p, hall, PD + 14.95, 0.8, 0.4, 0.6, WHITE)
+    cornice(p, hall, PD + 15.4, 0.9, 1.1, PHIL_TRIM)
+    dentils(p, hall, PD + 14.95, 0.8, 0.4, 0.6, PHIL_TRIM)
     p.cap(hall, PD + 16.5, ROOF)
     slope_roof(p, hall, PD + 16.5, 7, 3.6, ROOF)
     if lod < 2:
         for i in range(6):
             u = min(max(C * i / 5, 0.6), C - 0.6)
-            p.box(g, u - 0.5, u + 0.5, PD + 16.5, PD + 18.0, -0.8, 0.2, WHITE, "u")
-            finial(p, *g.plan(u, -0.3), PD + 18.0, 0.7, 0.35, WHITE)
+            p.box(g, u - 0.5, u + 0.5, PD + 16.5, PD + 18.0, -0.8, 0.2, PHIL_TRIM, "u")
+            finial(p, *g.plan(u, -0.3), PD + 18.0, 0.7, 0.35, PHIL_TRIM)
         c, y = C / 2, PD + 16.5
         crest = [(c - 2.6, y), (c + 2.6, y), (c + 2.6, y + 1.3), (c + 1.8, y + 1.7), (c + 1.7, y + 2.6), (c + 0.9, y + 3.2),
                  (c - 0.9, y + 3.2), (c - 1.7, y + 2.6), (c - 1.8, y + 1.7), (c - 2.6, y + 1.3)]
-        extrude(p, g, crest, -0.7, 0.35, WHITE)
-        disc(p, g, c, y + 1.8, 0.75, 0.35, 0.5, LEMON)
+        extrude(p, g, crest, -0.7, 0.35, PHIL_TRIM)
+        disc(p, g, c, y + 1.8, 0.75, 0.35, 0.5, PHIL_WALL)
         railing(p, [g.plan(0.8, 0), g.plan(C - 0.8, 0)], PD + 16.5, 1.0, 0.8, STEEL)
     # Porch balcony on iron posts above the carved door.
     c = C / 2
     if lod < 2:
         p.box(g, c - 4.6, c + 4.6, PD + 5.55, PD + 5.8, 0, 2.6, STEEL, "b")
-        p.box(g, c - 0.98, c + 0.98, PD - 0.3, PD + 3.5, -0.33, -0.2, PORPHYRY, "b")
+        p.box(g, c - 0.98, c + 0.98, PD - 0.3, PD + 3.5, -0.33, -0.2, PHIL_FRAME, "b")
     if fine:
         railing(p, [g.plan(c - 4.6, 0), g.plan(c - 4.6, 2.5), g.plan(c + 4.6, 2.5), g.plan(c + 4.6, 0)], PD + 5.8, 1.1, 0.45, STEEL)
         for u in (c - 4.3, c - 1.6, c + 1.6, c + 4.3):
@@ -408,8 +414,8 @@ def philharmonic(p):
         for rows, cs in (((PD + 6.5, PD + 9.7), wide), ((PD + 1.5, PD + 4.4), cols)):
             for a, b in cs:
                 m, h = (a + b) / 2, rows[0] + (rows[1] - rows[0]) * 0.66
-                p.box(g, m - 0.06, m + 0.06, *rows, -0.33, -0.24, PORPHYRY, "btu")
-                p.box(g, a, b, h, h + 0.12, -0.33, -0.24, PORPHYRY, "blr")
+                p.box(g, m - 0.06, m + 0.06, *rows, -0.33, -0.24, PHIL_FRAME, "btu")
+                p.box(g, a, b, h, h + 0.12, -0.33, -0.24, PHIL_FRAME, "blr")
     # Two storey wings around the hall.
     for left in (True, False):
         u0, u1 = (0, P_C0) if left else (P_C1, L)
@@ -426,20 +432,20 @@ def philharmonic(p):
                 cs = cells(0, h.length, 2, 1.4)
             else:
                 continue
-            arches(p, h, 0, h.length, yl, PD + 5.5, cs, PD + 1.7, PD + 3.4, LEMON, trim=WHITE)
-            arches(p, h, 0, h.length, PD + 5.5, PD + 10.6, cs, PD + 6.4, PD + 8.5, LEMON, trim=WHITE)
-            band(p, a, b, PD + 5.4, 0.4, 0.2, WHITE)
+            arches(p, h, 0, h.length, yl, PD + 5.5, cs, PD + 1.7, PD + 3.4, PHIL_WALL, trim=PHIL_FRAME)
+            arches(p, h, 0, h.length, PD + 5.5, PD + 10.6, cs, PD + 6.4, PD + 8.5, PHIL_WALL, trim=PHIL_FRAME)
+            band(p, a, b, PD + 5.4, 0.4, 0.2, PHIL_TRIM)
             if lod < 2:
-                p.box(h, 0, h.length, yl, PD + 1.1, 0, 0.12, GREY, "b")
-        cornice(p, ring, PD + 10.6, 0.6, 0.9, WHITE)
-        dentils(p, ring, PD + 10.2, 0.8, 0.35, 0.45, WHITE)
+                p.box(h, 0, h.length, yl, PD + 1.1, 0, 0.12, PHIL_PLINTH, "b")
+        cornice(p, ring, PD + 10.6, 0.6, 0.9, PHIL_TRIM)
+        dentils(p, ring, PD + 10.2, 0.8, 0.35, 0.45, PHIL_TRIM)
         p.cap(ring, PD + 11.5, ROOF)
         phil_tower(p, f, 2.5 if left else L - 2.5, -2.0)
     for i in (1, 2, 3):
         a, b = hall[i], hall[(i + 1) % 4]
         h = Frame(a, b)
-        p.wall(a, b, lowest(a, b), PD + 11.5, LEMON)
-        arches(p, h, 0, h.length, PD + 11.5, PD + 15.4, cells(0, h.length, 6, 1.7), PD + 12.1, PD + 13.4, LEMON)
+        p.wall(a, b, lowest(a, b), PD + 11.5, PHIL_WALL)
+        arches(p, h, 0, h.length, PD + 11.5, PD + 15.4, cells(0, h.length, 6, 1.7), PD + 12.1, PD + 13.4, PHIL_WALL, trim=PHIL_FRAME)
 
 
 def philharmonic_collider(p):

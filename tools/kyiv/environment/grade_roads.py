@@ -7,7 +7,7 @@ banks and road ribbons. Vehicles interpolate between those points, so they float
 not modeled. This reads the surfaces back from the released files, adds points where the grade bends and keeps the
 decks of the modeled bridges with their approaches. Ribbons that miss the drawn terrain, around the center tile and on
 leveled banks, are laid on it first, together with their markings. Trees and props have the same raw elevations and are
-moved up or down in place. It can be repeated.
+moved up or down in place, then roadside.py clears the carriageways of posts. It can be repeated.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -32,7 +32,7 @@ ROUTE = np.dtype([("first", "<u4"), ("count", "<u2"), ("stops", "<u2", 2), ("num
                   ("length", "<f4"), ("box", "<f4", 4)])
 CAR = np.dtype([("at", "<f4", 3), ("yaw", "<u2"), ("pitch", "i1"), ("roll", "i1"), ("kind", "u1"), ("rest", "u1", 3)])
 STREET_MODES = (0, 1, 2, 3)  # trams keep their own track grade
-STREETS = ("khreshchatyk",)  # rebuilt carriageways that replace those of the center tile
+STREETS = ("khreshchatyk", "vasylkivska_south", "hrushevskoho_podil")  # rebuilt carriageways that replace those of the tiles
 RIDE = 0.03  # wheels above the asphalt
 STEP, BEND = 3.0, 0.04  # metres between samples, and the largest error left between two points
 LONGEST_APPROACH = 60.0  # metres that a lane may run above the street behind the end of a deck
@@ -58,7 +58,7 @@ def tile(job):
     layers = [(name, v[f]) for name, v, f in decode(path)]
     ground = [t for name, t in layers if name.startswith(("Kyiv_Terrain", "terrain", "park", "water"))]
     roads = [t for name, t in layers if name.startswith(("road", "Kyiv_roads_"))]
-    if key in ("center", "grid_0_0", "grid_0_1"):
+    if key in ("center", "grid_0_0", "grid_0_1", "grid_0_-1"):
         roads += [v[f] for name in STREETS for node, v, f in decode(WORLD / f"kyiv_{name}_collider.glb") if "terrain" in node]
     return np.array([heights(np.concatenate(q), points) if q else np.full(len(points), np.nan) for q in (ground, roads)])
 
@@ -333,3 +333,7 @@ if __name__ == "__main__":
     ride(decks)
     park()
     plant()
+    import roadside
+
+    roadside.move()
+    roadside.stand()
