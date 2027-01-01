@@ -5,180 +5,200 @@
       "index": 0,
       "id": "hatchback",
       "category": "passenger",
-      "length": 4.15,
-      "width": 1.78,
-      "height": 1.48,
       "weight": 0.2,
       "isTaxi": false,
+      "width": 1.95,
+      "length": 4.46,
+      "height": 1.55,
+      "wheelRadius": 0.313,
+      "halfWheelbase": 1.323,
       "lod0": {
-        "url": "/environment/vehicles/hatchback_lod0.glb",
-        "triangles": 564
+        "url": "/environment/vehicles/nissan_rogue_sport_lod0.glb",
+        "triangles": 13873
       },
       "lod1": {
-        "url": "/environment/vehicles/hatchback_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/nissan_rogue_sport_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 1,
       "id": "sedan",
       "category": "passenger",
-      "length": 4.65,
-      "width": 1.82,
-      "height": 1.46,
       "weight": 0.21,
       "isTaxi": false,
+      "width": 1.94,
+      "length": 4.74,
+      "height": 1.59,
+      "wheelRadius": 0.35,
+      "halfWheelbase": 1.433,
       "lod0": {
-        "url": "/environment/vehicles/sedan_lod0.glb",
-        "triangles": 564
+        "url": "/environment/vehicles/tesla_model_y_lod0.glb",
+        "triangles": 15831
       },
       "lod1": {
-        "url": "/environment/vehicles/sedan_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/tesla_model_y_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 2,
       "id": "wagon",
       "category": "passenger",
-      "length": 4.72,
-      "width": 1.82,
-      "height": 1.5,
       "weight": 0.1,
       "isTaxi": false,
+      "width": 1.96,
+      "length": 4.7,
+      "height": 1.63,
+      "wheelRadius": 0.364,
+      "halfWheelbase": 1.384,
       "lod0": {
-        "url": "/environment/vehicles/wagon_lod0.glb",
-        "triangles": 588
+        "url": "/environment/vehicles/vw_tiguan_lod0.glb",
+        "triangles": 14463
       },
       "lod1": {
-        "url": "/environment/vehicles/wagon_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/vw_tiguan_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 3,
       "id": "crossover",
       "category": "passenger",
-      "length": 4.48,
-      "width": 1.85,
-      "height": 1.64,
       "weight": 0.16,
       "isTaxi": false,
+      "width": 2.0,
+      "length": 4.54,
+      "height": 1.62,
+      "wheelRadius": 0.365,
+      "halfWheelbase": 1.346,
       "lod0": {
-        "url": "/environment/vehicles/crossover_lod0.glb",
-        "triangles": 588
+        "url": "/environment/vehicles/mazda_cx5_lod0.glb",
+        "triangles": 14854
       },
       "lod1": {
-        "url": "/environment/vehicles/crossover_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/mazda_cx5_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 4,
       "id": "suv",
       "category": "passenger",
-      "length": 4.88,
-      "width": 1.96,
-      "height": 1.84,
       "weight": 0.08,
       "isTaxi": false,
+      "width": 2.0,
+      "length": 4.68,
+      "height": 1.64,
+      "wheelRadius": 0.37,
+      "halfWheelbase": 1.419,
       "lod0": {
-        "url": "/environment/vehicles/suv_lod0.glb",
-        "triangles": 588
+        "url": "/environment/vehicles/audi_q5_lod0.glb",
+        "triangles": 11487
       },
       "lod1": {
-        "url": "/environment/vehicles/suv_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/audi_q5_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 5,
       "id": "compact_old",
       "category": "passenger",
-      "length": 4.1,
-      "width": 1.68,
-      "height": 1.44,
       "weight": 0.06,
       "isTaxi": false,
+      "width": 1.95,
+      "length": 4.46,
+      "height": 1.55,
+      "wheelRadius": 0.313,
+      "halfWheelbase": 1.323,
       "lod0": {
-        "url": "/environment/vehicles/compact_old_lod0.glb",
-        "triangles": 564
+        "url": "/environment/vehicles/nissan_rogue_sport_lod0.glb",
+        "triangles": 13873
       },
       "lod1": {
-        "url": "/environment/vehicles/compact_old_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/nissan_rogue_sport_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 6,
       "id": "sedan_old",
       "category": "passenger",
-      "length": 4.45,
-      "width": 1.72,
-      "height": 1.45,
       "weight": 0.05,
       "isTaxi": false,
+      "width": 1.95,
+      "length": 4.54,
+      "height": 1.67,
+      "wheelRadius": 0.369,
+      "halfWheelbase": 1.352,
       "lod0": {
-        "url": "/environment/vehicles/sedan_old_lod0.glb",
-        "triangles": 564
+        "url": "/environment/vehicles/ford_escape_lod0.glb",
+        "triangles": 17260
       },
       "lod1": {
-        "url": "/environment/vehicles/sedan_old_lod1.glb",
-        "triangles": 180
+        "url": "/environment/vehicles/ford_escape_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 7,
       "id": "taxi",
       "category": "taxi",
-      "length": 4.55,
-      "width": 1.8,
-      "height": 1.55,
       "weight": 0.04,
       "isTaxi": true,
+      "width": 2.0,
+      "length": 4.54,
+      "height": 1.76,
+      "wheelRadius": 0.365,
+      "halfWheelbase": 1.346,
       "lod0": {
         "url": "/environment/vehicles/taxi_lod0.glb",
-        "triangles": 576
+        "triangles": 14866
       },
       "lod1": {
         "url": "/environment/vehicles/taxi_lod1.glb",
-        "triangles": 192
+        "triangles": 1460
       }
     },
     {
       "index": 8,
       "id": "van_small",
-      "category": "commercial",
-      "length": 4.4,
-      "width": 1.84,
-      "height": 1.85,
+      "category": "passenger",
       "weight": 0.06,
       "isTaxi": false,
+      "width": 1.95,
+      "length": 4.54,
+      "height": 1.67,
+      "wheelRadius": 0.369,
+      "halfWheelbase": 1.352,
       "lod0": {
-        "url": "/environment/vehicles/van_small_lod0.glb",
-        "triangles": 552
+        "url": "/environment/vehicles/ford_escape_lod0.glb",
+        "triangles": 17260
       },
       "lod1": {
-        "url": "/environment/vehicles/van_small_lod1.glb",
-        "triangles": 204
+        "url": "/environment/vehicles/ford_escape_lod1.glb",
+        "triangles": 1448
       }
     },
     {
       "index": 9,
       "id": "van_large",
-      "category": "commercial",
-      "length": 5.75,
-      "width": 2.02,
-      "height": 2.52,
+      "category": "passenger",
       "weight": 0.04,
       "isTaxi": false,
+      "width": 1.96,
+      "length": 4.7,
+      "height": 1.63,
+      "wheelRadius": 0.364,
+      "halfWheelbase": 1.384,
       "lod0": {
-        "url": "/environment/vehicles/van_large_lod0.glb",
-        "triangles": 552
+        "url": "/environment/vehicles/vw_tiguan_lod0.glb",
+        "triangles": 14463
       },
       "lod1": {
-        "url": "/environment/vehicles/van_large_lod1.glb",
-        "triangles": 204
+        "url": "/environment/vehicles/vw_tiguan_lod1.glb",
+        "triangles": 1448
       }
     }
   ]

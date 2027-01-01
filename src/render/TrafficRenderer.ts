@@ -31,12 +31,9 @@ const VEHICLE_PALETTE_SRGB: readonly (readonly [number, number, number])[] = [
   [0.92, 0.76, 0.18],
 ];
 
-// Same catalog order and metre dimensions as generate_vehicles.py.
-const WHEEL_RADII = [0.32, 0.33, 0.33, 0.36, 0.40, 0.30, 0.31, 0.32, 0.34, 0.38];
 const POOL_CAP = 64;
 const MAX_BEAMS = 96;
 const BEAM_MAX_DIST_SQ = 180 * 180;
-const LOD0_DIST_SQ = 160 * 160;
 
 interface TrafficPool {
   readonly mesh: THREE.InstancedMesh;
@@ -96,7 +93,7 @@ function createHeadlightTexture(): THREE.CanvasTexture {
 export class TrafficRenderer {
   public readonly group = new THREE.Group();
 
-  private readonly lengths: readonly number[];
+  private readonly catalog: VehicleGeometrySet['catalog']['vehicles'];
   private readonly material: THREE.ShaderMaterial;
   private readonly lod0Pools: TrafficPool[] = [];
   private readonly lod1Pools: TrafficPool[] = [];
@@ -128,7 +125,7 @@ export class TrafficRenderer {
     sharedUniforms: SharedWashUniforms,
     initialQuality: EnvironmentQuality = 'high',
   ) {
-    this.lengths = lib.catalog.vehicles.map(v => v.length);
+    this.catalog = lib.catalog.vehicles;
     this.group.name = 'kyiv_moving_traffic_group';
     this.preset = ENVIRONMENT_QUALITY_PRESETS[initialQuality];
 
@@ -138,7 +135,8 @@ export class TrafficRenderer {
       vertexShader: vehicleVert,
       fragmentShader: vehicleFrag,
       vertexColors: true,
-      side: THREE.FrontSide,
+      // Downloaded models mix triangle windings; the shader flips back faces.
+      side: THREE.DoubleSide,
       uniforms: {
         time: sharedUniforms.time,
         paint: sharedUniforms.paint,
@@ -200,6 +198,7 @@ export class TrafficRenderer {
     const camX = camera.position.x;
     const camZ = camera.position.z;
     const maxDistSq = this.preset.trafficMaxDist * this.preset.trafficMaxDist;
+    const lod0DistSq = this.preset.vehicleLod0Dist * this.preset.vehicleLod0Dist;
 
     for (let i = 0; i < this.lod0Pools.length; i += 1) {
       this.lod0Pools[i]!.count = 0;
@@ -221,7 +220,7 @@ export class TrafficRenderer {
       const dSq = dx * dx + dz * dz;
       if (dSq > maxDistSq) continue;
 
-      const pool = dSq <= LOD0_DIST_SQ ? this.lod0Pools[a.kind] : this.lod1Pools[a.kind];
+      const pool = dSq <= lod0DistSq ? this.lod0Pools[a.kind] : this.lod1Pools[a.kind];
       if (!pool || pool.count >= pool.capacity) continue;
 
       const idx = pool.count++;
@@ -239,8 +238,8 @@ export class TrafficRenderer {
       // 2.0 = moving normal, 3.0 = moving braking (bright red brake lights day & night)
       pool.meta[m4 + 3] = a.braking ? 3.0 : 2.0;
       const travel = a.prevTravel + alpha * (a.travel - a.prevTravel);
-      const radius = WHEEL_RADII[a.kind]!;
-      pool.motion.setXYZW(idx, travel / radius, radius, this.lengths[a.kind]!, flash ? a.indicator : 0);
+      const { wheelRadius, halfWheelbase } = this.catalog[a.kind]!;
+      pool.motion.setXYZW(idx, travel / wheelRadius, wheelRadius, halfWheelbase, flash ? a.indicator : 0);
       visCount += 1;
 
       if (night > 0.08 && dSq <= BEAM_MAX_DIST_SQ && beamCount < MAX_BEAMS) {

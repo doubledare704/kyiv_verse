@@ -101,6 +101,8 @@ Last updated 2026-12-28 on `main` (`6fa87bc`); all Task 6 phases (1–8, includi
 - **Visual Verification:** Captured 9 screenshots in `docs/environment/phase3/` (`01`, `02`, `03`, `04`, `05`, `07`, `13`, `15`, `16`). Fixed `16_nighttime_street_lamps` camera in `tools/kyiv/environment/baseline_cameras.json` (previously spawned underground at `x=-40, z=-560`; aligned to Maidan viewpoint `x=-60, agl=9, z=-560`) and re-captured cleanly.
 
 ### Phase 4 — Parked Vehicles ✅
+> Superseded: the box-car library below was replaced by `tools/kyiv/blender/import_vehicles.py` (six downloaded models), and parked and moving car counts were halved.
+
 - **Editable Blender Library:** `~/Desktop/kyiv_map/kyiv_vehicles.blend` (`136 KB`, outside `public/`). Generated via `tools/kyiv/blender/generate_vehicles.py`. Contact sheet: `docs/environment/blender/vehicles_sheet.jpg`.
 - **Exported Draco GLB Library:** `public/environment/vehicles/` (**128 KB** total, `catalog.json` + 20 Draco GLBs across 10 European/Ukrainian vehicle types × 2 LODs with verified `COLOR_0` and `_VEH` attributes).
 - **Citywide Placement & Verification:** `tools/kyiv/environment/generate_parking.py` + `verify_parking.py` generated and verified **all 249 tiles** (**337,891** parked vehicles: **87,914** surface parking lot + **249,977** curbside parallel, **6.64 MB** `public/world/environment/parked_*.bin` + `parked_manifest.json`):
@@ -228,8 +230,8 @@ All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min 
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_street_props.py
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_props.py
 
-# Blender vehicle library + contact sheet
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/generate_vehicles.py
+# Vehicle library from the Sketchfab downloads in ~/Desktop/kyiv_map/cars + contact sheet
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/import_vehicles.py -- --preview docs/environment/blender/vehicles_sheet.jpg
 
 # Citywide parked vehicle generation + verification
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_parking.py

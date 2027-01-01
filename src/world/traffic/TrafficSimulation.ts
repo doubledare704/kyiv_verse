@@ -12,7 +12,7 @@ import {
 } from './RoadGraph.ts';
 import { junctionKey, laneSignal } from './TrafficSignals.ts';
 
-export const TRAFFIC_MAX_AGENTS = 260;
+export const TRAFFIC_MAX_AGENTS = 130;
 export const TRAFFIC_FIXED_DT = 0.05; // 20 Hz independent fixed step
 
 const SPAWN_MIN_DIST = 90;

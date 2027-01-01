@@ -2,7 +2,7 @@ attribute vec2 _veh;       // x = partMask [0=body,1=glass,2=trim/tire,3=headlig
 attribute vec4 aInstMeta;  // rgb = sRGB instance paint color, a = night marker glow [0..1]
 
 #ifdef MOVING_CAR
-  attribute vec4 aMotion; // roll angle, radius, length, flashing side
+  attribute vec4 aMotion; // roll angle, wheel radius, half wheelbase, flashing side
   varying float vIndicator;
 #endif
 #ifdef TRANSIT
@@ -24,7 +24,7 @@ void main() {
   vec3 pos = position;
   vec3 n = normal;
   #ifdef MOVING_CAR
-    float axle = aMotion.z * (pos.z < 0.0 ? -0.315 : 0.325);
+    float axle = pos.z < 0.0 ? -aMotion.z : aMotion.z;
     vec2 pivot = vec2(aMotion.y, axle);
     vec2 offset = pos.yz - pivot;
     if (abs(_veh.x - 2.0) < 0.1 && abs(pos.x) > 0.55 &&

@@ -102,6 +102,33 @@ export function parseParkedBinary(id: string, buffer: ArrayBuffer): ParsedParked
   };
 }
 
+/**
+ * Keeps every second parked car. Done at load so the renderer and colliders agree and
+ * the baked .bin files (also patched by the street tools) stay untouched.
+ */
+export function halveParkedTile(tile: ParsedParkedTile): ParsedParkedTile {
+  const keep: number[] = [];
+  const cells = tile.cells.map((cell) => {
+    const offset = keep.length;
+    for (let i = cell.offset; i < cell.offset + cell.count; i += 1) {
+      if (i % 2 === 0) keep.push(i);
+    }
+    return { ...cell, offset, count: keep.length - offset };
+  });
+  return {
+    ...tile,
+    cells,
+    vehicleCount: keep.length,
+    pos: Float32Array.from({ length: keep.length * 3 }, (_, j) => tile.pos[keep[Math.floor(j / 3)]! * 3 + (j % 3)]!),
+    yaw: Float32Array.from(keep, (i) => tile.yaw[i]!),
+    pitch: Float32Array.from(keep, (i) => tile.pitch[i]!),
+    roll: Float32Array.from(keep, (i) => tile.roll[i]!),
+    kind: Uint8Array.from(keep, (i) => tile.kind[i]!),
+    colorIdx: Uint8Array.from(keep, (i) => tile.colorIdx[i]!),
+    flags: Uint8Array.from(keep, (i) => tile.flags[i]!),
+  };
+}
+
 export async function fetchParkedManifest(url: string): Promise<ParkedManifest> {
   const res = await fetch(url);
   if (!res.ok) {
@@ -116,7 +143,7 @@ export async function fetchParkedTile(id: string, url: string): Promise<ParsedPa
     throw new Error(`Failed to fetch parked tile ${id}: ${res.status}`);
   }
   const buf = await res.arrayBuffer();
-  return parseParkedBinary(id, buf);
+  return halveParkedTile(parseParkedBinary(id, buf));
 }
 
 export interface VehicleGeometrySet {

@@ -20,7 +20,7 @@ import {
 } from '../../src/world/environment/EnvironmentTypes.ts';
 import { parseVegetationBinary } from '../../src/world/environment/VegetationLoader.ts';
 import { parsePropsBinary } from '../../src/world/environment/StreetPropLoader.ts';
-import { parseParkedBinary } from '../../src/world/environment/ParkedVehicleLoader.ts';
+import { halveParkedTile, parseParkedBinary } from '../../src/world/environment/ParkedVehicleLoader.ts';
 import { EnvironmentStreamer } from '../../src/world/environment/EnvironmentStreamer.ts';
 import { PropStreamer } from '../../src/world/environment/PropStreamer.ts';
 import { ParkedVehicleStreamer } from '../../src/world/environment/ParkedVehicleStreamer.ts';
@@ -778,12 +778,12 @@ test('released Kyiv graph clears queues without crossing red in three busy distr
       peakStopped = Math.max(peakStopped, stopped);
       if (step === 3599) {
         assert(longestWait < 60, 'queue exceeded a cycle during the three-minute baseline');
-        assert(crossings >= 80, 'traffic should keep flowing even on the least busy route');
+        assert(crossings >= 40, 'traffic should keep flowing even on the least busy route');
       }
     }
     assert(peakStopped > 0 && peakStopped < sim.getActiveCount());
     assert(longestWait < 120, 'queue remained stationary for two signal cycles');
-    assert(crossings >= 200, 'ten-minute run stalled');
+    assert(crossings >= 100, 'ten-minute run stalled');
     graph.dispose();
   }
 });
@@ -1111,4 +1111,19 @@ test('mapped loops continue through the seam and platform gaps stay explicit', (
     assert(Math.abs(a.dist - a.prevDist - dir * 0.45) < 1e-4);
     assert(dir > 0 ? a.dist < 1 : a.dist > 499);
   }
+});
+
+test('parked cars are halved per cell without mixing up records', () => {
+  const column = (Type, values) => Type.from(values);
+  const half = halveParkedTile({
+    id: 't', originX: 0, originZ: 0, cellGrid: 1, vehicleCount: 5, lotCount: 0, curbCount: 5,
+    cells: [{ offset: 0, count: 3 }, { offset: 3, count: 2 }],
+    pos: column(Float32Array, [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]),
+    yaw: column(Float32Array, [0, 1, 2, 3, 4]), pitch: new Float32Array(5), roll: new Float32Array(5),
+    kind: column(Uint8Array, [0, 1, 2, 3, 4]), colorIdx: new Uint8Array(5), flags: new Uint8Array(5),
+  });
+  assert.equal(half.vehicleCount, 3);
+  assert.deepEqual(half.cells.map((c) => [c.offset, c.count]), [[0, 2], [2, 1]]);
+  assert.deepEqual([...half.kind], [0, 2, 4]);
+  assert.deepEqual([...half.pos], [0, 0, 0, 2, 2, 2, 4, 4, 4]);
 });
