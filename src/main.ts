@@ -72,6 +72,7 @@ import {
 import { PlatformClearance, tramPlatforms } from './world/traffic/TramPlatforms';
 import { TrafficSimulation } from './world/traffic/TrafficSimulation';
 import { PedestrianSimulation } from './world/pedestrians/PedestrianSimulation';
+import { loadPedestrianBodies } from './world/pedestrians/PedestrianLoader';
 import {
   PropLibraryLoader,
   fetchPropManifest,
@@ -817,7 +818,12 @@ async function bootstrap(): Promise<void> {
               },
             },
           );
+          const pedBodies = await loadPedestrianBodies('/environment/pedestrians/catalog.json').catch((error: unknown) => {
+            console.warn('Pedestrian models unavailable:', error);
+            return [];
+          });
           const pedRenderer = new PedestrianRenderer(
+            pedBodies,
             pipeline.sharedUniforms,
             UI_QUALITY_ORDER[qualityIdx] ?? 'high',
           );

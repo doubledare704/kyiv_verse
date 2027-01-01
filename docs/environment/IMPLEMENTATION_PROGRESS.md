@@ -233,6 +233,10 @@ All 7 routes achieved **0 frames > 33 ms** and **0 frames > 50 ms** (`59.5` min 
 # Vehicle library from the Sketchfab downloads in ~/Desktop/kyiv_map/cars + contact sheet
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/import_vehicles.py -- --preview docs/environment/blender/vehicles_sheet.jpg
 
+# Walking pedestrians from the Sketchfab downloads in ~/Desktop/kyiv_map/pedestrians + gait check
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/kyiv/blender/import_pedestrians.py
+node --test tools/kyiv/pedestrians_walk.test.mjs
+
 # Citywide parked vehicle generation + verification
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/generate_parking.py
 ~/Desktop/kyiv_map/.venv/bin/python tools/kyiv/environment/verify_parking.py

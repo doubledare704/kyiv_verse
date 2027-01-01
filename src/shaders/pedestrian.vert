@@ -1,11 +1,15 @@
-attribute vec2 aPart;      // x = partId [0=head, 1=torso, 2=arm, 3=leg], y = side [-1=left, 0=center, +1=right]
-attribute vec3 aPivot;     // local joint pivot (shoulder/hip) for GPU limb rotation
-attribute vec4 aInstCoat;  // rgb = sRGB coat/jacket color, a = walkPhase (radians)
-attribute vec4 aInstPants; // rgb = sRGB pants color, a = strideAmp [0..1]
+uniform highp sampler2D boneMap; // walkCycle.ts table: 3 texels per bone across, one pose per row
+attribute vec3 color;
+attribute vec3 _skin;  // bone A, bone B, share of B
+attribute vec2 aWalk;  // x = gait phase (radians), y = stride amplitude [0..1]
 
-varying vec3 vPoint, vForm, vLocalPos;
-varying vec2 vPart;
-varying vec4 vCoat, vPants;
+varying vec3 vPoint, vForm, vTint;
+
+const int FRAMES = 32; // row FRAMES is the standing pose
+
+vec4 boneRow(int bone, int pose, int axis) {
+  return texelFetch(boneMap, ivec2(bone * 3 + axis, pose), 0);
+}
 
 void main() {
   mat4 m = modelMatrix;
@@ -13,62 +17,30 @@ void main() {
     m *= instanceMatrix;
   #endif
 
-  vec3 pos = position;
-  vec3 n = normal;
+  int boneA = int(_skin.x + 0.5);
+  int boneB = int(_skin.y + 0.5);
+  float share = clamp(_skin.z, 0.0, 1.0);
+  float frame = fract(aWalk.x / 6.28318530718) * float(FRAMES);
+  int from = int(frame) % FRAMES;
+  int to = (from + 1) % FRAMES;
+  float between = fract(frame);
+  float walking = smoothstep(0.05, 0.6, aWalk.y);
 
-  float part = aPart.x;
-  float side = aPart.y;
-  float phase = aInstCoat.a;
-  float amp = aInstPants.a;
-
-  // GPU walking animation: rotate arms & legs around shoulder/hip pivots with zero CPU skinning.
-  float swing = 0.0;
-  if (part > 1.5 && part < 2.5) {
-    // Arms swing opposite to same-side legs
-    swing = sin(phase) * side * 0.62 * amp;
-  } else if (part >= 2.5) {
-    // Legs swing forward/back
-    swing = -sin(phase) * side * 0.56 * amp;
+  vec4 rows[3];
+  for (int axis = 0; axis < 3; axis++) {
+    vec4 a = mix(boneRow(boneA, from, axis), boneRow(boneA, to, axis), between);
+    vec4 b = mix(boneRow(boneB, from, axis), boneRow(boneB, to, axis), between);
+    rows[axis] = mix(boneRow(boneA, FRAMES, axis), mix(a, b, share), walking);
   }
-
-  if (abs(swing) > 0.0001) {
-    float c = cos(swing);
-    float s = sin(swing);
-    vec3 rel = pos - aPivot;
-    float ry = rel.y * c - rel.z * s;
-    float rz = rel.y * s + rel.z * c;
-    pos.y = aPivot.y + ry;
-    pos.z = aPivot.z + rz;
-
-    float ny = n.y * c - n.z * s;
-    float nz = n.y * s + n.z * c;
-    n.y = ny;
-    n.z = nz;
-  }
-
-  // Subtle gait bounce for head & torso
-  float bounce = abs(sin(phase)) * 0.032 * amp;
-  if (part < 2.5) {
-    pos.y += bounce;
-  }
+  vec4 local = vec4(position, 1.0);
+  vec3 pos = vec3(dot(rows[0], local), dot(rows[1], local), dot(rows[2], local));
+  vec3 n = vec3(dot(rows[0].xyz, normal), dot(rows[1].xyz, normal), dot(rows[2].xyz, normal));
 
   vec4 worldPos = m * vec4(pos, 1.0);
-  mat3 basis = mat3(m);
-  vec3 colSq = max(
-    vec3(0.0000001),
-    vec3(
-      dot(basis[0], basis[0]),
-      dot(basis[1], basis[1]),
-      dot(basis[2], basis[2])
-    )
-  );
-
   vPoint = worldPos.xyz;
-  vForm = normalize(basis * (n / colSq));
-  vLocalPos = position;
-  vPart = aPart;
-  vCoat = aInstCoat;
-  vPants = aInstPants;
+  vForm = normalize(mat3(m) * n); // instances scale uniformly
+  // Convert Blender linear vertex color to approximate sRGB to match wash.frag palette math.
+  vTint = pow(max(color, vec3(0.0)), vec3(1.0 / 2.2));
 
   gl_Position = projectionMatrix * viewMatrix * worldPos;
 }

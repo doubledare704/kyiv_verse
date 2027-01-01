@@ -12,6 +12,7 @@ import {
   type ParsedRoadTile,
   type RoadGraph,
 } from '../traffic/RoadGraph.ts';
+import { STRIDE_RAD_PER_METER } from './walkCycle.ts';
 
 export const PEDESTRIAN_MAX_AGENTS = 300;
 export const PEDESTRIAN_FIXED_DT = 0.05; // 20 Hz independent fixed step
@@ -30,7 +31,6 @@ export const PED_SPAWN_MIN_SPACING = 1.8;
 
 const SPAWN_MIN_DIST = 14;
 const DESPAWN_PADDING = 65;
-const STRIDE_RAD_PER_METER = 4.6;
 const DODGE_LERP_RATE = 6.5;
 const ROAD_GRID_CELL = 32;
 const MIN_PEDESTRIAN_LANE_LENGTH = 16;
@@ -77,8 +77,8 @@ export interface PedestrianAgent {
   prevWalkPhase: number;
   strideAmp: number;
   heightScale: number;
-  coatColorIdx: number;
-  pantsColorIdx: number;
+  /** Which person this walker looks like; the renderer wraps it over the bodies it has. */
+  bodyIdx: number;
   readonly prevPos: MutableVec3;
   readonly currPos: MutableVec3;
   prevYaw: number;
@@ -153,8 +153,7 @@ function createAgent(): PedestrianAgent {
     prevWalkPhase: 0,
     strideAmp: 1,
     heightScale: 1,
-    coatColorIdx: 0,
-    pantsColorIdx: 0,
+    bodyIdx: 0,
     prevPos: { x: 0, y: 0, z: 0 },
     currPos: { x: 0, y: 0, z: 0 },
     prevYaw: 0,
@@ -755,7 +754,7 @@ export class PedestrianSimulation {
           a.currPos.y = a.prevPos.y;
           a.currPos.z = a.prevPos.z;
           a.currYaw = Math.atan2(-(laneDirX * a.direction), -(laneDirZ * a.direction));
-          a.walkPhase += stepDist * STRIDE_RAD_PER_METER;
+          a.walkPhase += (stepDist * STRIDE_RAD_PER_METER) / a.heightScale;
           a.strideAmp = Math.max(0.3, Math.min(1.0, effectiveSpeed / PEDESTRIAN_MAX_SPEED));
           return;
         }
@@ -765,9 +764,9 @@ export class PedestrianSimulation {
     a.currPos.x = candX;
     a.currPos.y = this.sidewalkHeight(candX, this.scratchPos.y, candZ);
     a.currPos.z = candZ;
-    // Humanoid geometry faces -Z forward (matches vehicle convention).
+    // Pedestrian meshes face -Z forward (matches vehicle convention).
     a.currYaw = Math.atan2(-moveX, -moveZ);
-    a.walkPhase += stepDist * STRIDE_RAD_PER_METER;
+    a.walkPhase += (stepDist * STRIDE_RAD_PER_METER) / a.heightScale;
     a.strideAmp = Math.max(0.3, Math.min(1.0, effectiveSpeed / PEDESTRIAN_MAX_SPEED));
   }
 
@@ -871,7 +870,7 @@ export class PedestrianSimulation {
     const sampledY = this.groundHeightFn ? this.groundHeightFn(a.currPos.x, a.currPos.z) : null;
     a.currPos.y = sampledY !== null ? sampledY : a.plazaGroundY;
     a.currYaw = Math.atan2(-dirX, -dirZ);
-    a.walkPhase += stepDist * STRIDE_RAD_PER_METER;
+    a.walkPhase += (stepDist * STRIDE_RAD_PER_METER) / a.heightScale;
     a.strideAmp += (Math.min(1, a.speed / PEDESTRIAN_MAX_SPEED) - a.strideAmp) * Math.min(1, dt * 8);
   }
 
@@ -1008,8 +1007,7 @@ export class PedestrianSimulation {
       slot.prevWalkPhase = slot.walkPhase;
       slot.strideAmp = 0.85;
       slot.heightScale = 0.90 + this.rand() * 0.18;
-      slot.coatColorIdx = Math.floor(this.rand() * 12);
-      slot.pantsColorIdx = Math.floor(this.rand() * 6);
+      slot.bodyIdx = Math.floor(this.rand() * 12);
       slot.prevPos.x = sx;
       slot.prevPos.y = groundY;
       slot.prevPos.z = sz;
@@ -1107,8 +1105,7 @@ export class PedestrianSimulation {
       slot.prevWalkPhase = slot.walkPhase;
       slot.strideAmp = Math.max(0.3, Math.min(1.0, slot.speed / PEDESTRIAN_MAX_SPEED));
       slot.heightScale = 0.90 + this.rand() * 0.18;
-      slot.coatColorIdx = Math.floor(this.rand() * 12);
-      slot.pantsColorIdx = Math.floor(this.rand() * 6);
+      slot.bodyIdx = Math.floor(this.rand() * 12);
       slot.prevPos.x = sx;
       slot.prevPos.y = sy;
       slot.prevPos.z = sz;

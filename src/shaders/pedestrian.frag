@@ -7,9 +7,7 @@ uniform highp sampler2DArray weave;
 uniform vec4 lantern[6], flare[6];
 uniform int lightCount;
 
-varying vec3 vPoint, vForm, vLocalPos;
-varying vec2 vPart;
-varying vec4 vCoat, vPants;
+varying vec3 vPoint, vForm, vTint;
 
 vec3 pedAir(vec3 rgb, vec3 worldPoint) {
   vec3 rayB = worldPoint - cameraPosition;
@@ -45,27 +43,7 @@ void main() {
   vec3 N = normalize(vForm);
   if (!gl_FrontFacing) N = -N;
 
-  float part = vPart.x;
-  vec3 skin = mix(vec3(0.82, 0.66, 0.56), vec3(0.72, 0.56, 0.45), fract(vCoat.r * 5.3 + vPants.b * 3.1));
-  vec3 hair = mix(vec3(0.16, 0.12, 0.10), vec3(0.38, 0.28, 0.18), fract(vCoat.g * 7.7 + vPants.r * 2.9));
-
-  vec3 base = vCoat.rgb;
-  if (part < 0.5) {
-    // Head: skin on face/lower half, hair cap on top/back
-    float cap = smoothstep(1.65, 1.70, vLocalPos.y);
-    base = mix(skin, hair, max(cap, smoothstep(0.06, 0.11, vLocalPos.z)));
-  } else if (part < 1.5) {
-    // Torso coat/jacket with subtle vertical AO near waist
-    base = vCoat.rgb * mix(0.80, 1.0, smoothstep(0.86, 1.24, vLocalPos.y));
-  } else if (part < 2.5) {
-    // Arms: coat sleeve with skin hand tip
-    float hand = 1.0 - smoothstep(0.86, 0.95, vLocalPos.y);
-    base = mix(vCoat.rgb * 0.93, skin, hand);
-  } else {
-    // Legs: pants with dark footwear at the bottom
-    float shoe = 1.0 - smoothstep(0.07, 0.12, vLocalPos.y);
-    base = mix(vPants.rgb, vec3(0.12, 0.11, 0.12), shoe);
-  }
+  vec3 base = vTint;
 
   // Painterly weave & brush wash breakup matching wash.frag / vehicle.frag
   vec3 an = abs(N);
