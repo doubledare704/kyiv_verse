@@ -540,6 +540,34 @@ async function bootstrap(): Promise<void> {
 
   // Rapier indexes new static colliders on step, including the spawn roof.
   physics.step(DEFAULT_CORE_CONFIG.fixedDt);
+  const dropHeight = spawnPoint.y;
+  const resolveMetroGround = (x: number, z: number): Vec3 => {
+    const offsets: readonly (readonly [number, number])[] = [
+      [0, 0],
+      [8, 0],
+      [-8, 0],
+      [0, 8],
+      [0, -8],
+    ];
+    let fallback: Vec3 | null = null;
+    for (const [ox, oz] of offsets) {
+      const px = x + ox;
+      const pz = z + oz;
+      const down = { x: 0, y: -1, z: 0 };
+      const hit = physics.raycast({ x: px, y: 240, z: pz }, down, 340);
+      if (!hit) continue;
+      const top = { x: px, y: hit.point.y + 0.12, z: pz };
+      // Landmark paving is tagged as building: it is still ground when the terrain lies right under it.
+      const paving = (): boolean =>
+        physics.raycast({ x: px, y: top.y - 0.17, z: pz }, down, 1)?.surfaceTag === 'terrain';
+      if (hit.surfaceTag === 'terrain' || paving()) return top;
+      fallback ??= top;
+    }
+    return fallback ?? { x, y: dropHeight, z };
+  };
+
+  // The manifest spawn is the Khreshchatyk metro mark: stand the player on the ground there.
+  if (loadedKyivWorld) spawnPoint = resolveMetroGround(spawnPoint.x, spawnPoint.z);
   const player = new SwingController(physics, spawnPoint, Math.PI);
   if (loadedWorldBounds) {
     player.setWorldBounds(loadedWorldBounds);
@@ -553,12 +581,19 @@ async function bootstrap(): Promise<void> {
   let prevMode: PlayerMode = player.getSnapshot().mode;
   let prevWebActive = false;
 
-  const resetSession = (): void => {
-    player.reset(spawnPoint, Math.PI);
-    springCamera.reset({ yaw: Math.PI, pitch: 0.12, position: spawnPoint });
+  const placePlayer = (position: Vec3, yaw: number): void => {
+    player.reset(position, yaw);
+    springCamera.reset({ yaw, pitch: 0.12, position });
     soundscape.reset();
     prevMode = player.getSnapshot().mode;
     prevWebActive = false;
+  };
+
+  let closestMetro = findNearestMetroStation(spawnPoint.x, spawnPoint.z, Infinity)!.station;
+  // Reset returns to the metro closest to the player. The dev blockout has no city to travel across.
+  const resetSession = (): void => {
+    if (loadedKyivWorld) travelTo(closestMetro);
+    else placePlayer(spawnPoint, Math.PI);
   };
 
   const touchRoot = document.getElementById('touch-controls');
@@ -580,29 +615,39 @@ async function bootstrap(): Promise<void> {
 
   let isTeleporting = false;
   let currentNearbyMetro: MetroStation | null = null;
-  const resolveMetroGround = (x: number, z: number): Vec3 => {
-    const offsets: readonly (readonly [number, number])[] = [
-      [0, 0],
-      [8, 0],
-      [-8, 0],
-      [0, 8],
-      [0, -8],
-    ];
-    let fallback: Vec3 | null = null;
-    for (const [ox, oz] of offsets) {
-      const px = x + ox;
-      const pz = z + oz;
-      const hit = physics.raycast({ x: px, y: 240, z: pz }, { x: 0, y: -1, z: 0 }, 340);
-      if (hit) {
-        if (hit.surfaceTag === 'terrain') {
-          return { x: px, y: hit.point.y + 0.12, z: pz };
+  const travelTo = (station: MetroStation): void => {
+    if (isTeleporting) return;
+    isTeleporting = true;
+    metroMenu.close();
+    inputRig.reset();
+    void (async () => {
+      try {
+        soundscape.playMetroChime();
+        await metroMenu.fadeOut(station);
+        if (stream) {
+          await Promise.race([
+            stream.ensureLoadedAt(station.x, station.z),
+            new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
+          ]);
         }
-        if (!fallback) {
-          fallback = { x: px, y: hit.point.y + 0.12, z: pz };
-        }
+        physics.step(DEFAULT_CORE_CONFIG.fixedDt);
+        const targetPos = resolveMetroGround(station.x, station.z);
+        // Look through the gate from the pedestrian promenade.
+        const yaw = station.id === 'zoloti_vorota' ? 0.35 : Math.PI;
+        placePlayer(targetPos, yaw);
+        stream?.update(targetPos);
+        chunkLoader?.updateDetails(targetPos);
+        envStreamer?.update(targetPos, 0, 0);
+        propStreamer?.update(targetPos, 0, 0);
+        parkedStreamer?.update(targetPos, 0, 0);
+        trafficStreamer?.update(targetPos, 0, 0);
+        envColliders?.update(targetPos);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
+        await metroMenu.fadeIn();
+      } finally {
+        isTeleporting = false;
       }
-    }
-    return fallback ?? { x, y: spawnPoint.y, z };
+    })();
   };
 
   const metroMenu = new MetroMenu(
@@ -611,44 +656,7 @@ async function bootstrap(): Promise<void> {
       overlay: document.getElementById('metro-menu'),
       fade: document.getElementById('teleport-fade'),
     },
-    (station) => {
-      if (isTeleporting) return;
-      isTeleporting = true;
-      metroMenu.close();
-      inputRig.reset();
-      void (async () => {
-        try {
-          soundscape.playMetroChime();
-          await metroMenu.fadeOut(station);
-          if (stream) {
-            await Promise.race([
-              stream.ensureLoadedAt(station.x, station.z),
-              new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
-            ]);
-          }
-          physics.step(DEFAULT_CORE_CONFIG.fixedDt);
-          const targetPos = resolveMetroGround(station.x, station.z);
-          // Look through the gate from the pedestrian promenade.
-          const yaw = station.id === 'zoloti_vorota' ? 0.35 : Math.PI;
-          player.reset(targetPos, yaw);
-          springCamera.reset({ yaw, pitch: 0.12, position: targetPos });
-          soundscape.reset();
-          stream?.update(targetPos);
-          chunkLoader?.updateDetails(targetPos);
-          envStreamer?.update(targetPos, 0, 0);
-          propStreamer?.update(targetPos, 0, 0);
-          parkedStreamer?.update(targetPos, 0, 0);
-          trafficStreamer?.update(targetPos, 0, 0);
-          envColliders?.update(targetPos);
-          prevMode = player.getSnapshot().mode;
-          prevWebActive = false;
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
-          await metroMenu.fadeIn();
-        } finally {
-          isTeleporting = false;
-        }
-      })();
-    },
+    travelTo,
   );
 
   // Capture Tab before InputRig so proximity-gated Metro menu toggles cleanly
@@ -886,7 +894,7 @@ async function bootstrap(): Promise<void> {
   const hudSpan = document.querySelector('#hud > span');
   if (hudSpan) {
     hudSpan.innerHTML =
-      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>F</kbd> zip · <kbd>X</kbd> trick · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>U</kbd> mute · <kbd>B</kbd> music · <kbd>R</kbd> reset';
+      'Click to look · <kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>E</kbd> swing · <kbd>F</kbd> zip · <kbd>X</kbd> trick · <kbd>Space</kbd> jump · <kbd>Q</kbd> dive · <kbd>T</kbd> metro · <kbd>N</kbd> night · <kbd>V</kbd> season · <kbd>G</kbd> quality · <kbd>M</kbd> map · <kbd>C</kbd> character · <kbd>U</kbd> mute · <kbd>B</kbd> music · <kbd>R</kbd> nearest metro';
   }
 
   const traversalToastEl = document.getElementById('traversal-toast');
@@ -1003,9 +1011,7 @@ async function bootstrap(): Promise<void> {
     if (event.repeat) {
       return;
     }
-    if (event.code === 'KeyR') {
-      resetSession();
-    } else if (event.code === 'KeyN') {
+    if (event.code === 'KeyN') {
       toggleNight();
     } else if (event.code === 'KeyV') {
       cycleSeason();
@@ -1026,7 +1032,7 @@ async function bootstrap(): Promise<void> {
   let invertLook = false;
   const onOff = (value: boolean): string => (value ? 'ON' : 'OFF');
   const menuActions: readonly MenuAction[] = [
-    { label: () => 'Reset position', run: resetSession, closes: true },
+    { label: () => 'Go to nearest metro', run: resetSession, closes: true },
     { label: () => 'Change map view', run: () => minimap.cycleMode() },
     {
       label: () => `Hero: ${characterList[activeCharacterIdx]?.name ?? '…'}`,
@@ -1248,12 +1254,13 @@ async function bootstrap(): Promise<void> {
       }
 
       const playerSnap = player.getSnapshot();
-      const nearestMetro = findNearestMetroStation(
+      const nearest = findNearestMetroStation(
         playerSnap.position.x,
         playerSnap.position.z,
-        24,
-      );
-      currentNearbyMetro = nearestMetro ? nearestMetro.station : null;
+        Infinity,
+      )!;
+      closestMetro = nearest.station;
+      currentNearbyMetro = nearest.distance <= 24 ? nearest.station : null;
       metroMenu.setNearbyStation(currentNearbyMetro);
       metroMarkerView.update(
         playerSnap.position.x,

@@ -2,9 +2,9 @@
   "version": 1,
   "dracoDecoderPath": "/draco/",
   "spawnPoint": {
-    "x": 0,
+    "x": -163,
     "y": 140,
-    "z": 0
+    "z": -244.9
   },
   "chunks": [
     {
@@ -203,7 +203,7 @@
         },
         "max": {
           "x": 173,
-          "y": 58,
+          "y": 57,
           "z": -1407
         }
       },

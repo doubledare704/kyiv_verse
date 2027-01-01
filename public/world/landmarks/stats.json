@@ -2185,23 +2185,23 @@
   },
   "hp_poshtova_sahaidachnoho": {
     "lod0": {
-      "triangles": 103859,
-      "kB": 765.8,
-      "materials": 21
+      "triangles": 126663,
+      "kB": 961.6,
+      "materials": 25
     },
     "lod1": {
-      "triangles": 15911,
-      "kB": 159.8,
-      "materials": 21
+      "triangles": 22617,
+      "kB": 238.2,
+      "materials": 24
     },
     "lod2": {
-      "triangles": 961,
-      "kB": 22.5,
-      "materials": 8
+      "triangles": 2721,
+      "kB": 47.4,
+      "materials": 12
     },
     "collider": {
-      "triangles": 893,
-      "kB": 16.5
+      "triangles": 1017,
+      "kB": 18.0
     }
   },
   "hp_volodymyrskyi": {
