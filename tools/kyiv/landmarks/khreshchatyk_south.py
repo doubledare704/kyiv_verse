@@ -3,7 +3,7 @@
 import math
 import random
 
-from khreshchatyk_kit import (AWNING, BLACK, BROWN, CERAMIC, GLASS_PANE, LIT, OCHRE, PINK, RED, SAND,
+from khreshchatyk_kit import (AWNING, BLACK, BRICK, BROWN, CERAMIC, GLASS_PANE, LIT, OCHRE, PINK, RED, SAND,
                               WHITE, pilasters, plan, shopfront, surrounds)
 from kit import (GLASS, MASONRY, PALETTE, WINDOW, Frame, Part, cells, clip, dentils, dist, edges, elevation, ground,
                  lerp, offset, oriented)
@@ -964,7 +964,7 @@ def pylon(p, x, z, y0, y1, r, mat):
                    (0, y1 + 1.5)], 12, mat, False)
 
 
-H27 = 58.1
+H27, T27 = 58.1, 75.0  # street and podium roof, which stands a storey above the lane behind the house
 F27 = Frame((-238.1, 75.3), (-246.6, 119.0))
 
 
@@ -976,13 +976,13 @@ def tower_27(grow=0.0):
 def house_27(p):
     """Rose granite podium with rock-faced piers, ceramic tower with carved corner bays above."""
     ring, D, f = tidy(plan(114571981)), H27, F27
-    L, T = f.length, D + 9.4
+    L, T, M = f.length, T27, D + 8.5
     front, north, south = seg(ring, -242, 97), seg(ring, -226, 77.7), seg(ring, -236, 121)
     # Podium front: two shop bays and the entrance between rusticated piers.
     piers = [(0, 7.6), (15.6, 18.0), (26.4, 28.8), (36.8, L)]
     shops = [(7.6, 15.6), (18.0, 26.4), (28.8, 36.8)]
     for u0, u1 in piers:
-        quad(p, f, u0, u1, lowest(f.plan(u0), f.plan(u1)), T, PORPHYRY)
+        quad(p, f, u0, u1, lowest(f.plan(u0), f.plan(u1)), M, PORPHYRY)
         a, b = max(u0, 2.6), min(u1, L - 2.6)
         y0 = min(ground(*f.plan(u0, 0.3)), ground(*f.plan(u1, 0.3)))
         if b - a < 3:
@@ -1000,11 +1000,11 @@ def house_27(p):
         low = lowest(f.plan(u0), f.plan(u1))
         a, b = u0 + 0.3, u1 - 0.3
         if p.lod == 2:
-            quad(p, f, u0, u1, low, T, PORPHYRY)
+            quad(p, f, u0, u1, low, M, PORPHYRY)
             pane(p, f, a, b, y0 + 0.2, D + 4.6, 0.04, 3)
             pane(p, f, a, b, D + 5.6, D + 7.9, 0.04, 3)
             continue
-        p.openings(f, u0, u1, low, T, [(a, b)], [(y0 + 0.1, D + 4.6), (D + 5.5, D + 8.0)], PORPHYRY, 0.7, reveal=PORPHYRY)
+        p.openings(f, u0, u1, low, M, [(a, b)], [(y0 + 0.1, D + 4.6), (D + 5.5, D + 8.0)], PORPHYRY, 0.7, reveal=PORPHYRY)
         cuts = [a, a + (b - a) * 0.27, a + (b - a) * 0.73, b]
         if p.lod == 0:
             for u in cuts:
@@ -1036,21 +1036,33 @@ def house_27(p):
         else:
             p.box(f, a, b, D + 4.6, D + 5.4, 0, 0.1, BLACK, "b")
             words(p, "ГРАНД ГАЛЕРЕЯ", f, (u0 + u1) / 2, D + 4.82, 0.38, LIT, 0.14)
+    upper = lambda cols: (M, T, cols, M + 1.5, M + 5.0, "arch")
+    facade(p, f, 0, L, [upper(cells(2.8, L - 2.8, 11, 1.7))], PORPHYRY, PORPHYRY)
+    rocks(p, f, 2.6, L - 2.6, T - 2.9, T - 1.4, PORPHYRY)
     for e in (north, south):
         g = Frame(*e)
         low = lowest(*e)
         cols = cells(3.0, g.length - 3.4, 6, 1.3) if e == north else cells(12.5, g.length - 1.5, 3, 1.3)
-        facade(p, g, 0, g.length, [(low, D + 4.6, cols, D + 1.6, D + 3.8, "arch"), (D + 4.6, T, cols, D + 5.6, D + 7.6, None)], PORPHYRY)
+        facade(p, g, 0, g.length, [(low, D + 4.6, cols, D + 1.6, D + 3.8, "arch"), (D + 4.6, M, cols, D + 5.6, D + 7.6, None), upper(cols)], PORPHYRY, PORPHYRY)
         if e == north:
             rocks(p, g, 14, g.length - 2.6, D + 0.4, D + 1.5, PORPHYRY)
+            rocks(p, g, 0.4, g.length - 2.6, T - 2.9, T - 1.4, PORPHYRY)
+    # Plastered back to the lane, which falls along it: cellar windows, then the floor under the terrace.
     rear = edges(ring)[(edges(ring).index(south) + 1) % 4]
-    p.wall(*rear, lowest(*rear), T, PORPHYRY)
+    g = Frame(*rear)
+    cols = cells(1.5, g.length - 1.5, 13, 1.2)
+    facade(p, g, 0, g.length, [(lowest(*rear), 70.6, cols, 68.1, 69.7, None), (70.6, T, cols, 71.9, 73.5, None)], PINK, WHITE, None, 0.2)
+    if p.lod == 0:
+        for u, y in ((4.2, 71.2), (7.4, 68.9), (14.3, 72.0), (21.0, 71.2), (24.2, 72.0), (30.8, 72.2)):
+            p.box(g, u - 0.45, u + 0.45, y, y + 0.65, 0, 0.4, WHITE, "b")
+        p.beam(g(3.0, 70.3, 0.1), g(33.0, 73.9, 0.1), 0.08, OCHRE)
     p.cap(ring, T, BASALT)
-    for e in (front, north, south):
+    for e in (front, north, south, rear):
         g = Frame(*e)
-        ledge(p, g, 0, g.length, D + 8.0, 0.4, 0.3, PORPHYRY)
-        corbels(p, g, 0.2, g.length - 0.2, D + 8.42, 0.85, 0.34, 0.45, 0.5, PORPHYRY)
-        ledge(p, g, 0, g.length, D + 8.9, 0.5, 0.75, PORPHYRY)
+        if e != rear:
+            ledge(p, g, 0, g.length, D + 8.0, 0.4, 0.3, PORPHYRY)
+        corbels(p, g, 0.2, g.length - 0.2, T - 0.98, 0.85, 0.34, 0.45, 0.5, PORPHYRY)
+        ledge(p, g, 0, g.length, T - 0.5, 0.5, 0.75, PORPHYRY)
         balusters(p, g, 0.3, g.length - 0.3, T, 1.05, PORPHYRY, -0.05, 0.52, 3.2)
     for u in (1.3, L - 1.3):
         pylon(p, *f.plan(u, -0.7), D - 2, T - 0.4, 1.6, PORPHYRY)
@@ -1173,8 +1185,21 @@ def house_27a(p):
         (4.6, 9.8, "shop", dict(fascia=PINK, sign="ПРОДУКТИ", size=0.5)), (9.8, 12.9, "shop", dict(fascia=RED, sign="ЗЛАГОДА", ink=WHITE, size=0.32, door=True)),
         (12.9, 16.3, "gap", dict(top=gate[4], mat=BROWN)), (16.3, L, "shop", dict(mat=WHITE, fascia=BLACK, sign="ШОКОЛАД", size=0.25))])
     tunnel(p, gate, PINK)
+    words(p, "REDLION", f, (gate[1][0] + gate[1][1]) / 2, D + 4.55, 0.5, RED, 0.25)
     backs(p, annex, (front,), top, PINK, D + 5.4, 3.6, [(-247, 144), (-249, 161.4)], gate)
-    slope_roof(p, annex, top, 2.5, 1.2, BASALT)
+    slope_roof(p, annex, top, 2.5, 1.2, AWNING)
+    # Entrance of the club from the yard, beside the passage.
+    g = Frame(*gate[2])
+    y = ground(*g.plan(9.4, 0.5)) + 0.28
+    ledge(p, g, 0, g.length, top - 0.4, 0.4, 0.4, WHITE)
+    corbels(p, g, 0.1, g.length - 0.1, top - 0.9, 0.5, 0.2, 0.5, 0.25, WHITE)
+    ledge(p, g, 0, g.length, D + 4.9, 0.3, 0.25, WHITE)
+    quad(p, g, gate[3][1] + 0.4, g.length, y - 1, D + 4.9, BRICK, 0.04)
+    quad(p, g, 8.4, 10.4, y, y + 2.5, BLACK, 0.07)
+    for u in (7.9, 10.4):
+        p.box(g, u, u + 0.5, y, y + 2.8, 0, 0.3, WHITE, "bu")
+    p.box(g, 7.7, 11.1, y + 2.8, y + 3.2, 0, 0.45, WHITE, "b")
+    words(p, "RED LION", g, 9.4, y + 3.35, 0.5, RED, 0.3)
 
 
 F29 = Frame((-253.8, 160.6), (-267.2, 229.7))
@@ -1247,7 +1272,18 @@ def house_29(p):
             p.text("ROSHEN", f, 60.2, y + 3.75, 0.95, LIT, 0.12, 1.55)
     x, z = f.plan(L - 1.5, -1.5)
     pylon(p, x, z, 57, T - 0.55, 2.0, BASALT)
-    backs(p, ring, (front, south), T, BASALT, 63.5, 3.4, [(-249, 161.6)])
+    # The yard side is plain: white ground floor, ceramic above. Number 27-A hides half of the north end.
+    party = seg(ring, -249, 161.6)
+    for e in edges(ring):
+        if e in (front, south):
+            continue
+        g = Frame(*e)
+        cols = [c for c in cells(0.3, g.length - 0.3, max(1, round(g.length / 3.1)), 1.25) if e != party or c[1] < 12.2]
+        facade(p, g, 0, g.length, [(lowest(*e), 63.6, cols, 61.1, 62.9, None), (63.6, T, cols, 65.0, 67.0, None)], CERAMIC, CERAMIC, None, 0.2)
+        if p.lod < 2:
+            for a, b in zip([0, *(c[1] for c in cols)], [*(c[0] for c in cols), g.length]):
+                quad(p, g, a, b, lowest(*e), 63.3, WHITE, 0.03)
+        ledge(p, g, 0, g.length, 63.4, 0.35, 0.2, CERAMIC)
     p.cap(ring, T, BASALT)
     # Residential block set back behind the terrace.
     block, pitch = block_29(), 3.15
@@ -1293,8 +1329,8 @@ def kh_lower_odd(lod):
 def kh_lower_odd_collider():
     p = Part("kh_lower_odd_collider", 2)
     m = "landmark_concrete"
-    hull(p, tidy(plan(114571981)), H27 + 9.4)
-    p.prism(tower_27(), H27 + 9.4, H27 + 35.6, m, m)
+    hull(p, tidy(plan(114571981)), T27)
+    p.prism(tower_27(), T27, T27 + 26.2, m, m)
     ring, annex = rings_27a()
     hull(p, ring, 71.0)
     hull(p, annex, 66.1, gate_27a())

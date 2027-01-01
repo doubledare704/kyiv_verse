@@ -67,6 +67,7 @@ import {
   PublicTransportSimulation,
   TransitLibraryLoader,
   fetchTransitRoutes,
+  fetchTrolleyPoles,
 } from './world/traffic/PublicTransport';
 import { PlatformClearance, tramPlatforms } from './world/traffic/TramPlatforms';
 import { TrafficSimulation } from './world/traffic/TrafficSimulation';
@@ -838,8 +839,9 @@ async function bootstrap(): Promise<void> {
           try {
             const trLoader = new TransitLibraryLoader('/draco/');
             transitLibLoader = trLoader;
-            const [transitRoutes, transitLib] = await Promise.all([
+            const [transitRoutes, trolleyPoles, transitLib] = await Promise.all([
               fetchTransitRoutes('/world/traffic/transit_routes.bin'),
+              fetchTrolleyPoles('/world/traffic/trolley_poles.bin'),
               trLoader.loadLibrary('/environment/transit/catalog.json'),
             ]);
             const trSim = new PublicTransportSimulation(
@@ -854,6 +856,7 @@ async function bootstrap(): Promise<void> {
               clearance,
               pipeline.sharedUniforms,
               UI_QUALITY_ORDER[qualityIdx] ?? 'high',
+              trolleyPoles,
             );
             vColliders.setTransitCatalog(transitLib.catalog);
             transitSim = trSim;

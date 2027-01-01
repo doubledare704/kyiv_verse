@@ -3,17 +3,17 @@
   "tileSize": 2100,
   "cellGrid": 10,
   "cellSize": 210,
-  "totalProps": 188231,
-  "totalLamps": 144529,
-  "totalBytes": 3218864,
+  "totalProps": 188230,
+  "totalLamps": 144530,
+  "totalBytes": 3218848,
   "kindCounts": {
-    "lamp_residential": 97857,
+    "lamp_residential": 97858,
     "lamp_avenue_single": 31803,
-    "zebra_crossing": 10371,
-    "sign_crossing": 10255,
+    "zebra_crossing": 10370,
+    "sign_crossing": 10254,
     "bench_park": 10265,
     "lamp_park": 9057,
-    "lamp_historic": 5393,
+    "lamp_historic": 5383,
     "trash_bin": 4319,
     "bus_stop_glass": 2684,
     "playground": 1503,
@@ -31,7 +31,7 @@
     "sign_oneway": 20,
     "sign_priority": 19,
     "sign_speed": 10,
-    "lamp_khreshchatyk": 241
+    "lamp_khreshchatyk": 251
   },
   "tiles": [
     {
@@ -41,9 +41,9 @@
       "maxX": 1050,
       "maxZ": 1050,
       "url": "/world/environment/props_center.bin",
-      "bytes": 59856,
-      "propCount": 3689,
-      "lampCount": 2129
+      "bytes": 59840,
+      "propCount": 3688,
+      "lampCount": 2130
     },
     {
       "id": "grid_-10_-1",

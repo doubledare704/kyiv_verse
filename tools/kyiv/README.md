@@ -115,6 +115,22 @@ replace from the center files, places furniture, trees and parked cars, and writ
 repeated. Run the first again after regenerating the center tile, road graph, props, vegetation or parking.
 Sources and approximations are in [khreshchatyk-references.md](../../docs/khreshchatyk-references.md).
 
+### Hillside at number 25
+
+```sh
+python tools/kyiv/druzhba_ground.py
+blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- kh_metro_side kh_lower_odd kh_yard_27
+python tools/kyiv/environment/grade_roads.py
+```
+
+The elevation grid is too coarse for the drive, the stairs and the forecourt between numbers 23 and 27, and for the lane
+from there behind number 27 to the arch of 27-A. The first step gives the released center and khreshchatyk files the
+levels in `landmarks/druzhba.py`, which the model reads too, and moves what stands there. It also drops the generic
+shells of 27-B and the police house, which `landmarks/khreshchatyk_yards.py` models together with the walls, fences and
+small houses on the lane. Run it once after `khreshchatyk.py`; it stops if the levels are already in place. To change a
+level, restore those files, edit `druzhba.py` and repeat all three. Plan positions come from OpenStreetMap, levels from
+street photographs and step counts, so they are estimates.
+
 ## Palats Sportu and Olimpiiska
 
 ```sh
@@ -188,7 +204,9 @@ python tools/kyiv/environment/grade_roads.py
 Cars, buses and trolleybuses follow baked (x, y, z) polylines, they do not feel the ground. Run this last, after any change
 to the tiles, the road graph, the transit routes, parking, vegetation or street props. It reads the drawn terrain and road
 ribbons back, lays ribbons that miss the terrain on it, adds lane points where the grade bends, keeps the decks of the
-modeled bridges with their approaches and seats the parked cars, trees and street props. A bridge that is not modeled has no
+modeled bridges with their approaches and seats the parked cars, trees and street props. Last, `roadside.py`
+moves lamps, signs, traffic lights, shelters, benches and the like off the asphalt and stands the trolleybus poles beside it, clear of lanes, buildings,
+trees and parked cars. It can also run on its own. A bridge that is not modeled has no
 deck, so its lanes run on the ribbon along the ground. A long ramp that a bridge model lacks is laid on the street and cut
 from the deck, so cars leave traffic at the end of that deck. It can be repeated. Pedestrians take the height of the footway
 from the colliders while they walk.

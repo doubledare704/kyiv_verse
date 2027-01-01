@@ -58,6 +58,17 @@ export function poleAudit(csv: string): (x: number, z: number) => PoleStatus {
   return (x, z) => findings.get(key(x, z)) ?? 'pending';
 }
 
+/** Mapped point of a light that stands beside the road, from tools/kyiv/environment/roadside.py. Other lights keep theirs. */
+export function mappedPoles(csv: string): (x: number, z: number) => readonly [number, number] {
+  const key = (x: number, z: number) => Math.round(x * 100) + ',' + Math.round(z * 100);
+  const points = new Map<string, readonly [number, number]>();
+  for (const row of csv.trim().split('\n').slice(1)) {
+    const [x, z, mappedX, mappedZ] = row.split(',').map(Number);
+    points.set(key(x!, z!), [mappedX!, mappedZ!]);
+  }
+  return (x, z) => points.get(key(x, z)) ?? [x, z];
+}
+
 export function cautionLens(status: PoleStatus, time: number): number {
   if (status === 'pending' || status === 'construction') return -1;
   return time % 1 < 0.5 ? 2 : -1;

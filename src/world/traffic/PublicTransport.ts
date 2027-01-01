@@ -162,6 +162,15 @@ export async function fetchTransitRoutes(url: string): Promise<ParsedTransitRout
   return parseTransitBinary(await res.arrayBuffer());
 }
 
+/** Six floats per pole, see tools/kyiv/environment/roadside.py. */
+export async function fetchTrolleyPoles(url: string): Promise<Float32Array> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch trolley poles: ${res.status}`);
+  }
+  return new Float32Array(await res.arrayBuffer());
+}
+
 export interface TransitGeometrySet {
   readonly catalog: TransitCatalog;
   readonly lod0: readonly THREE.BufferGeometry[];

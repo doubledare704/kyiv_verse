@@ -13,10 +13,12 @@ import {
 import type { PropGeometrySet } from '../world/environment/StreetPropLoader.ts';
 import type { LaneRef, RoadGraph } from '../world/traffic/RoadGraph.ts';
 import audit from '../../docs/environment/phase6d/signals.csv?raw';
-import { cautionLens, laneSignal, poleAudit, type PoleStatus } from '../world/traffic/TrafficSignals.ts';
+import movedSignals from '../world/traffic/movedSignals.csv?raw';
+import { cautionLens, laneSignal, mappedPoles, poleAudit, type PoleStatus } from '../world/traffic/TrafficSignals.ts';
 import type { SharedWashUniforms } from './types.ts';
 
 const classifyPole = poleAudit(audit);
+const mappedPole = mappedPoles(movedSignals);
 const SIGNAL_KIND = 5;
 const CROSSING = -4;
 const POOL_CAPS = {
@@ -257,8 +259,9 @@ export class StreetPropRenderer {
           this.scratchPos.set(x, y, z);
           let facing = tile.propYaw[i]!;
           if (kind === SIGNAL_KIND) {
-            const status = classifyPole(x, z);
-            const approach = status === 'pending' ? graph?.matchSignal(x, z, facing) : null;
+            const [mappedX, mappedZ] = mappedPole(x, z);
+            const status = classifyPole(mappedX, mappedZ);
+            const approach = status === 'pending' ? graph?.matchSignal(mappedX, mappedZ, facing) : null;
             this.signalRefs[idx] = approach?.ref ?? status;
             facing = approach?.yaw ?? facing;
           }
