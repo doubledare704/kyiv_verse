@@ -13,7 +13,7 @@ Geometry, footprints, street centerlines, retaining walls, fences, stairs, and m
 | `hp_hrush_upper` | `hrushevskoho_podil_quarter.py`, `hrushevskoho_podil_sights.py`, `hrushevskoho_podil_blocks.py` | Upper Hrushevskoho (`z >= -420`): #28/2 Arsenalets (mint-sage brick, charcoal plinth), #26/1 Hotel Kyiv (20F concrete grid slab + podium + `ГОТЕЛЬ КИЇВ`), #22 Halperin Mansion (turquoise-teal stucco + zinc dome), #5 Verkhovna Rada (ivory neoclassical + ribbed glass dome), Mariinskyi Palace (turquoise-aqua stucco + cream trim), #12/2 Cabinet of Ministers (dark granite plinth + pale colossal colonnade). |
 | `hp_hrush_lower` | `hrushevskoho_podil_quarter.py`, `hrushevskoho_podil_sights.py` | Lower Hrushevskoho (`-860 <= z < -420`): #8/16 grey mansard corner, #6 National Art Museum of Ukraine (grey-taupe Doric temple portico, grand stone steps, seated lions), #4 cream-beige tile facade, #3 Dynamo Stadium colonnade (white Doric columns + royal blue entablature), #1 National Parliamentary Library (golden-ochre stucco + cream pilasters + dark green roof). |
 | `hp_volodymyrskyi` | `hrushevskoho_podil_quarter.py` | Volodymyrskyi Descent (`-1410 <= z < -860`): historic corridor buildings flanking the steep cobblestone descent while preserving `landmark_glass` overhead. |
-| `hp_poshtova_sahaidachnoho` | `hrushevskoho_podil_quarter.py`, `hrushevskoho_podil_sights.py` | Poshtova Square & Sahaidachnoho (`z < -1410`): Church of the Nativity of Christ (warm yellow-ochre stucco, white Doric portico, golden spire), Hotel Riviera (#15, peach stucco + dark reddish-brown granite arcade), Poshtova station (#2), Sahaidachnoho #4 (terracotta/coral-red stucco, dark maroon plinth, cream window surrounds, dark red hipped roof), #6, #11, #1. |
+| `hp_poshtova_sahaidachnoho` | `hrushevskoho_podil_quarter.py`, `hrushevskoho_podil_sights.py`, `hrushevskoho_podil_nativity.py` | Poshtova Square & Sahaidachnoho (`z < -1410`): Church of the Nativity of Christ (detailed model, see below), Hotel Riviera (#15, peach stucco + dark reddish-brown granite arcade), Poshtova station (#2), Sahaidachnoho #4 (terracotta/coral-red stucco, dark maroon plinth, cream window surrounds, dark red hipped roof), #6, #11, #1. |
 
 ## Cross-Tile Infrastructure Updates
 
@@ -68,7 +68,21 @@ All photographs were downloaded locally to scratch storage for visual inspection
 - `File:Podol 25 09 13 007.jpg` — Wadco2, CC BY-SA 3.0 — GPS `50.459685, 30.524393`, `2013-09-25 15:06:50`, wider corner view of Sahaidachnoho #4
 - `File:Podil, Kiev, Ukraine, 04070 - panoramio (228).jpg` — Maksym Kozlenko, CC BY-SA 3.0 — GPS `50.459197, 30.524600`, `2013-01-13`, heading NW across Poshtova Sq
 
+### Church of the Nativity of Christ (`hrushevskoho_podil_nativity.py`)
+Plan and heights: OpenStreetMap way `107086055` and its `building:part` ways (© OpenStreetMap contributors, ODbL).
+Facades, dome (eight round windows), bell tower, apse and fence:
+
+- `File:2013-01-13 Nativity of Christ Church, Kiev.jpg` — Maksym Kozlenko, CC BY-SA 4.0 — GPS `50.458900, 30.524900`, `2013-01-13`, road (south-west) side
+- `File:2013. Kiev 050.jpg` — Andrey Butko, CC BY-SA 3.0 — `2013-10-27`, west front and bell tower
+- `File:Kiev 029.jpg`, `File:Kiev 037.jpg` — Andrey Butko, CC BY-SA 3.0 — `2010-01-04`, apse and side
+- `File:Київ Поштова площа.jpg` — Prymasal, CC BY-SA 4.0 — GPS `50.459302, 30.525820`, `2015-06-05`, dome colour in summer
+- `File:Nativity of Christ Church, Kiev (29189220137).jpg` — Andrew Milligan sumo, CC BY 2.0 — `2018-04-28`, portico close-up
+- `File:План церкви Різдва Христового архітектор Меленський.jpg` — AnatolyPm, CC BY-SA 4.0 — Melensky's plan and side elevation
+
 ## Known Approximations
+
+- The terrain falls about 2 m across the church site, so its river side stands on a taller granite base than in reality; the floor is level with the Sahaidachnoho pavement.
+- The church's interior, iconography and the lettering on the Shevchenko plaque are not modelled.
 
 - Volodymyrskyi Descent and Sahaidachnoho down to Poshtova Square are level from side to side, on a grade averaged along the centreline; the surrounding hillside is cut and filled to meet them, and the descent's pavements are about 3.5 m wide.
 - Buildings between major landmarks without dedicated close-up photos use corridor-appropriate historic Kyiv stucco palette defaults.

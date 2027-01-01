@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 
 from hrushevskoho_podil_kit import C, PLAN, base_level, base_y, box_building, ring_of
+from hrushevskoho_podil_nativity import nativity_church, nativity_collider
 from khreshchatyk_south import hull
 from kit import Frame, Part, edges, elevation, ground
 
@@ -122,18 +123,6 @@ def parliamentary_library(p: Part, way=46974595):
     y0 = base_level(ring)
     top = y0 + 12.2
     box_building(p, ring, top, C["library_ochre"], C["library_cream"], C["library_roof"], C["granite"], floors=2)
-
-
-def nativity_church(p: Part, way=107086055):
-    """Church of the Nativity of Christ (Poshtova Square): yellow-ochre stucco, white portico, gold spire."""
-    ring = ring_of(way)
-    y0 = base_level(ring)
-    top = y0 + 11.4
-    box_building(p, ring, top, C["nativity_gold"], C["nativity_white"], C["steel"], C["granite"], floors=2)
-    cx, cz = _centroid(ring)
-    # Central bell tower & gilded spire
-    p.lathe(cx, cz, [(3.4, top), (3.4, top + 6.5), (2.8, top + 7.2), (2.4, top + 11.5), (0.01, top + 12.0)], 12 if p.lod == 0 else 6, C["nativity_white"])
-    p.lathe(cx, cz, [(1.6, top + 11.5), (0.35, top + 18.5), (0.01, top + 21.0)], 8 if p.lod == 0 else 5, C["dome_gold"])
 
 
 def sahaidachnoho_4(p: Part, way=160328994):
@@ -310,7 +299,6 @@ for wid, fn, roof_h in (
     (62805191, namu_museum, 13.8),
     (171607051, dynamo_colonnade, 10.6),
     (46974595, parliamentary_library, 12.2),
-    (107086055, nativity_church, 14.0),
     (160328994, sahaidachnoho_4, 11.8),
     (156946973, philharmonic_annex, 8.0),
     (46974597, philharmonic_small_hall, 11.2),
@@ -319,3 +307,4 @@ for wid, fn, roof_h in (
 ):
     if str(wid) in PLAN:
         MODELED[wid] = (lambda p, f=fn, w=wid: f(p, w), lambda p, w=wid, h=roof_h: hull(p, ring_of(w), base_level(ring_of(w)) + h))
+MODELED[107086055] = (nativity_church, nativity_collider)
