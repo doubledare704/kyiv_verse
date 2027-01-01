@@ -81,7 +81,8 @@ export class ParkedVehicleRenderer {
       vertexShader: vehicleVert,
       fragmentShader: vehicleFrag,
       vertexColors: true,
-      side: THREE.FrontSide,
+      // Downloaded models mix triangle windings; the shader flips back faces.
+      side: THREE.DoubleSide,
       uniforms: {
         time: sharedUniforms.time,
         paint: sharedUniforms.paint,

@@ -39,10 +39,10 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 0.5,
     propDensity: 0.5,
     propDistScale: 0.65,
-    vehicleLod0Dist: 70,
+    vehicleLod0Dist: 35,
     vehicleMaxDist: 260,
     vehicleDensity: 0.45,
-    trafficMaxVehicles: 90,
+    trafficMaxVehicles: 45,
     trafficMaxDist: 360,
     transitMaxVehicles: 30,
     pedestrianMaxCount: 80,
@@ -61,10 +61,10 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 0.85,
     propDensity: 0.8,
     propDistScale: 0.85,
-    vehicleLod0Dist: 110,
+    vehicleLod0Dist: 55,
     vehicleMaxDist: 360,
     vehicleDensity: 0.75,
-    trafficMaxVehicles: 150,
+    trafficMaxVehicles: 75,
     trafficMaxDist: 460,
     transitMaxVehicles: 50,
     pedestrianMaxCount: 150,
@@ -83,10 +83,10 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 1.0,
     propDensity: 1.0,
     propDistScale: 1.0,
-    vehicleLod0Dist: 150,
+    vehicleLod0Dist: 70,
     vehicleMaxDist: 460,
     vehicleDensity: 1.0,
-    trafficMaxVehicles: 220,
+    trafficMaxVehicles: 110,
     trafficMaxDist: 560,
     transitMaxVehicles: 70,
     pedestrianMaxCount: 220,
@@ -105,10 +105,10 @@ export const ENVIRONMENT_QUALITY_PRESETS: Readonly<Record<EnvironmentQuality, Qu
     windDetail: 1.0,
     propDensity: 1.0,
     propDistScale: 1.25,
-    vehicleLod0Dist: 190,
+    vehicleLod0Dist: 100,
     vehicleMaxDist: 600,
     vehicleDensity: 1.0,
-    trafficMaxVehicles: 260,
+    trafficMaxVehicles: 130,
     trafficMaxDist: 680,
     transitMaxVehicles: 80,
     pedestrianMaxCount: 300,
@@ -321,6 +321,9 @@ export interface VehicleCatalogEntry {
   readonly height: number;
   readonly weight: number;
   readonly isTaxi: boolean;
+  readonly wheelRadius: number;
+  /** Axles sit at ∓halfWheelbase on local Z. */
+  readonly halfWheelbase: number;
   readonly lod0: VehicleLodEntry;
   readonly lod1: VehicleLodEntry;
 }
