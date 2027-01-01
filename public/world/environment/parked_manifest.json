@@ -3,21 +3,21 @@
   "tileSize": 2100,
   "cellGrid": 10,
   "cellSize": 210,
-  "totalVehicles": 337828,
+  "totalVehicles": 337758,
   "totalLotVehicles": 87914,
-  "totalCurbVehicles": 249914,
-  "totalBytes": 6963728,
+  "totalCurbVehicles": 249844,
+  "totalBytes": 6962328,
   "kindCounts": {
-    "sedan": 71353,
-    "hatchback": 67218,
-    "crossover": 54601,
-    "wagon": 33674,
-    "van_small": 32737,
-    "suv": 27117,
-    "compact_old": 20260,
-    "sedan_old": 16674,
-    "taxi": 13353,
-    "van_large": 841
+    "sedan": 71341,
+    "hatchback": 67200,
+    "crossover": 54590,
+    "wagon": 33663,
+    "van_small": 32734,
+    "suv": 27112,
+    "compact_old": 20255,
+    "sedan_old": 16671,
+    "taxi": 13352,
+    "van_large": 840
   },
   "tiles": [
     {
@@ -27,10 +27,10 @@
       "maxX": 1050,
       "maxZ": 1050,
       "url": "/world/environment/parked_center.bin",
-      "bytes": 44512,
-      "vehicleCount": 2184,
+      "bytes": 43292,
+      "vehicleCount": 2123,
       "lotCount": 657,
-      "curbCount": 1527
+      "curbCount": 1466
     },
     {
       "id": "grid_-10_-1",
@@ -1215,10 +1215,10 @@
       "maxX": 1050,
       "maxZ": -1050,
       "url": "/world/environment/parked_grid_0_-1.bin",
-      "bytes": 27092,
-      "vehicleCount": 1313,
+      "bytes": 26912,
+      "vehicleCount": 1304,
       "lotCount": 456,
-      "curbCount": 857
+      "curbCount": 848
     },
     {
       "id": "grid_0_-2",

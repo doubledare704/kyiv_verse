@@ -105,7 +105,7 @@ def _terrain(tile):
 
 def ground(x, z):
     """Visible terrain height below a game position, in the center or the tiles south of it."""
-    for tile in ("center", "grid_0_0", "grid_0_1"):
+    for tile in ("center", "grid_0_0", "grid_0_1", "grid_0_-1", "grid_1_0"):
         a, e1, e2, det = _terrain(tile)
         dx, dz = x - a[:, 0], z - a[:, 2]
         s = (dx * e2[:, 2] - dz * e2[:, 0]) / det

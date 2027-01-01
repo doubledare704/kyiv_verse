@@ -589,19 +589,19 @@
   },
   "kh_european_square": {
     "lod0": {
-      "triangles": 38877,
-      "kB": 304.0,
-      "materials": 14
+      "triangles": 40629,
+      "kB": 325.7,
+      "materials": 17
     },
     "lod1": {
       "triangles": 9280,
-      "kB": 106.1,
-      "materials": 11
+      "kB": 111.9,
+      "materials": 14
     },
     "lod2": {
       "triangles": 1222,
-      "kB": 22.9,
-      "materials": 9
+      "kB": 24.1,
+      "materials": 10
     },
     "collider": {
       "triangles": 290,
@@ -2139,6 +2139,111 @@
     "collider": {
       "triangles": 798,
       "kB": 13.4
+    }
+  },
+  "hp_hrush_lower": {
+    "lod0": {
+      "triangles": 50786,
+      "kB": 387.6,
+      "materials": 20
+    },
+    "lod1": {
+      "triangles": 9542,
+      "kB": 107.6,
+      "materials": 20
+    },
+    "lod2": {
+      "triangles": 566,
+      "kB": 13.2,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 566,
+      "kB": 10.7
+    }
+  },
+  "hp_hrush_upper": {
+    "lod0": {
+      "triangles": 221757,
+      "kB": 1475.0,
+      "materials": 24
+    },
+    "lod1": {
+      "triangles": 32333,
+      "kB": 283.3,
+      "materials": 24
+    },
+    "lod2": {
+      "triangles": 1797,
+      "kB": 37.2,
+      "materials": 5
+    },
+    "collider": {
+      "triangles": 1653,
+      "kB": 29.6
+    }
+  },
+  "hp_poshtova_sahaidachnoho": {
+    "lod0": {
+      "triangles": 103859,
+      "kB": 765.8,
+      "materials": 21
+    },
+    "lod1": {
+      "triangles": 15911,
+      "kB": 159.8,
+      "materials": 21
+    },
+    "lod2": {
+      "triangles": 961,
+      "kB": 22.5,
+      "materials": 8
+    },
+    "collider": {
+      "triangles": 893,
+      "kB": 16.5
+    }
+  },
+  "hp_volodymyrskyi": {
+    "lod0": {
+      "triangles": 13806,
+      "kB": 132.2,
+      "materials": 17
+    },
+    "lod1": {
+      "triangles": 3510,
+      "kB": 50.2,
+      "materials": 16
+    },
+    "lod2": {
+      "triangles": 242,
+      "kB": 4.2,
+      "materials": 3
+    },
+    "collider": {
+      "triangles": 242,
+      "kB": 5.2
+    }
+  },
+  "hp_props": {
+    "lod0": {
+      "triangles": 52988,
+      "kB": 281.7,
+      "materials": 10
+    },
+    "lod1": {
+      "triangles": 24154,
+      "kB": 156.7,
+      "materials": 8
+    },
+    "lod2": {
+      "triangles": 15710,
+      "kB": 104.1,
+      "materials": 4
+    },
+    "collider": {
+      "triangles": 15710,
+      "kB": 230.5
     }
   }
 }

@@ -11,6 +11,8 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
+import hrushevskoho_podil_props
+import hrushevskoho_podil_quarter
 import maidan
 import olimpiiska_quarter
 import palats_ukraina_quarter
@@ -34,6 +36,8 @@ MODELS = {
     **olimpiiska_quarter.MODELS,
     **palats_ukraina_quarter.MODELS,
     **vasylkivska_props.MODELS,
+    **hrushevskoho_podil_quarter.MODELS,
+    **hrushevskoho_podil_props.MODELS,
     **pechersk.MODELS,
     **zvirynetska.MODELS,
     **BRIDGES,
@@ -85,7 +89,7 @@ def run(names, blend):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = collection("KYIV_LANDMARKS", bpy.context.scene.collection)
     groups = {}
-    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "OLIMPIISKA", "PALATS_UKRAINA", "VASYLKIVSKA_PROPS", "PECHERSK", "BRIDGES"):
+    for name in ("GULLIVER", "PARUS", "MAIDAN", "KHRESHCHATYK", "OLIMPIISKA", "PALATS_UKRAINA", "VASYLKIVSKA_PROPS", "HRUSHEVSKOHO_PODIL", "PECHERSK", "BRIDGES"):
         groups[name] = collection(name, root)
     colliders = collection("COLLIDERS", groups["MAIDAN"])
     stats = {}
@@ -102,6 +106,8 @@ def run(names, blend):
             tower = collection(name.upper(), groups["PALATS_UKRAINA"])
         if name in vasylkivska_props.MODELS:
             tower = collection(name.upper(), groups["VASYLKIVSKA_PROPS"])
+        if name in hrushevskoho_podil_quarter.MODELS or name in hrushevskoho_podil_props.MODELS:
+            tower = collection(name.upper(), groups["HRUSHEVSKOHO_PODIL"])
         home = tower or collection(COLLECTIONS.get(name, name.upper()), groups["KHRESHCHATYK" if name in STREET else "MAIDAN"])
         entry = stats[name] = {}
         folder = WORLD / "landmarks" / name
@@ -148,10 +154,12 @@ def run(names, blend):
                 olimpiiska_quarter.MODELS.keys()
                 | palats_ukraina_quarter.MODELS.keys()
                 | vasylkivska_props.MODELS.keys()
+                | hrushevskoho_podil_quarter.MODELS.keys()
+                | hrushevskoho_podil_props.MODELS.keys()
                 | pechersk.MODELS.keys()
                 | zvirynetska.MODELS.keys()
             ) & set(names):
-                for tile in ("grid_0_0", "grid_0_1", "grid_1_1"):
+                for tile in ("grid_0_0", "grid_0_1", "grid_1_1", "grid_0_-1"):
                     bpy.ops.import_scene.gltf(filepath=str(WORLD / f"kyiv_{tile}_visual.glb"))
         for obj in set(bpy.data.objects) - before:
             for owner in obj.users_collection:
@@ -182,6 +190,8 @@ if __name__ == "__main__":
         "olimpiiska": list(olimpiiska_quarter.MODELS),
         "palats_ukraina": list(palats_ukraina_quarter.MODELS),
         "vasylkivska_props": list(vasylkivska_props.MODELS),
+        "hrushevskoho_podil": list(hrushevskoho_podil_quarter.MODELS),
+        "hp_props": list(hrushevskoho_podil_props.MODELS),
     }
     expanded = [n for arg in args for n in sets.get(arg, [arg])] if args else list(MODELS)
     run(expanded, blend)
