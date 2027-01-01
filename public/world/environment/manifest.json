@@ -3,21 +3,21 @@
   "tileSize": 2100,
   "cellGrid": 10,
   "cellSize": 210,
-  "totalTrees": 846116,
-  "totalGround": 437880,
+  "totalTrees": 846153,
+  "totalGround": 437878,
   "totalClusters": 67261,
-  "totalBytes": 25610144,
+  "totalBytes": 25610852,
   "speciesCounts": {
-    "maple": 128059,
-    "linden": 122537,
-    "poplar": 106256,
-    "pine": 102642,
-    "birch": 90778,
-    "chestnut": 83280,
-    "oak": 80647,
-    "locust": 51097,
-    "willow": 48898,
-    "spruce": 31922
+    "maple": 128040,
+    "linden": 122519,
+    "poplar": 106251,
+    "pine": 102639,
+    "birch": 90773,
+    "chestnut": 83386,
+    "oak": 80635,
+    "locust": 51094,
+    "willow": 48897,
+    "spruce": 31919
   },
   "tiles": [
     {
@@ -1287,9 +1287,9 @@
       "maxX": 1050,
       "maxZ": 3150,
       "url": "/world/environment/veg_grid_0_1.bin",
-      "bytes": 47248,
-      "treeCount": 1832,
-      "groundCount": 357,
+      "bytes": 47956,
+      "treeCount": 1869,
+      "groundCount": 355,
       "clusterCount": 154
     },
     {

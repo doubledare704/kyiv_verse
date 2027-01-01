@@ -3,16 +3,20 @@
 import math
 
 from khreshchatyk_baseina import glazed
-from khreshchatyk_kit import BLACK, BROWN, WHITE
-from khreshchatyk_south import erker, hull, ledge, pane, quad
-from khreshchatyk_vasylkivska import board, ivy, portal
-from kit import MASONRY, PALETTE, Frame, edges, ground
-from maidan import balcony
-from olimpiiska_kit import C, front, fronts_of, lid, resolve, ring_of, roofline, sides_of, yard_wall
+from khreshchatyk_kit import BLACK, BROWN, GLASS_PANE, WHITE, pilasters
+from khreshchatyk_south import corbels, erker, facade, hood, hull, ledge, pane, quad
+from khreshchatyk_vasylkivska import board, ivy, portal, storeys
+from kit import MASONRY, PALETTE, Frame, cells, edges, ground
+from maidan import GRANITE, ROOF, balcony, lowest, slope_roof
+from olimpiiska_kit import C, front, fronts_of, lid, narrow, pavement, resolve, ring_of, roofline, sides_of, yard_wall
 
 SOUTH = dict(minted="7dbd9d", mintwhite="d3e2d6", bluehouse="8ea5ba", bluetrim="c2ccd6", lilac="a3a1b0", lilacdark="7f7e90", peach="d8a258",
              khaki="a5936f", chestnut="7d6a50", taupebrick="98836f", blush="c9adab", redbrick="a4513a", salmonyard="c9805f", slab="d9cfae",
-             smoke="7f7d80", strawy="d8cb93", limewall="82ad6c")
+             smoke="7f7d80", strawy="d8cb93", limewall="82ad6c",
+             warmbrick="c99c66", darkcornice="5c422c", fascia_blue="2b5fa3", peach76="f0b98d",
+             tralle_wood="522624", tralle_panel="c9b493", pub_tile="9b3d2b",
+             schoolcream="d5cebc", schooltrim="e3ded0", schoolroof="73493d",
+             slabcream="d8cda6", slabgrey="888b90", veneto_blue="2f5b93", privat_green="3c8f43", himalaya_red="b8402e")
 PALETTE.update({f"landmark_paint_ol_{k}": v for k, v in SOUTH.items()})
 C.update({k: f"landmark_paint_ol_{k}" for k in SOUTH})
 
@@ -176,9 +180,6 @@ HOUSES = {
                     balconies=[(6, (1, 2), "glazed", 2.8), (-1, (0, 1), "iron", 3.0), (-1, (2,), "glazed", 3.0)]),
     73385859: dict(MINT, groups=(1, 2, 1, 1, 2, 3), crests=[(0.05, 1.3, "arc"), (0.45, 1.4, "gable")],
                    balconies=[(1, (0, 1, 2), "iron", 4.6), (5, (0, 1), "iron", 4.6), (5, (2,), "glazed", 4.6)], awning="cream"),
-    220891260: dict(style="stalin", floors=5, wall="greybrick", trim="ash", decor="courses", window=(1.4, 1.7, 0.9), roof="tin", cornice=0.7),
-    45776488: dict(style="stalin", floors=5, wall="khaki", trim="buffbrick", decor="courses corbels", roof="tin", balconies=[(3, (1, 2), "iron"), (-4, (1, 2), "iron")]),
-    45776495: dict(style="soviet", floors=9, wall="slab", trim="pearl", balconies=[(i, range(8), "glazed", 2.8) for i in (1, 4, 7, 10, 13)]),
     # Velyka Vasylkivska, odd side
     162182197: dict(style="stalin", floors=5, wall="strawy", trim="cream", low="rose", decor="quoins courses", cornice=0.6, roof="tin",
                     balconies=[(1, (0, 1, 2), "iron"), (-2, (0, 1, 2), "iron")]),
@@ -205,7 +206,208 @@ HOUSES = {
     45775296: dict(style="soviet", floors=14, wall="pearl", trim="white", window=(1.5, 1.6, 0.8)),
 }
 
+def _vasylkivska_74_signs(p, frames, o):
+    """#74: split blue fascia on Velyka Vasylkivska + corner wrap onto Fizkultury."""
+    f, y = frames[0], o["base"] + 3.45
+    split = f.length * 0.62
+    board(p, f, 0.05, split - 0.05, y, y + 0.95, C["fascia_blue"], "ПІЛЬМЕНІ ВАРЕНИКИ", 0.34, WHITE, out=0.35)
+    board(p, f, split + 0.05, f.length - 0.05, y, y + 0.95, C["fascia_blue"], "ЛОМБАРД", 0.36, WHITE, out=0.35)
+    ledge(p, f, 0, f.length, o["eaves"] - 0.08, 0.45, 0.85, C["darkcornice"])
+    if len(frames) > 1:
+        g = frames[1]
+        board(p, g, 0.05, min(g.length, 6.2), y, y + 0.95, C["fascia_blue"], "КОМІСІЙНА ТЕХНІКА", 0.28, WHITE, out=0.35)
+        ledge(p, g, 0, g.length, o["eaves"] - 0.08, 0.45, 0.85, C["darkcornice"])
+
+
+def _vasylkivska_76_detail(p, frames, o):
+    """#76: black MAFIA restaurant fascia, central 4F arched window, mixed brown/white glazed balconies."""
+    f, base, low, pitch = frames[0], o["base"], o["low_height"], o["pitch"]
+    # Continuous dark black ground-floor MAFIA fascia across the street front.
+    fy0, fy1 = base + 3.35, base + low + 0.1
+    board(p, f, 0.0, f.length, fy0, fy1, BLACK, None, out=0.38)
+    board(p, f, 0.05, f.length * 0.38, fy0 + 0.1, fy1 - 0.05, BLACK, "італійська кухня", 0.38, WHITE, out=0.40)
+    board(p, f, f.length * 0.38, f.length * 0.62, fy0 + 0.05, fy1, BLACK, "MAFIA", 0.56, WHITE, out=0.42)
+    board(p, f, f.length * 0.62, f.length - 0.05, fy0 + 0.1, fy1 - 0.05, BLACK, "японська кухня", 0.38, WHITE, out=0.40)
+    # Central 4F arched window highlight between the main pilasters.
+    c = f.length * 0.5
+    top_y = base + low + pitch * 2
+    hood(p, f, c - 0.95, c + 0.95, top_y + 2.05, 0.95, C["mintwhite"], 0.24, 0.18)
+    # Left stack (2F solid peach balcony, 3F & 4F brown glazed balconies).
+    left_c = f.length * 0.21
+    p.box(f, left_c - 1.5, left_c + 1.5, base + low + 0.1, base + low + 1.15, 0, 1.0, C["peach76"], "bu", C["mintwhite"])
+    for j in (1, 2):
+        y = base + low + pitch * j + 0.1
+        if p.lod:
+            p.box(f, left_c - 1.5, left_c + 1.5, y, y + min(2.6, pitch - 0.2), 0, 1.05, BROWN, "b")
+        else:
+            glazed(p, f, left_c, 3.0, y, min(2.6, pitch - 0.2), C["peach76"], BROWN, 1.05)
+    # Right stack (2F & 3F white glazed balconies, 4F iron-railed balcony).
+    right_c = f.length * 0.79
+    for j in (0, 1):
+        y = base + low + pitch * j + 0.1
+        if p.lod:
+            p.box(f, right_c - 1.5, right_c + 1.5, y, y + min(2.6, pitch - 0.2), 0, 1.05, WHITE, "b")
+        else:
+            glazed(p, f, right_c, 3.0, y, min(2.6, pitch - 0.2), C["mintwhite"], WHITE, 1.05)
+    balcony(p, f, right_c, 3.0, base + low + pitch * 2 + 0.1, BLACK, C["mintwhite"], 1.0)
+
+
+def _build_76a(p):
+    """#76-A (633421221): 1F dark burgundy-brown wooden pub pavilion ТРАЛЛЕБУС with red-tile sloped roof."""
+    ring = ring_of(633421221)
+    base = pavement(fronts_of(633421221))
+    top = base + 3.45
+    wall, panel, tile = C["tralle_wood"], C["tralle_panel"], C["pub_tile"]
+    for i, e in enumerate(edges(ring)):
+        f = Frame(*e)
+        y0 = lowest(*e)
+        quad(p, f, 0, f.length, y0, base + 0.08, GRANITE)
+        if i == 3:
+            # Back end tucked against courtyard.
+            quad(p, f, 0, f.length, base + 0.08, top, wall)
+            continue
+        quad(p, f, 0, f.length, base + 0.08, base + 1.05, panel)
+        quad(p, f, 0, f.length, base + 1.05, top, wall)
+        n_win = max(1, round((f.length - 0.4) / 1.55))
+        for a, b in cells(0.25, f.length - 0.25, n_win, min(1.25, (f.length - 0.5) / n_win - 0.22)):
+            pane(p, f, a, b, base + 1.15, base + 2.55, 0.06, mat=GLASS_PANE)
+            p.box(f, a - 0.05, b + 0.05, base + 1.05, base + 1.15, 0, 0.1, wall, "b")
+            p.box(f, a - 0.05, b + 0.05, base + 2.55, base + 2.68, 0, 0.1, wall, "b")
+        if i == 1:
+            # Street-facing fascia sign.
+            board(p, f, 0.08, f.length - 0.08, base + 2.75, top - 0.05, WHITE, "ТРАЛЛЕБУС", 0.30, BLACK, out=0.22)
+        elif f.length > 6:
+            # Side-facing visible pub signage near the street corner.
+            u_mid = f.length * (0.25 if i == 2 else 0.75)
+            board(p, f, max(0.2, u_mid - 2.6), min(f.length - 0.2, u_mid + 2.6), base + 2.75, top - 0.05, WHITE, "ТРАЛЛЕБУС", 0.36, BLACK, out=0.20)
+        ledge(p, f, 0, f.length, top - 0.05, 0.2, 0.22, wall)
+    wing = narrow(ring)
+    slope_roof(p, ring, top + 0.15, min(1.3, wing * 0.45), 1.6, tile)
+
+
+def _build_78(p):
+    """#78 (45775303): 3F cream neoclassical school set back behind trees, arched ground openings, dark red-brown hipped roof."""
+    ring = ring_of(45775303)
+    base = pavement(edges(ring))
+    low_h, pitch = 4.8, 4.2
+    top = base + low_h + pitch * 2
+    wall, trim, roof = C["schoolcream"], C["schooltrim"], C["schoolroof"]
+    for i, e in enumerate(edges(ring)):
+        f = Frame(*e)
+        y0 = lowest(*e)
+        L = f.length
+        quad(p, f, 0, L, y0, base + 0.9, GRANITE)
+        if L < 5.0:
+            quad(p, f, 0, L, base + 0.9, top, wall)
+            continue
+        m = max(2, round((L - 1.2) / 3.4))
+        cols = cells(0.9, L - 0.9, m, min(1.55, (L - 1.8) / m - 0.9))
+        # Ground floor: arched openings on main exterior facades (south 0, east 1, north 2).
+        if i in (0, 1, 2) and p.lod < 2:
+            for a, b in cols:
+                c = (a + b) / 2
+                half = (b - a) / 2
+                p.arch(f, a - 0.6, b + 0.6, base + 0.9, base + low_h, a, b, base + 3.0, wall, 0.35, pane=GLASS_PANE)
+                hood(p, f, a, b, base + 3.0, half, trim, 0.18, 0.12)
+            # Fill gaps between arched bays cleanly.
+            quad(p, f, 0, cols[0][0] - 0.5, base + 0.9, base + low_h, wall)
+            quad(p, f, cols[-1][1] + 0.5, L, base + 0.9, base + low_h, wall)
+        else:
+            facade(p, f, 0, L, [(base + 0.9, base + low_h, cols, base + 1.6, base + 3.9, "flat")], wall, trim, trim)
+        # Upper 2 floors: crisp neoclassical rectangular windows with pilasters.
+        facade(p, f, 0, L, storeys(base + low_h, pitch, 2, cols, 0.95, 2.35, ("ledge", "flat")), wall, trim, trim)
+        if p.lod < 2:
+            ledge(p, f, 0, L, base + low_h - 0.12, 0.32, 0.25, trim)
+            ledge(p, f, 0, L, base + low_h + pitch - 0.1, 0.22, 0.16, trim)
+            marks = [0.4, *[L * j / max(2, round(L / 10)) for j in range(1, max(2, round(L / 10)))], L - 0.4]
+            pilasters(p, f, marks, 0.55, base + low_h + 0.1, top - 0.2, 0.18, trim)
+            corbels(p, f, 0.2, L - 0.2, top - 0.45, 0.75, 0.22, 0.4, 0.35, trim)
+        ledge(p, f, 0, L, top - 0.1, 0.55, 0.6, trim)
+    wing = narrow(ring)
+    slope_roof(p, ring, top + 0.35, min(4.2, wing * 0.42), 3.4, roof)
+
+
+def _build_80(p):
+    """#80 (45776495): 9F Soviet slab with alternating vertical cream ceramic columns & grey horizontal ribbon bands, no protruding street balconies."""
+    ring = ring_of(45776495)
+    base = pavement(fronts_of(45776495))
+    low_h, pitch, floors = 4.2, 2.95, 9
+    top = base + low_h + pitch * (floors - 1)
+    cream, grey = C["slabcream"], C["slabgrey"]
+    for i, e in enumerate(edges(ring)):
+        f = Frame(*e)
+        y0, L = lowest(*e), f.length
+        if i == 1:
+            # Main street front (south -> north): ground-floor shops + 9 alternating cream/grey vertical zones.
+            quad(p, f, 0, L, y0, base + 0.15, GRANITE)
+            quad(p, f, 0, L, base + 0.15, base + low_h, BLACK)
+            # Glazed ground-floor shop windows along the whole length.
+            for a, b in cells(0.4, L - 0.4, 12, 3.0):
+                pane(p, f, a, b, base + 0.35, base + 3.05, 0.08, mat=GLASS_PANE)
+            # Accurate ground-floor fascias matching photo left-to-right (south -> north).
+            fy0, fy1 = base + 3.1, base + low_h - 0.08
+            board(p, f, 0.1, L * 0.21, fy0, fy1, BLACK, "КРАСА", 0.34, WHITE, out=0.22)
+            board(p, f, L * 0.21, L * 0.34, fy0, fy1, C["himalaya_red"], "ГІМАЛАЇ", 0.36, WHITE, out=0.24)
+            board(p, f, L * 0.34, L * 0.61, fy0, fy1, WHITE, "ВЕНЕТО", 0.42, C["veneto_blue"], out=0.24)
+            board(p, f, L * 0.61, L * 0.77, fy0, fy1, C["himalaya_red"], "ПРОДУКТИ", 0.32, WHITE, out=0.22)
+            board(p, f, L * 0.77, L - 0.1, fy0, fy1, WHITE, "PrivatBank", 0.38, C["privat_green"], out=0.24)
+            # Upper floors: alternating vertical cream ceramic-tile columns and grey horizontal ribbon bands.
+            n_zones = 9  # 5 grey ribbon bays alternating with 4 cream ceramic columns (+ narrow corner strips)
+            margin = 0.75
+            zone_w = (L - 2 * margin) / n_zones
+            quad(p, f, 0, margin, base + low_h, top, cream)
+            quad(p, f, L - margin, L, base + low_h, top, cream)
+            for z in range(n_zones):
+                u0 = margin + z * zone_w
+                u1 = u0 + zone_w
+                mat = grey if z % 2 == 0 else cream
+                quad(p, f, u0, u1, base + low_h, top, mat)
+                if p.lod == 2:
+                    continue
+                for j in range(floors - 1):
+                    y_sill = base + low_h + j * pitch + 0.85
+                    y_head = base + low_h + j * pitch + 2.35
+                    if p.lod == 0:
+                        pane(p, f, u0 + 0.18, u1 - 0.18, y_sill, y_head, 0.06, max(2, round(zone_w / 1.15)), mat=GLASS_PANE)
+                    else:
+                        pane(p, f, u0 + 0.2, u1 - 0.2, y_sill, y_head, 0.05, 1, mat=GLASS_PANE)
+            p.box(f, 0, L, top, top + 0.75, -0.25, 0.22, cream, "blr" if p.lod == 2 else "b")
+        elif i == 2:
+            # North gable wall facing #78: blank cream ceramic tile + narrow rear corner glazed stack.
+            quad(p, f, 0, L, y0, top + 0.75, cream)
+            if p.lod < 2:
+                board(p, f, 0.2, min(5.5, L * 0.4), base + 3.1, base + low_h - 0.08, WHITE, "PrivatBank", 0.30, C["privat_green"], out=0.20)
+                stack_u0, stack_u1 = L * 0.78, L - 0.45
+                for j in range(floors - 1):
+                    vy = base + low_h + j * pitch
+                    pane(p, f, stack_u0, stack_u1, vy + 0.35, vy + pitch - 0.35, 0.06, 2, mat=GLASS_PANE)
+                    p.box(f, stack_u0 - 0.06, stack_u1 + 0.06, vy, vy + 0.35, 0, 0.12, grey, "b")
+        elif i == 0:
+            # South party wall.
+            quad(p, f, 0, L, y0, top + 0.75, cream)
+        else:
+            # West courtyard facade.
+            if p.lod:
+                quad(p, f, 0, L, y0, top + 0.75, cream, style=MASONRY, floors=floors,
+                     uv=[(0, 0), (max(1, round(L / 3.4)), 0), (max(1, round(L / 3.4)), floors), (0, floors)])
+            else:
+                cols = cells(0.9, L - 0.9, max(2, round((L - 1.8) / 3.2)), 1.55)
+                quad(p, f, 0, L, y0, base + low_h, cream)
+                facade(p, f, 0, L, storeys(base + low_h, pitch, floors - 1, cols, 0.85, 1.55, None), cream, grey, None)
+                p.box(f, 0, L, top, top + 0.75, -0.25, 0.15, cream, "b")
+    p.cap(ring, top + 0.15, ROOF)
+
+
 MODELED = {
+    220891260: dress(220891260, _vasylkivska_74_signs, style="stalin", floors=5, wall="warmbrick", trim="ash", low="warmbrick",
+                     groups=[(6,), (5,)], decor="courses", window=(1.4, 1.75, 0.85), roof="tin", cornice=0.85,
+                     ground=["sssssd", "ssssd"]),
+    45776488: dress(45776488, _vasylkivska_76_detail, style="tenement", floors=4, wall="peach76", trim="mintwhite", low="black",
+                    groups=[(3, 0, 3)], crowns=("flat", "ledge", "arch"), window=(1.5, 2.2, 0.75),
+                    decor="courses pilasters aprons corbels", roof="tin", cornice=0.75, ground=["ssssss"]),
+    633421221: (_build_76a, lambda p: hull(p, ring_of(633421221), pavement(fronts_of(633421221)) + 4.8)),
+    45775303: (_build_78, lambda p: hull(p, ring_of(45775303), pavement(edges(ring_of(45775303))) + 15.0)),
+    45776495: (_build_80, lambda p: hull(p, ring_of(45776495), pavement(fronts_of(45776495)) + 28.4)),
     50725373: dress(50725373, stacks([(0.06, 6.2, 0, 7), (0.34, 6.2, 0, 7), (0.64, 6.2, 0, 7), (0.94, 6.2, 0, 7)], ("umber", "black", "chestnut")),
                     shop_strip(3.6, "steel", "КАЗКА НОВА", "butter", size=0.8), style="soviet", floors=9, wall="slab", trim="pearl", low="ash", low_height=4.6,
                     step=2.9, ground="ssssssdsssssss"),

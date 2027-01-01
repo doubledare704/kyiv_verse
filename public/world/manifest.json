@@ -27,6 +27,431 @@
       "surfaceTag": "building"
     },
     {
+      "id": "landmark_ol_vasylkivska_even_6",
+      "name": "Ol Vasylkivska Even 6",
+      "visualUrl": "/world/landmarks/ol_vasylkivska_even_6/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_6/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -793,
+          "y": 27,
+          "z": 1463
+        },
+        "max": {
+          "x": -649,
+          "y": 82,
+          "z": 1594
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_even_1",
+      "name": "Pu Even 1",
+      "visualUrl": "/world/landmarks/pu_even_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_even_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -800,
+          "y": 30,
+          "z": 1592
+        },
+        "max": {
+          "x": -654,
+          "y": 69,
+          "z": 1665
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_even_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_even_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_even_2",
+      "name": "Pu Even 2",
+      "visualUrl": "/world/landmarks/pu_even_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_even_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -796,
+          "y": 28,
+          "z": 1693
+        },
+        "max": {
+          "x": -649,
+          "y": 93,
+          "z": 1879
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_even_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_even_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_even_3",
+      "name": "Pu Even 3",
+      "visualUrl": "/world/landmarks/pu_even_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_even_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -748,
+          "y": -1,
+          "z": 1929
+        },
+        "max": {
+          "x": -526,
+          "y": 109,
+          "z": 2246
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_even_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_even_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_even_4",
+      "name": "Pu Even 4",
+      "visualUrl": "/world/landmarks/pu_even_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_even_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -641,
+          "y": 29,
+          "z": 2207
+        },
+        "max": {
+          "x": -428,
+          "y": 107,
+          "z": 2445
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_even_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_even_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_even_5",
+      "name": "Pu Even 5",
+      "visualUrl": "/world/landmarks/pu_even_5/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_even_5/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -575,
+          "y": 22,
+          "z": 2429
+        },
+        "max": {
+          "x": -263,
+          "y": 105,
+          "z": 2862
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_even_5/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_even_5/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_odd_1",
+      "name": "Pu Odd 1",
+      "visualUrl": "/world/landmarks/pu_odd_1/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_odd_1/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -616,
+          "y": 37,
+          "z": 1573
+        },
+        "max": {
+          "x": -436,
+          "y": 71,
+          "z": 1670
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_odd_1/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_odd_1/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_odd_2",
+      "name": "Pu Odd 2",
+      "visualUrl": "/world/landmarks/pu_odd_2/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_odd_2/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -614,
+          "y": 40,
+          "z": 1695
+        },
+        "max": {
+          "x": -342,
+          "y": 88,
+          "z": 1876
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_odd_2/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_odd_2/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_odd_3",
+      "name": "Pu Odd 3",
+      "visualUrl": "/world/landmarks/pu_odd_3/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_odd_3/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -576,
+          "y": 39,
+          "z": 1904
+        },
+        "max": {
+          "x": -310,
+          "y": 146,
+          "z": 2286
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_odd_3/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_odd_3/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_odd_4",
+      "name": "Pu Odd 4",
+      "visualUrl": "/world/landmarks/pu_odd_4/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_odd_4/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -466,
+          "y": 37,
+          "z": 2248
+        },
+        "max": {
+          "x": -246,
+          "y": 94,
+          "z": 2453
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_odd_4/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_odd_4/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_pu_odd_5",
+      "name": "Pu Odd 5",
+      "visualUrl": "/world/landmarks/pu_odd_5/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/pu_odd_5/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -340,
+          "y": 34,
+          "z": 2435
+        },
+        "max": {
+          "x": -88,
+          "y": 73,
+          "z": 2824
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/pu_odd_5/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/pu_odd_5/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_vv_props_north",
+      "name": "Vv Props North",
+      "visualUrl": "/world/landmarks/vv_props_north/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/vv_props_north/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -655,
+          "y": 34,
+          "z": 1435
+        },
+        "max": {
+          "x": -589,
+          "y": 49,
+          "z": 1959
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/vv_props_north/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/vv_props_north/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_vv_props_mid",
+      "name": "Vv Props Mid",
+      "visualUrl": "/world/landmarks/vv_props_mid/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/vv_props_mid/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -614,
+          "y": 39,
+          "z": 1959
+        },
+        "max": {
+          "x": -429,
+          "y": 48,
+          "z": 2361
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/vv_props_mid/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/vv_props_mid/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "landmark_vv_props_south",
+      "name": "Vv Props South",
+      "visualUrl": "/world/landmarks/vv_props_south/visual_lod2.glb",
+      "colliderUrl": "/world/landmarks/vv_props_south/collider.glb",
+      "bounds": {
+        "min": {
+          "x": -452,
+          "y": 32,
+          "z": 2366
+        },
+        "max": {
+          "x": -263,
+          "y": 47,
+          "z": 2773
+        }
+      },
+      "surfaceTag": "building",
+      "details": [
+        {
+          "url": "/world/landmarks/vv_props_south/visual_lod0.glb",
+          "distance": 150
+        },
+        {
+          "url": "/world/landmarks/vv_props_south/visual_lod1.glb",
+          "distance": 520
+        }
+      ]
+    },
+    {
+      "id": "vasylkivska_south",
+      "name": "Velyka Vasylkivska South",
+      "visualUrl": "/world/kyiv_vasylkivska_south_visual.glb",
+      "colliderUrl": "/world/kyiv_vasylkivska_south_collider.glb",
+      "bounds": {
+        "min": {
+          "x": -665,
+          "y": 32,
+          "z": 1429
+        },
+        "max": {
+          "x": -248,
+          "y": 49,
+          "z": 2780
+        }
+      },
+      "surfaceTag": "prop"
+    },
+    {
       "id": "landmark_ol_antonovycha_1",
       "name": "Ol Antonovycha 1",
       "visualUrl": "/world/landmarks/ol_antonovycha_1/visual_lod2.glb",
@@ -631,35 +1056,6 @@
         },
         {
           "url": "/world/landmarks/ol_vasylkivska_even_5/visual_lod1.glb",
-          "distance": 520
-        }
-      ]
-    },
-    {
-      "id": "landmark_ol_vasylkivska_even_6",
-      "name": "Ol Vasylkivska Even 6",
-      "visualUrl": "/world/landmarks/ol_vasylkivska_even_6/visual_lod2.glb",
-      "colliderUrl": "/world/landmarks/ol_vasylkivska_even_6/collider.glb",
-      "bounds": {
-        "min": {
-          "x": -793,
-          "y": 27,
-          "z": 1463
-        },
-        "max": {
-          "x": -649,
-          "y": 82,
-          "z": 1594
-        }
-      },
-      "surfaceTag": "building",
-      "details": [
-        {
-          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod0.glb",
-          "distance": 150
-        },
-        {
-          "url": "/world/landmarks/ol_vasylkivska_even_6/visual_lod1.glb",
           "distance": 520
         }
       ]
