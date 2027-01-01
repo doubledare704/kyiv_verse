@@ -70,6 +70,7 @@ All photographs were downloaded locally to scratch storage for visual inspection
 
 ## Known Approximations
 
+- Volodymyrskyi Descent and Sahaidachnoho down to Poshtova Square are level from side to side, on a grade averaged along the centreline; the surrounding hillside is cut and filled to meet them, and the descent's pavements are about 3.5 m wide.
 - Buildings between major landmarks without dedicated close-up photos use corridor-appropriate historic Kyiv stucco palette defaults.
 - Retaining walls, park fences, and bollards follow OSM `barrier=*` geometry supplemented by photo-observed runs along Volodymyrskyi Descent, Dynamo #3, Library #1, Hotel Riviera, and Sahaidachnoho #4.
 - Materials use flat painterly `landmark_paint_hp_*` slots bound by `src/render/materialBinder.ts` (no 4K PBR image textures).

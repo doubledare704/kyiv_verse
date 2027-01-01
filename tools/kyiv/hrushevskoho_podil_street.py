@@ -4,7 +4,13 @@ Volodymyrskyi Descent, and Poshtova Square to вул. Петра Сагайда�
 
 Run from the project root:
     uv run --with shapely --with pyproj --with DracoPy --with scipy --with numpy \\
-        python3 tools/kyiv/hrushevskoho_podil_street.py [--osm /tmp/hrushevskoho_podil_osm.json] [--dry-run]
+        python3 tools/kyiv/hrushevskoho_podil_street.py [--osm /tmp/hrushevskoho_podil_osm.json] [--dry-run | --carve]
+
+--carve only fits the released hillside to the road that is already baked. A full run does that last.
+Restore public/world before a full run, and after it rebuild the props model and reseat the traffic:
+
+    blender -b --factory-startup -P tools/kyiv/landmarks/generate.py -- hp_props
+    uv run --with-requirements tools/kyiv/requirements.txt python3 tools/kyiv/environment/grade_roads.py
 
 Reuses the cached Overpass JSON (no network requests). Reads terrain, park and water
 triangles from center, grid_0_0 and grid_0_-1 visual GLBs.
@@ -80,6 +86,19 @@ FLAG_WIDE = 1 << 4
 LANE = 3.15
 ROAD, KERB, FLAT = 0.30, 0.46, 0.17
 
+# The descent, and Sahaidachnoho down to Poshtova Square, lie across a hillside: there the road is level from
+# side to side, on a grade averaged along the centreline.
+LEVEL_SOUTH, LEVEL_NORTH = -1580.0, -895.0
+PROFILE_STEP, PROFILE_HALF = 5.0, 9  # metres between grade samples, and how many are averaged to each side
+
+# The earthworks that fit the hillside to that road.
+CUT = sh.box(-200.0, LEVEL_SOUTH, 500.0, -905.0)  # stops short of the khreshchatyk chunk
+BANK, BANK_SLOPE = 10.0, 1.0  # width of the earthworks beside the paving, and their rise or fall per metre
+CLEAR, CELL = ROAD, 2.0  # ground stays this far under the paving, more than any kerb step; tessellation
+
+# The hill climbs straight off this pavement; a wider ribbon drapes up it like a paved wall.
+VOL_HILL, PAVEMENT = sh.box(0.0, -1505.0, 290.0, -975.0), 3.5  # down to the Poshtova plaza
+
 # Corridor centerline zones from Hrushevskoho #28/2 (x=969, z=-63) to Sahaidachnoho #4 (x=-43, z=-1642).
 RAW_EXTENT = sh.union_all([
     # Upper & lower Hrushevskoho (#28/2 -> European Square)
@@ -109,6 +128,9 @@ ZEBRAS = [
     (20.0, -1520.0),    # Poshtova Square south
     (-30.0, -1610.0),   # Sahaidachnoho #4 corner
 ]
+
+# Borychiv Uzviz's slip road crosses the pavement here; OSM tags it primary_link, which read_osm skips.
+NO_LAMP = (13.2, -1621.6)
 
 # Guardrail specifications matching street photos: (start, end, style)
 GUARDRAIL_SPECS = [
@@ -166,6 +188,14 @@ class Surface:
         a = self.origin[hits]
         return float(np.max(a[:, 1] + np.sum((point - a[:, [0, 2]]) * self.slope[hits], axis=1)))
 
+    def heights(self, points: np.ndarray) -> np.ndarray:
+        """height() for many (x, z) at once, NaN beside the surface."""
+        p, t = self.index.query(sh.points(points), predicate="intersects")
+        a = self.origin[t]
+        out = np.full(len(points), -np.inf)
+        np.maximum.at(out, p, a[:, 1] + ((points[p] - a[:, [0, 2]]) * self.slope[t]).sum(1))
+        return np.where(np.isinf(out), np.nan, out)
+
 
 def turn(q):
     (ax, ay), (bx, by) = q[1] - q[0], q[2] - q[0]
@@ -185,33 +215,37 @@ def _color(code: str):
 
 
 class Ground(Surface):
-    def __init__(self, triangles: np.ndarray, vol_axis: sh.LineString | None = None):
+    def __init__(self, triangles: np.ndarray, level_axis: sh.LineString | None = None):
         super().__init__(triangles)
         self.flat_index = sh.STRtree(sh.polygons(triangles[:, :, [0, 2]]))
         self.triangles = triangles
-        self.vol_axis = vol_axis
+        self.level_axis = level_axis
+        if level_axis is not None:
+            self.stations = np.arange(0.0, level_axis.length + PROFILE_STEP, PROFILE_STEP)
+            raw = self.heights(sh.get_coordinates(sh.line_interpolate_point(level_axis, self.stations)))
+            known = ~np.isnan(raw)
+            raw = np.interp(self.stations, self.stations[known], raw[known])
+            window = np.ones(2 * PROFILE_HALF + 1) / (2 * PROFILE_HALF + 1)
+            self.profile = np.convolve(np.pad(raw, PROFILE_HALF, "edge"), window, "valid")
 
     def _raw_height(self, point) -> float | None:
         return super().height(point)
 
     def _level_offset(self, x: float, z: float, raw_y: float) -> float:
-        if self.vol_axis is None or not (-1405.0 <= z <= -895.0):
+        if self.level_axis is None or not (LEVEL_SOUTH <= z <= LEVEL_NORTH):
             return raw_y
         pt = sh.Point(x, z)
-        d = float(self.vol_axis.distance(pt))
+        d = float(self.level_axis.distance(pt))
         if d >= 18.0:
             return raw_y
         wt_cross = 1.0 if d <= 12.0 else max(0.0, (18.0 - d) / 6.0)
         # Smoothly blend longitudinally over 20m at both ends so there is zero step
-        wt_top = min(1.0, max(0.0, (-895.0 - z) / 20.0))
-        wt_bot = min(1.0, max(0.0, (z - (-1405.0)) / 20.0))
+        wt_top = min(1.0, max(0.0, (LEVEL_NORTH - z) / 20.0))
+        wt_bot = min(1.0, max(0.0, (z - LEVEL_SOUTH) / 20.0))
         wt = wt_cross * wt_top * wt_bot
         if wt <= 0.0:
             return raw_y
-        nearest = self.vol_axis.interpolate(self.vol_axis.project(pt))
-        h_center = self._raw_height((nearest.x, nearest.y))
-        if h_center is None:
-            return raw_y
+        h_center = float(np.interp(self.level_axis.project(pt), self.stations, self.profile))
         return raw_y * (1.0 - wt) + h_center * wt
 
     def height(self, point) -> float | None:
@@ -397,6 +431,8 @@ def layout(osm_path: Path):
         if not patch.is_empty:
             foot = foot.union(patch)
 
+    foot = foot.difference(VOL_HILL.difference(carriage.buffer(PAVEMENT)))
+    lawns = lawns.difference(VOL_HILL)  # the hillside is grass already, and edged beds on it float
     lawns = sh.union_all([p for p in parts(lawns) if p.area > 8 and p.distance(foot) < 4])
     axes = [p for r, name, kind, _, _ in roads if (name in MAIN_STREETS or name in SIDE_STREETS) and kind not in ("service", "pedestrian") for p in clipped(r)]
 
@@ -477,9 +513,14 @@ def layout(osm_path: Path):
 
     vol_lines = [r for r, name, kind, _, _ in roads if name == "Володимирський узвіз" and kind != "pedestrian"]
     vol_axis = sh.line_merge(sh.union_all(vol_lines)) if vol_lines else None
+    # The same road carries on as Sahaidachnoho, and stays level down to Poshtova Square.
+    on = sh.box(-100.0, LEVEL_SOUTH - 20, 250.0, -1390.0)
+    lower = [r.intersection(on) for r, name, kind, _, _ in roads if name == "вулиця Петра Сагайдачного" and kind != "pedestrian" and r.intersects(on)]
+    level_axis = sh.line_merge(sh.union_all([*vol_lines, *lower])) if vol_lines else None
+    assert level_axis is None or level_axis.geom_type == "LineString", "the leveled road is not one line"
     return (
         lines, axes, carriage, foot, lawns, posts,
-        retaining_lines, fence_lines, stair_specs, metro_entries, tree_pits, bollards, vol_axis,
+        retaining_lines, fence_lines, stair_specs, metro_entries, tree_pits, bollards, vol_axis, level_axis,
     )
 
 
@@ -757,6 +798,7 @@ def totals(file: str, tile: str, changes, counts):
 def update_props_tile(tile: str, ground: Ground, carriage, foot, lawns, lift, posts, outer):
     around = sh.union_all([carriage, foot, lawns])
     sh.prepare(around)
+    hill = VOL_HILL.intersection(carriage.buffer(24))  # the pavement used to reach this far
     cells, grid, ox, oz = binary("props", "<fffBBBB", tile)
     counts = defaultdict(int)
     for i, rows in enumerate(cells):
@@ -769,7 +811,9 @@ def update_props_tile(tile: str, ground: Ground, carriage, foot, lawns, lift, po
                     if h is not None:
                         y = h + lift(x, z)
                 kept.append((x, y, z, *r[3:]))
-            elif not sh.contains_xy(around, x, z):
+            elif not sh.contains_xy(around, x, z) and not (
+                kind in (P_LAMP_KHRESHCHATYK, P_BENCH, P_TRASH) and sh.contains_xy(hill, x, z)
+            ):
                 kept.append(r)
             else:
                 counts[kind] -= 1
@@ -796,7 +840,7 @@ def update_props_tile(tile: str, ground: Ground, carriage, foot, lawns, lift, po
     clear_of = lambda p, r: all(math.dist(p, q) > r for q in taken)
 
     def lamp(q, toward, gap):
-        if sh.contains_xy(foot, *q) and clear_of(q, gap) and all(math.dist(q, l) > gap for l in lamps):
+        if sh.contains_xy(foot, *q) and math.dist(q, NO_LAMP) > 2 and clear_of(q, gap) and all(math.dist(q, l) > gap for l in lamps):
             if put(*q, P_LAMP_KHRESHCHATYK, toward):
                 lamps.append((float(q[0]), float(q[1])))
                 taken.append((float(q[0]), float(q[1])))
@@ -938,6 +982,146 @@ def widen(axes):
         print(f"lanes flagged {tile}: {count}")
 
 
+def slices(t):
+    """A vertical face cut short enough to follow the ground."""
+    edge = t[[1, 2, 0]] - t
+    length = np.hypot(edge[:, 0], edge[:, 2])
+    k = int(length.argmax())
+    if length[k] <= CELL:
+        return [t]
+    a, b, c = t[[k, (k + 1) % 3, (k + 2) % 3]]
+    middle = (a + b) / 2
+    return slices(np.array([a, middle, c])) + slices(np.array([middle, b, c]))
+
+
+def carve():
+    """Fit the released hillside to the leveled road: a cutting uphill of the paving, an embankment downhill.
+    Reads the baked collider rather than the OSM layout, so it also runs on its own. It leaves a fitted hillside
+    alone: to refit, restore public/world first."""
+    ribbons = np.concatenate([v[f] for _, v, f in decode(WORLD / "kyiv_hrushevskoho_podil_collider.glb")])
+    paved = Surface(ribbons[sh.intersects(sh.polygons(ribbons[:, :, [0, 2]]), CUT)])
+    plans = paved.index.geometries
+    paving = sh.union_all(plans, grid_size=1e-3)
+    zone = paving.buffer(BANK, quad_segs=4).intersection(CUT)
+    sh.prepare(zone)
+    x0, z0, x1, z1 = zone.bounds
+    # Cells break on a grid and on every edge of the paving, so each lies under one flat piece of it.
+    rules = [sh.LineString([(x, z0), (x, z1)]) for x in np.arange(x0, x1, CELL)]
+    rules += [sh.LineString([(x0, z), (x1, z)]) for z in np.arange(z0, z1, CELL)]
+    edges = sh.union_all([*sh.boundary(plans), *rules, zone.boundary], grid_size=1e-3)
+    cells = sh.get_parts(sh.polygonize(sh.get_parts(edges)))
+    cells = cells[sh.contains(zone, sh.point_on_surface(cells))]
+    grid = sh.STRtree(cells)
+    old = Surface(load_terrain())
+
+    def drop(q):
+        """How far the ground at plan points goes down (up if negative), the paving height beside them and the distance to it."""
+        points = sh.points(q)
+        (i, t), d = paved.index.query_nearest(points, return_distance=True)
+        near = sh.get_coordinates(sh.shortest_line(points[i], plans[t]))[1::2]
+        a = paved.origin[t]
+        level = np.full(len(q), -np.inf)
+        np.maximum.at(level, i, a[:, 1] + ((near - a[:, [0, 2]]) * paved.slope[t]).sum(1))
+        away = np.zeros(len(q))
+        away[i] = d
+        raw = old.heights(q)
+        down = np.nan_to_num(raw - np.clip(raw, level - CLEAR - away * BANK_SLOPE, level - CLEAR + away * BANK_SLOPE))
+        # Beside the paving the earthworks fade out towards both ends of the leveled stretch.
+        _, south, _, north = CUT.bounds
+        down[away > 0] *= np.clip(np.minimum(north - q[:, 1], q[:, 1] - south) / 20, 0, 1)[away > 0]
+        down[(away >= BANK) | ~sh.contains_xy(CUT, q[:, 0], q[:, 1])] = 0
+        return down, level, away
+
+    inside = np.stack(np.meshgrid(np.arange(x0, x1, 2.0), np.arange(z0, z1, 2.0)), -1).reshape(-1, 2) + 0.37
+    inside = inside[sh.contains_xy(paving, inside[:, 0], inside[:, 1])]
+    if np.percentile(np.abs(drop(inside)[0]), 95) < 0.1:
+        print("hillside already fitted")
+        return
+
+    def reshape(name, p, f, colors):
+        if name in ("wall", "roof", "buildings", "water", "Kyiv_water"):
+            return None
+        tri = p[f]
+        hulls = sh.convex_hull(sh.multipoints(tri[:, :, [0, 2]]))
+        touched = np.flatnonzero(sh.intersects(hulls, zone))
+        fresh = []
+        for i in touched:
+            t = tri[i]
+            n = np.cross(t[1] - t[0], t[2] - t[0])
+            if abs(n[1]) <= 0.2 * np.linalg.norm(n):  # kerbs and the skirts of the tile edges
+                fresh.append(np.array(slices(t)))
+                continue
+            whole = sh.Polygon(t[:, [0, 2]])
+            shapes = [whole.intersection(cells[k]) for k in grid.query(whole, predicate="intersects")]
+            flats = []
+            for shape in [*shapes, whole.difference(zone)]:
+                for part in parts(shape):
+                    if part.area > 1e-4:
+                        for q in sh.get_parts(sh.constrained_delaunay_triangles(part)):
+                            c = np.array(q.exterior.coords)[:3]
+                            flats.append(c[::-1] if (turn(c) > 0) == (n[1] > 0) else c)
+            if not flats:
+                fresh.append(t[None].copy())
+                continue
+            c = np.array(flats)
+            y = t[0, 1] - ((c - t[0, [0, 2]]) @ n[[0, 2]]) / n[1]
+            fresh.append(np.stack((c[..., 0], y, c[..., 1]), -1))
+        if not fresh:
+            return None
+        down = drop(np.concatenate(fresh).reshape(-1, 3)[:, [0, 2]])[0].reshape(-1, 3)
+        stay = np.ones(len(tri), bool)
+        out, owners, at = [], [], 0
+        for i, piece in zip(touched, fresh):
+            d = down[at : at + len(piece)]
+            at += len(piece)
+            if np.abs(d).max() > 0.02:
+                piece[:, :, 1] -= d
+                stay[i] = False
+                out.append(piece)
+                owners += [i] * len(piece)
+        if not out:
+            return None
+        corners = np.round(np.concatenate([tri[stay], *out]).reshape(-1, 3), 4)
+        if colors is not None:
+            tints = colors[f[:, 0]]
+            corners = np.column_stack((corners, np.repeat(np.concatenate([tints[stay], tints[owners]]), 3, 0)))
+        unique, ids = np.unique(corners, axis=0, return_inverse=True)
+        ids = ids.reshape(-1, 3)
+        ids = ids[(ids[:, 0] != ids[:, 1]) & (ids[:, 1] != ids[:, 2]) & (ids[:, 0] != ids[:, 2])]
+        return unique[:, :3], ids, None if colors is None else unique[:, 3:].astype(np.uint8)
+
+    for tile in TILES:
+        for stem in ("", "streets_"):
+            for kind in ("visual", "collider"):
+                path = WORLD / f"kyiv_{stem}{tile}_{kind}.glb"
+                if path.exists():
+                    rewrite(path, reshape)
+
+    # Trees, ground cover, props and parked cars move with the ground: header size and record sizes per file.
+    for prefix, header, sizes in (("props", 8, (16,)), ("veg", 24, (20, 16, 16)), ("parked", 8, (20,))):
+        for tile in TILES:
+            path = ENV / f"{prefix}_{tile}.bin"
+            raw = bytearray(path.read_bytes())
+            start = 32 + header * struct.unpack_from("<H", raw, 6)[0] ** 2
+            for size, count in zip(sizes, struct.unpack_from("<III", raw, 16)):
+                at = np.frombuffer(raw, [("at", "<f4", 3), ("rest", "u1", size - 12)], count, start)["at"]
+                start += size * count
+                down, level, away = drop(at[:, [0, 2]].astype(float))
+                # Lamps and benches on the paving already stand on the leveled height.
+                new = at[:, 1] - down
+                if prefix == "props":
+                    new = np.where(away == 0, np.minimum(at[:, 1], level), new)
+                moved = np.abs(down) > 0.02
+                at[moved, 1] = new[moved]
+            path.write_bytes(raw)
+
+    rows, cols = np.mgrid[x0:x1:1.0, z0:z1:1.0]
+    q = np.column_stack((rows.ravel(), cols.ravel())) + 0.37
+    left = Surface(load_terrain()).heights(q) - paved.heights(q)
+    assert not (left > 0.05).any(), f"terrain still covers {(left > 0.05).sum()} m2 of paving, up to {np.nanmax(left):.2f} m"
+    print("hillside fitted")
+
+
 def bake(kind: str, models: dict[str, Model]):
     layers, colors = {}, {}
     for name, m in models.items():
@@ -971,17 +1155,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--osm", type=Path, default=DEFAULT_OSM)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--carve", action="store_true")
     args = parser.parse_args()
+    if args.carve:
+        carve()
+        return
 
     (
         lines, axes, carriage, foot, lawns, posts,
-        retaining_lines, fence_lines, stair_specs, metro_entries, tree_pits, bollards, vol_axis,
+        retaining_lines, fence_lines, stair_specs, metro_entries, tree_pits, bollards, vol_axis, level_axis,
     ) = layout(args.osm)
     print(f"areas m^2: carriage={round(carriage.area)} foot={round(foot.area)} lawns={round(lawns.area)}")
     print(f"features: ways={len(lines)} retaining={len(retaining_lines)} fences={len(fence_lines)} stairs={len(stair_specs)} metro={len(metro_entries)} tree_pits={len(tree_pits)} bollards={len(bollards)}")
 
     terrain = load_terrain()
-    ground = Ground(terrain, vol_axis=vol_axis)
+    ground = Ground(terrain, level_axis=level_axis)
     models, solid, lift = surfaces(ground, lines, carriage, foot, lawns, vol_axis=vol_axis)
     paint(ground, models["landmark_paint_line"], lines, axes, carriage)
     print("mesh triangles:", {name: len(m.faces) for name, m in models.items()}, "collider:", len(solid.faces))
@@ -1014,6 +1202,7 @@ def main():
         update_veg_tile(tile, ground, carriage, foot, lawns, lift, tree_pits)
     update_parked(covered)
     widen(axes)
+    carve()
     print("BAKE COMPLETE: public/world/kyiv_hrushevskoho_podil_{visual,collider}.glb")
 
 
