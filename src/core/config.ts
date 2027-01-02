@@ -5,9 +5,9 @@ export interface CoreConfig {
   readonly maxFrameDelta: number;
   /** Maximum fixed simulation ticks executed in a single animation frame. */
   readonly maxFixedStepsPerFrame: number;
-  /** Target render/tick cap when the browser window is focused (0 = uncapped). */
+  /** Slowest frame rate to aim for when focused. Renders every Nth refresh that still reaches it (0 = every refresh). */
   readonly maxFps: number;
-  /** Target render/tick cap when the browser window is unfocused. */
+  /** The same target while the browser window is unfocused. */
   readonly blurredFps: number;
 }
 
