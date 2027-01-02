@@ -56,6 +56,7 @@ src/
 │   ├── config.ts                  # CoreConfig, DEFAULT_CORE_CONFIG (fixedDt = 1/60s)
 │   ├── EventBus.ts                # Typed EventBus<TEvents>, GameEventMap, EventListener
 │   ├── GameLoop.ts                # Fixed-timestep accumulator loop (onFixedUpdate / onRender)
+│   ├── FramePacer.ts              # Renders every Nth display refresh that still reaches the target FPS
 │   └── AudioManager.ts            # SoundId, IAudioManager, ThreeAudioManager (.mp3/.ogg)
 │
 ├── physics/                       # Rapier WASM adapter (isolated behind contracts)

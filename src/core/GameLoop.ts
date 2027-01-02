@@ -1,4 +1,5 @@
 import { DEFAULT_CORE_CONFIG, type CoreConfig } from './config.ts';
+import { FramePacer } from './FramePacer.ts';
 
 export interface GameLoopCallbacks {
   readonly onFixedUpdate: (fixedDt: number) => void;
@@ -13,6 +14,7 @@ export interface GameLoopCallbacks {
 export class GameLoop {
   private readonly config: CoreConfig;
   private readonly callbacks: GameLoopCallbacks;
+  private readonly pacer = new FramePacer();
 
   private rafId: number | null = null;
   private running = false;
@@ -93,6 +95,7 @@ export class GameLoop {
     }
 
     this.rafId = requestAnimationFrame(this.tickBound);
+    this.pacer.observe(timestampMs);
 
     if (this.hidden) {
       this.lastTimestampMs = timestampMs;
@@ -101,13 +104,7 @@ export class GameLoop {
     }
 
     const targetFps = this.blurred ? this.config.blurredFps : this.config.maxFps;
-    if (targetFps > 0) {
-      // 0.92 tolerance avoids skipping frames on 60 Hz panels while halving 120 Hz ProMotion to 60 FPS.
-      const minIntervalMs = (1000 / targetFps) * 0.92;
-      if (timestampMs - this.lastTimestampMs < minIntervalMs) {
-        return;
-      }
-    }
+    if (!this.pacer.shouldRender(timestampMs - this.lastTimestampMs, targetFps)) return;
 
     const rawDelta = (timestampMs - this.lastTimestampMs) * 0.001;
     this.lastTimestampMs = timestampMs;
